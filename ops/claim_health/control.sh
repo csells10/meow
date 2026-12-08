@@ -19,7 +19,12 @@ case "${1:-}" in
     ;;
   check)
     : "${2:?supply away abbreviation}" "${3:?supply home abbreviation}" "${4:?supply local game date YYYY-MM-DD}"
-    bq query --project_id="$project" --use_legacy_sql=false --format=prettyjson \
+    bq_command=(bq)
+    if [[ "${OSTYPE:-}" == msys* ]] && command -v bq.cmd >/dev/null; then
+      # Let the Windows SDK select its bundled Python for this command.
+      bq_command=(env -u CLOUDSDK_PYTHON -u CLOUDSDK_BQ_PYTHON bq.cmd)
+    fi
+    "${bq_command[@]}" query --project_id="$project" --use_legacy_sql=false --format=prettyjson \
       --parameter="away:STRING:$2" --parameter="home:STRING:$3" \
       --parameter="game_date:DATE:$4" --parameter="season:STRING:$season" < "$here/check_game.sql"
     ;;
