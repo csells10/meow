@@ -1,8 +1,8 @@
-"""Grade final games since December 7, 2026, using verified pre-kickoff captures.
+"""Grade final games since December 8, 2026, using verified pre-kickoff captures.
 
 From the meow repository:
-    python future_claim_health.py --through 2026-12-07
-    python future_claim_health.py --through 2026-12-07 --write-dev
+    python future_claim_health.py --through 2026-12-10
+    python future_claim_health.py --through 2026-12-10 --write-dev
 
 Dates refer to the NFL schedule. By default every final since the historical
 cutoff is rechecked, including games with late-arriving captures or final facts.
@@ -12,17 +12,18 @@ import hashlib
 import json
 import re
 from collections import Counter
-from datetime import date, timedelta
+from datetime import date
 
 from google.api_core.exceptions import Conflict, NotFound
 from google.cloud import bigquery as bq
 
 from historical_claim_health import (
-    CUTOFF, GAME_FIELDS, PROJECT, TABLE, final_inputs, game_row, group,
+    GAME_FIELDS, PROJECT, TABLE, final_inputs, game_row, group,
     observed, report_schema, require, select, verify_rows,
 )
 
-START = CUTOFF + timedelta(days=1)
+# Dec 7 is handled separately by backfill_dal_sea.py.
+START = date(2026, 12, 8)
 VERSION = "captured_v1"
 
 
