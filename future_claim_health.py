@@ -134,7 +134,7 @@ def write_game(client, row, change, schema, location):
             job = client.get_job(job_id, location=location)
         except NotFound:
             try:
-                job = client.query(sql, job_id=job_id, location=location, job_config=config)
+                job = client.query(sql, job_id=job_id, location=location, job_config=config, job_retry=None)
             except Conflict:
                 job = client.get_job(job_id, location=location)
             job.result()
