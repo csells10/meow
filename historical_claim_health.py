@@ -19,10 +19,11 @@ sys.path.insert(0, str(Path.cwd()))
 from agg.gamelens_training.build_claim_training_examples import extract_claim_rows, extract_payload_context
 from agg.gamelens_training.update_claim_training_validation import GAME_PROFILE_GROUP_MAP, build_actual_index, validate_training_row
 from analytics.metric_registry import CORE_AREAS, METRIC_REGISTRY
+from runtime_config import DEFAULT_PROJECT_ID, gamelens_table
 from services.gamelens_pregame_contract import canonical_payload_json, payload_sha256, require_eligible_pregame_payload
 
-PROJECT = "nfl-stream-406420"
-TABLE = PROJECT + ".GameLens_dev.claim_health_games"
+PROJECT = DEFAULT_PROJECT_ID
+TABLE = gamelens_table(PROJECT, "dev", "claim_health_games")
 CUTOFF = date(2026, 12, 6)
 PIT = "20261001_PIT@CLE"
 CAR = "20261130_CAR@TB"
@@ -81,16 +82,17 @@ def read_schedule(client, season):
     return games, {r["gameID"]: r for r in rows}
 
 
-def final_inputs(client, games, season):
+def final_inputs(client, games, season, *, environment="dev"):
     from google.cloud import bigquery as bq
     params = [bq.ArrayQueryParameter("ids", "STRING", [g["game_id"] for g in games])]
     facts = select(client, f"""SELECT * FROM `{PROJECT}.Analytics.game_team_metric_facts_{season}`
         WHERE game_id IN UNNEST(@ids) AND value IS NOT NULL AND comparison_direction IN ('higher','lower')""", params)
     scores = select(client, f"""SELECT DISTINCT gameID AS game_id, team_type, awayPts, homePts
         FROM `{PROJECT}.Scores.scores` WHERE gameID IN UNNEST(@ids)""", params)
+    snapshot_table = gamelens_table(PROJECT, environment, "pregame_snapshots")
     snaps = select(client, f"""SELECT game_id, capture_id, learning_run_id, model_version, ruleset_version,
         captured_at, scheduled_kickoff, payload_sha256, TO_JSON_STRING(response_payload) AS raw
-        FROM `{PROJECT}.GameLens_dev.pregame_snapshots`
+        FROM `{snapshot_table}`
         WHERE game_id IN UNNEST(@ids) AND captured_at < scheduled_kickoff""", params)
     return group(facts, "game_id"), group(scores, "game_id"), group(snaps, "game_id")
 
@@ -299,37 +301,39 @@ def verify_rows(expected, stored, schema):
             require(value == original.get(field.name), f"{row['game_id']}: stored {field.name} differs")
 
 
-def publish(client, season, rows):
+def publish(client, season, rows, *, environment="dev"):
     from google.api_core.exceptions import Conflict, NotFound
     from google.cloud import bigquery as bq
     schema = report_schema()
-    target = bq.Table(TABLE, schema=schema)
+    table_id = gamelens_table(PROJECT, environment, "claim_health_games")
+    target = bq.Table(table_id, schema=schema)
     target.clustering_fields = ["season", "game_id"]
     table = client.create_table(target, exists_ok=True)
     # Compare logical types, including aliases from BigQuery clients.
     def layout(fields):
         synonyms = {"BOOL": "BOOLEAN", "INT64": "INTEGER", "FLOAT64": "FLOAT"}
         return [(f.name, synonyms.get(f.field_type, f.field_type), f.mode, layout(f.fields)) for f in fields]
-    require(layout(schema) == layout(table.schema), f"Unexpected schema in {TABLE}")
+    require(layout(schema) == layout(table.schema), f"Unexpected schema in {table_id}")
     params = [bq.ScalarQueryParameter("season", "STRING", season), bq.ScalarQueryParameter("cutoff", "DATE", CUTOFF)]
     def readback():
-        return select(client, f"SELECT * FROM `{TABLE}` WHERE season=@season AND game_date<=@cutoff", params)
+        return select(client, f"SELECT * FROM `{table_id}` WHERE season=@season AND game_date<=@cutoff", params)
     saved = readback()
     if saved:
         verify_rows(rows, saved, schema)
-        print(f"Verified {len(rows)} previously stored games in {TABLE}. Inserted 0.")
+        print(f"Verified {len(rows)} previously stored games in {table_id}. Inserted 0.")
         return
     config = bq.LoadJobConfig(schema=schema, write_disposition="WRITE_APPEND", create_disposition="CREATE_NEVER")
     # All concurrent writers of this historical season converge on one atomic load job.
     # Only a definitively failed load can advance to the next deterministic retry ID.
     attempt = 0
     while True:
-        job_id = f"claim_health_historical_{season}_through_20261206_{attempt}"
+        namespace = "claim_health_historical" if environment == "dev" else "claim_health_historical_production"
+        job_id = f"{namespace}_{season}_through_20261206_{attempt}"
         try:
             job = client.get_job(job_id, location=table.location)
         except NotFound:
             try:
-                job = client.load_table_from_json(rows, TABLE, job_id=job_id, location=table.location, job_config=config)
+                job = client.load_table_from_json(rows, table_id, job_id=job_id, location=table.location, job_config=config)
             except Conflict:
                 job = client.get_job(job_id, location=table.location)
             job.result()
@@ -340,18 +344,28 @@ def publish(client, season, rows):
         job.result()
         break
     verify_rows(rows, readback(), schema)
-    print(f"Verified {len(rows)} stored games and {sum(len(r['claims']) for r in rows)} claim rows in {TABLE}.")
+    print(f"Verified {len(rows)} stored games and {sum(len(r['claims']) for r in rows)} claim rows in {table_id}.")
+
+
+def add_claim_health_target_args(parser):
+    parser.add_argument("--environment", choices=("dev", "production"), default="dev")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true", help="Write to the selected environment")
+    mode.add_argument("--write-dev", action="store_true", help="Write to development only")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--season", default="2026")
     parser.add_argument("--all", action="store_true", help="Process the full historical season scope")
-    parser.add_argument("--write-dev", action="store_true", help="Publish the checked full cohort and compare readback")
+    add_claim_health_target_args(parser)
     args = parser.parse_args()
+    if args.write_dev and args.environment != "dev":
+        parser.error("--write-dev requires --environment dev")
+    write = args.write or args.write_dev
     if not re.fullmatch(r"20[0-9]{2}", args.season) or args.season > "2026":
         parser.error("--season must be a historical four-digit season through 2026")
-    if not args.all and (args.write_dev or args.season != "2026"):
+    if not args.all and (write or args.season != "2026"):
         parser.error("--all is required for publication or an earlier season")
 
     from google.cloud import bigquery
@@ -361,7 +375,7 @@ def main():
     games, schedule = read_schedule(client, args.season)
     if not args.all:
         games = [g for g in games if g["game_id"] in {PIT, CAR}]
-    facts, scores, snaps = final_inputs(client, games, args.season)
+    facts, scores, snaps = final_inputs(client, games, args.season, environment=args.environment)
     replay = [g for g in games if not snaps[g["game_id"]]]
     headers = {g["game_id"]: _header_from_row(schedule[g["game_id"]]) for g in replay}
     if replay:
@@ -393,11 +407,11 @@ def main():
     for r in rows:
         if r["status"] != "graded" or r["actual_winner"] is None:
             print(r["game_id"], r["status"], "score available:", r["actual_winner"] is not None)
-    if args.write_dev:
+    if write:
         require(any(r["status"] == "graded" for r in rows), "No games could be graded")
         require(all(r["both_teams_have_facts"] and r["actual_winner"] is not None for r in rows),
                 "Missing postgame facts or scores. Resolve before publishing this historical cohort.")
-        publish(client, args.season, rows)
+        publish(client, args.season, rows, environment=args.environment)
     else:
         print("Read-only preview complete.")
 

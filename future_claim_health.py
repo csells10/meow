@@ -3,6 +3,7 @@
 From the meow repository:
     python future_claim_health.py --through 2026-12-10
     python future_claim_health.py --through 2026-12-10 --write-dev
+    python future_claim_health.py --through 2026-12-10 --environment production
 
 Dates refer to the NFL schedule. By default every final since the historical
 cutoff is rechecked, including games with late-arriving captures or final facts.
@@ -18,9 +19,10 @@ from google.api_core.exceptions import Conflict, NotFound
 from google.cloud import bigquery as bq
 
 from historical_claim_health import (
-    GAME_FIELDS, PROJECT, TABLE, final_inputs, game_row, group,
+    GAME_FIELDS, PROJECT, TABLE, add_claim_health_target_args, final_inputs, game_row, group,
     observed, report_schema, require, select, verify_rows,
 )
+from runtime_config import gamelens_table
 
 # Dec 7 is handled separately by backfill_dal_sea.py.
 START = date(2026, 12, 8)
@@ -62,8 +64,8 @@ def prepare(game, facts, scores, captures):
     return row, row["status"]
 
 
-def stored_games(client, ids):
-    return select(client, f"SELECT * FROM `{TABLE}` WHERE game_id IN UNNEST(@ids)",
+def stored_games(client, ids, *, table=TABLE):
+    return select(client, f"SELECT * FROM `{table}` WHERE game_id IN UNNEST(@ids)",
                   [bq.ArrayQueryParameter("ids", "STRING", ids)])
 
 
@@ -105,7 +107,7 @@ def encoded_projection(fields, obj):
     return ", ".join(columns)
 
 
-def write_game(client, row, change, schema, location):
+def write_game(client, row, change, schema, location, *, table=TABLE):
     # One deterministic job per game and transition. Concurrent callers of an insert
     # join the same job even when one already has a late capture and the other does not.
     gid = row["game_id"]
@@ -113,12 +115,12 @@ def write_game(client, row, change, schema, location):
     fields = ", ".join(f"`{f.name}`" for f in schema)
     source = f"(SELECT {encoded_projection(schema, '@doc')})"
     if change == "insert":
-        sql = f"""INSERT INTO `{TABLE}` ({fields}) SELECT s.* FROM {source} s
-            WHERE NOT EXISTS (SELECT 1 FROM `{TABLE}` t WHERE t.game_id=s.game_id)"""
+        sql = f"""INSERT INTO `{table}` ({fields}) SELECT s.* FROM {source} s
+            WHERE NOT EXISTS (SELECT 1 FROM `{table}` t WHERE t.game_id=s.game_id)"""
     else:
         require(change == "fill_gap", "Unexpected write action")
         updates = ", ".join(f"`{f.name}`=s.`{f.name}`" for f in schema if f.name not in GAME_FIELDS)
-        sql = f"""UPDATE `{TABLE}` t SET {updates} FROM {source} s
+        sql = f"""UPDATE `{table}` t SET {updates} FROM {source} s
             WHERE t.game_id=s.game_id AND t.season=s.season AND t.game_date=s.game_date
               AND t.game_date>=@start AND t.grading_version=@version
               AND t.status='missing_snapshot' AND t.evidence='unavailable' AND t.payload_sha256 IS NULL"""
@@ -127,9 +129,10 @@ def write_game(client, row, change, schema, location):
         params += [bq.ScalarQueryParameter("start", "DATE", START),
                    bq.ScalarQueryParameter("version", "STRING", VERSION)]
     config = bq.QueryJobConfig(query_parameters=params)
+    namespace = "claim_health_future" if table == TABLE else "claim_health_future_production"
     retry = 0
     while True:
-        job_id = f"claim_health_future_{change}_{identity}_{retry}"
+        job_id = f"{namespace}_{change}_{identity}_{retry}"
         try:
             job = client.get_job(job_id, location=location)
         except NotFound:
@@ -146,19 +149,21 @@ def write_game(client, row, change, schema, location):
         return
 
 
-def run(client, start, through, write):
+def run(client, start, through, write, *, environment="dev"):
+    table = gamelens_table(PROJECT, environment, "claim_health_games")
+    print(f"Report destination: {table}")
     games = schedule(client, start, through)
     print(f"{start} through {through} | {len(games)} final games")
     if not games:
         return
     schema = report_schema()
-    location = client.get_table(TABLE).location
-    saved = group(stored_games(client, [g["game_id"] for g in games]), "game_id")
+    location = client.get_table(table).location
+    saved = group(stored_games(client, [g["game_id"] for g in games], table=table), "game_id")
     changes = []
     counts = Counter()
     issues = []
     for season, subset in group(games, "season").items():
-        facts, scores, captures = final_inputs(client, subset, season)
+        facts, scores, captures = final_inputs(client, subset, season, environment=environment)
         for game in subset:
             gid = game["game_id"]
             try:
@@ -183,14 +188,14 @@ def run(client, start, through, write):
         return
     for row, change in changes:
         gid = row["game_id"]
-        write_game(client, row, change, schema, location)
-        found = stored_games(client, [gid])
+        write_game(client, row, change, schema, location, table=table)
+        found = stored_games(client, [gid], table=table)
         # A concurrent insert may have recorded the gap first.
         if change == "insert" and action(row, found, schema) == "fill_gap":
-            write_game(client, row, "fill_gap", schema, location)
-            found = stored_games(client, [gid])
+            write_game(client, row, "fill_gap", schema, location, table=table)
+            found = stored_games(client, [gid], table=table)
         verify_rows([row], found, schema)
-    print(f"Verified {counts['verified'] + len(changes)} report rows in {TABLE}. "
+    print(f"Verified {counts['verified'] + len(changes)} report rows in {table}. "
           f"Pending final inputs: {counts['awaiting_facts'] + counts['awaiting_score']}. "
           f"Rows requiring a write on this run: {len(changes)}.")
 
@@ -199,11 +204,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--through", required=True, type=date.fromisoformat, help="Inclusive schedule date")
     parser.add_argument("--from-date", default=START, type=date.fromisoformat, help="Optional inclusive lower bound")
-    parser.add_argument("--write-dev", action="store_true")
+    add_claim_health_target_args(parser)
     args = parser.parse_args()
+    if args.write_dev and args.environment != "dev":
+        parser.error("--write-dev requires --environment dev")
     if not START <= args.from_date <= args.through:
         parser.error(f"--from-date and --through must be ordered and on or after {START}")
-    run(bq.Client(project=PROJECT), args.from_date, args.through, args.write_dev)
+    run(bq.Client(project=PROJECT), args.from_date, args.through,
+        args.write or args.write_dev, environment=args.environment)
 
 
 if __name__ == "__main__":
