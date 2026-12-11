@@ -3,9 +3,9 @@
 Run from the repository root using Git Bash. The main service's existing
 `Get-NFL-Schedule` trigger owns Schedule  Stats  Scores and the metric
 pipeline. The new Scheduler target invokes a dedicated Cloud Run **job**.
-It reads production evidence and writes snapshots to
-`nfl-stream-406420.GameLens_dev.pregame_snapshots`. It does not invoke
-the ingestion endpoint or update the frozen December 6 dashboard.
+The job reads production evidence. Set `PREGAME_ENVIRONMENT=production`
+for `deploy` and `check` to target `nfl-stream-406420.GameLens.pregame_snapshots`.
+The controller defaults to `GameLens_dev.pregame_snapshots`.
 
 ## Check Monday and Thursday
 
@@ -28,7 +28,7 @@ Use the game ID returned by the query for the dry-run.
 Use the image digest built from the reviewed main commit, the job's runtime
 service account, and the existing Scheduler invoker service account. The
 runtime account needs BigQuery job creation, read access to production inputs
-and write/read access to the existing development snapshot table. The invoker
+and write/read access to the selected snapshot table. The invoker
 needs permission to run this Cloud Run job. Running a preview with argument
 overrides requires the operator's Cloud Run execute-with-overrides permission.
 The controls do not grant IAM roles or change service traffic.

@@ -7,11 +7,16 @@ season=${NFL_SEASON:-2026}
 job=${PREGAME_JOB:-gamelens-pregame-capture}
 trigger=${PREGAME_TRIGGER:-gamelens-pregame-window}
 lead=${PREGAME_LEAD_MINUTES:-60}
+environment=${PREGAME_ENVIRONMENT:-dev}
 cron=${PREGAME_CRON:-'*/15 * * * *'}
 zone=America/New_York
 here=$(cd "$(dirname "$0")" && pwd)
 run_flags=(--project="$project" --region="$region")
 schedule_flags=(--project="$project" --location="$region")
+case "$environment" in
+  dev|production) ;;
+  *) echo "PREGAME_ENVIRONMENT must be dev or production." >&2; exit 2 ;;
+esac
 case "${1:-}" in
   status)
     gcloud scheduler jobs list "${schedule_flags[@]}" --format='table(name.basename(),state,schedule,timeZone,lastAttemptTime,status.code)'
@@ -24,9 +29,12 @@ case "${1:-}" in
       # Let the Windows SDK select its bundled Python for this command.
       bq_command=(env -u CLOUDSDK_PYTHON -u CLOUDSDK_BQ_PYTHON bq.cmd)
     fi
-    "${bq_command[@]}" query --project_id="$project" --use_legacy_sql=false --format=prettyjson \
+    snapshot_dataset=GameLens_dev
+    if [[ "$environment" == production ]]; then snapshot_dataset=GameLens; fi
+    sed "s/\.GameLens_dev\.pregame_snapshots\b/.${snapshot_dataset}.pregame_snapshots/" "$here/check_game.sql" |
+    "${bq_command[@]}" query --project_id="$project" --location=US --use_legacy_sql=false --format=prettyjson \
       --parameter="away:STRING:$2" --parameter="home:STRING:$3" \
-      --parameter="game_date:DATE:$4" --parameter="season:STRING:$season" < "$here/check_game.sql"
+      --parameter="game_date:DATE:$4" --parameter="season:STRING:$season"
     ;;
   deploy)
     : "${PREGAME_IMAGE:?set a digest-pinned image built from the reviewed main commit}"
@@ -35,8 +43,10 @@ case "${1:-}" in
     model=${PREGAME_MODEL_VERSION:-${PREGAME_IMAGE##*@}}
     rules=${PREGAME_RULESET_VERSION:-learning_lite_ll3_v1}
     cohort=${PREGAME_LEARNING_RUN_ID:-gamelens_${season}_observed}
-    settings="GAMELENS_ENVIRONMENT=dev,GAMELENS_RUN_MODE=daily,GAMELENS_ACTIVE_SEASON=$season,GAMELENS_PROJECT_ID=$project"
-    settings+=",GAMELENS_LEAGUE_DATASET=League_dev,GAMELENS_SCORES_DATASET=Scores_dev,GAMELENS_ANALYTICS_DATASET=Analytics_dev,GCS_BUCKET_NAME=$project-gamelens-dev-raw"
+    settings="GAMELENS_ENVIRONMENT=$environment,GAMELENS_RUN_MODE=daily,GAMELENS_ACTIVE_SEASON=$season,GAMELENS_PROJECT_ID=$project"
+    if [[ "$environment" == dev ]]; then
+      settings+=",GAMELENS_LEAGUE_DATASET=League_dev,GAMELENS_SCORES_DATASET=Scores_dev,GAMELENS_ANALYTICS_DATASET=Analytics_dev,GCS_BUCKET_NAME=$project-gamelens-dev-raw"
+    fi
     settings+=",PREGAME_MODEL_VERSION=$model,PREGAME_RULESET_VERSION=$rules,PREGAME_LEARNING_RUN_ID=$cohort,PREGAME_LEAD_MINUTES=$lead"
     gcloud run jobs deploy "$job" "${run_flags[@]}" --image="$PREGAME_IMAGE" \
       --command=python --args=run_pregame_window.py,--write --set-env-vars="$settings" \
