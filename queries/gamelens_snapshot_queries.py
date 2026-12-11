@@ -123,8 +123,8 @@ class BigQuerySingleGameEvidenceLoader:
         source = str(evidence_source or "").strip().casefold()
         if source not in ALLOWED_EVIDENCE_SOURCES:
             raise ValueError("evidence_source must be configured or production")
-        if not runtime_config.is_dev:
-            raise ValueError("LL-3 evidence loading is dev-only")
+        if not runtime_config.is_dev and source != EVIDENCE_SOURCE_PRODUCTION:
+            raise ValueError("Production capture requires production evidence")
         self.client = client
         self.runtime_config = runtime_config
         self.evidence_source = source

@@ -14,12 +14,14 @@ import run_pregame_window as runner
 
 
 class WindowTests(unittest.TestCase):
-    def run_window(self, args, games):
+    def run_window(self, args, games, *, is_dev=True, environment=None):
         env = {"PREGAME_MODEL_VERSION": "test", "PREGAME_RULESET_VERSION": "rules",
                "PREGAME_LEARNING_RUN_ID": "season"}
-        config = SimpleNamespace(is_dev=True, run_mode="daily", project_id="test", active_season="2026")
+        if environment is not None:
+            env["GAMELENS_ENVIRONMENT"] = environment
+        config = SimpleNamespace(is_dev=is_dev, run_mode="daily", project_id="test", active_season="2026")
         with contextlib.ExitStack() as stack:
-            for ctx in (patch.dict(os.environ, env), patch.object(sys, "argv", ["capture", *args]),
+            for ctx in (patch.dict(os.environ, env, clear=True), patch.object(sys, "argv", ["capture", *args]),
                         contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()),
                         patch.object(runner, "load_runtime_config", return_value=config),
                         patch.object(runner.bigquery, "Client"), patch.object(runner, "BigQuerySingleGameEvidenceLoader")):
@@ -56,6 +58,15 @@ class WindowTests(unittest.TestCase):
         self.assertIn("<=\n", sql)
         self.assertIn("INTERVAL @minutes MINUTE", sql)
 
+    def test_production_requires_explicit_environment(self):
+        with self.assertRaises(SystemExit):
+            self.run_window(["--write"], ["next"], is_dev=False)
+        result, _, capture = self.run_window(
+            ["--write"], ["next"], is_dev=False, environment="production"
+        )
+        self.assertEqual(result, 0)
+        self.assertTrue(capture.call_args.kwargs["write"])
+
     def test_failed_insert_job_advances_and_running_job_is_shared(self):
         from types import ModuleType
         api = ModuleType("google.api_core.exceptions")
@@ -64,6 +75,7 @@ class WindowTests(unittest.TestCase):
         store = object.__new__(runner.ScheduledStorage)
         store.client = MagicMock()
         store.table_id = "test.dev.snapshots"
+        store.runtime_config = SimpleNamespace(is_dev=False)
         running = SimpleNamespace(state="RUNNING", error_result=None)
         store.client.get_job.side_effect = [SimpleNamespace(state="DONE", error_result={"reason": "error"}), running]
         with patch.dict(sys.modules, {"google.api_core.exceptions": api}):
@@ -71,4 +83,5 @@ class WindowTests(unittest.TestCase):
                                            "scheduled_kickoff": datetime.now(timezone.utc) + timedelta(minutes=5)})
         self.assertIs(actual, running)
         self.assertTrue(store.client.get_job.call_args.args[0].endswith("_1"))
+        self.assertTrue(store.client.get_job.call_args.args[0].startswith("gamelens_capture_production_"))
         store.client.query.assert_not_called()

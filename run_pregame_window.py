@@ -32,8 +32,10 @@ class ScheduledStorage(BigQuerySnapshotStorage):
         # Concurrent executions converge on one BigQuery job per game and cohort,
         # even if the schedule was edited. Retry only definitively failed jobs.
         from google.api_core.exceptions import Conflict, NotFound
-        key = (candidate["learning_run_id"] + ":" + candidate["game_id"]).encode()
-        prefix = "gamelens_capture_" + hashlib.sha256(key).hexdigest()
+        key = candidate["learning_run_id"] + ":" + candidate["game_id"]
+        # Keep existing development retry IDs and isolate production jobs.
+        namespace = "gamelens_capture_" if self.runtime_config.is_dev else "gamelens_capture_production_"
+        prefix = namespace + hashlib.sha256(key.encode()).hexdigest()
         region = self.client.get_table(self.table_id).location
         sql = self._insert_if_absent_sql() + f"""
               AND CURRENT_TIMESTAMP() < @scheduled_kickoff
@@ -71,14 +73,16 @@ def upcoming(client, project, season, minutes):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--write", action="store_true", help="Enable verified development inserts")
+    parser.add_argument("--write", action="store_true", help="Enable verified snapshot inserts")
     parser.add_argument("--preview-game", help="Dry-run one scheduled game outside the normal window")
     args = parser.parse_args()
     if args.preview_game and args.write:
         parser.error("--preview-game is read-only")
     config = load_runtime_config()
-    if not config.is_dev or config.run_mode != "daily":
-        parser.error("Scheduled capture requires dev destinations and daily mode")
+    if config.run_mode != "daily":
+        parser.error("Scheduled capture requires daily mode")
+    if not config.is_dev and os.environ.get("GAMELENS_ENVIRONMENT", "").strip().lower() != "production":
+        parser.error("Set GAMELENS_ENVIRONMENT=production explicitly for production capture")
     minutes = int(os.environ.get("PREGAME_LEAD_MINUTES", "60"))
     if minutes <= 0:
         parser.error("PREGAME_LEAD_MINUTES must be positive")

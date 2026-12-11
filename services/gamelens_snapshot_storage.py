@@ -7,7 +7,7 @@ from typing import Any, Mapping, Optional
 
 from google.cloud import bigquery
 
-from runtime_config import RuntimeConfig
+from runtime_config import RuntimeConfig, gamelens_table
 from services.gamelens_pregame_contract import (
     canonical_payload_json,
     payload_sha256,
@@ -15,7 +15,6 @@ from services.gamelens_pregame_contract import (
 )
 
 
-GAMELENS_DEV_DATASET = "GameLens_dev"
 PREGAME_SNAPSHOTS_TABLE = "pregame_snapshots"
 
 SNAPSHOT_SCHEMA_SIGNATURE = (
@@ -154,7 +153,7 @@ def _json_differences(candidate: Any, saved: Any, path: str = "$") -> list[dict]
 
 
 class BigQuerySnapshotStorage:
-    """Verify and reconcile one immutable row in the approved dev table."""
+    """Verify and reconcile one immutable row in the configured snapshot table."""
 
     def __init__(
         self,
@@ -162,13 +161,10 @@ class BigQuerySnapshotStorage:
         client: bigquery.Client,
         runtime_config: RuntimeConfig,
     ):
-        if not runtime_config.is_dev:
-            raise ValueError("LL-3 snapshot storage is dev-only")
         self.client = client
         self.runtime_config = runtime_config
-        self.table_id = (
-            f"{runtime_config.project_id}."
-            f"{GAMELENS_DEV_DATASET}.{PREGAME_SNAPSHOTS_TABLE}"
+        self.table_id = gamelens_table(
+            runtime_config.project_id, runtime_config.environment, PREGAME_SNAPSHOTS_TABLE
         )
 
     def verify_table_contract(self) -> dict:
@@ -360,8 +356,8 @@ class BigQuerySnapshotStorage:
             raise ValueError(
                 "snapshot row missing required fields: " + ",".join(missing)
             )
-        if candidate["environment"] != "dev":
-            raise ValueError("snapshot row environment must be dev")
+        if candidate["environment"] != self.runtime_config.environment:
+            raise ValueError("snapshot row environment must match the capture environment")
         if candidate["capture_status"] != "captured":
             raise ValueError("snapshot row capture_status must be captured")
         if not isinstance(candidate["response_payload"], Mapping):

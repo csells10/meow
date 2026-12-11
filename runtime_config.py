@@ -28,6 +28,13 @@ APPROVED_DEV_DATASETS = {
 PRODUCTION_RAW_BUCKET = "xtra_point"
 
 
+def gamelens_table(project_id: str, environment: str, table: str) -> str:
+    datasets = {"dev": "GameLens_dev", "production": "GameLens"}
+    if environment not in datasets:
+        raise ValueError("GameLens table requires dev or production environment")
+    return f"{project_id}.{datasets[environment]}.{table}"
+
+
 @dataclass(frozen=True)
 class RuntimeConfig:
     project_id: str

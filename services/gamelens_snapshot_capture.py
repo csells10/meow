@@ -114,8 +114,6 @@ class SnapshotCaptureService:
         contract_builder: Callable[..., dict] = get_pregame_game_contract,
         now: Callable[[], datetime] = _utc_now,
     ):
-        if not runtime_config.is_dev:
-            raise ValueError("LL-3 capture is dev-only")
         self.runtime_config = runtime_config
         self.evidence_loader = evidence_loader
         self.storage = storage

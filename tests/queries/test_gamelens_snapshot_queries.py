@@ -160,13 +160,21 @@ class TestSingleGameEvidenceLoader(unittest.TestCase):
             joined,
         )
 
-    def test_loader_refuses_production_runtime(self):
-        with self.assertRaisesRegex(ValueError, "dev-only"):
+    def test_production_runtime_requires_production_evidence(self):
+        with self.assertRaisesRegex(ValueError, "requires production evidence"):
             BigQuerySingleGameEvidenceLoader(
                 client=Client(),
                 runtime_config=runtime_config("production"),
-                evidence_source="production",
+                evidence_source="configured",
             )
+        client = Client()
+        loader = BigQuerySingleGameEvidenceLoader(
+            client=client,
+            runtime_config=runtime_config("production"),
+            evidence_source="production",
+        )
+        loader.load("20260827_PIT@BUF")
+        self.assertIn("nfl-stream-406420.League.schedule", "\n".join(client.queries))
 
     def test_missing_kickoff_fails_closed(self):
         loader = BigQuerySingleGameEvidenceLoader(
