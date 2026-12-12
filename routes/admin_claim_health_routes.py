@@ -1,10 +1,39 @@
-from flask import Blueprint, jsonify, request
+import re
+
+from flask import Blueprint, current_app, jsonify, request
 
 from auth.firebase_auth import require_admin_auth
 from services.admin_claim_health_service import build_claim_health_response
+from services.admin_claim_health_season import build_season_report
 
 
 admin_claim_health_routes = Blueprint("admin_claim_health_routes", __name__)
+
+
+@admin_claim_health_routes.get("/admin/gamelens/claim-health/season")
+@require_admin_auth
+def admin_claim_health_season():
+    season = request.args.get("season", "2026")
+    phase = request.args.get("phase")
+    week = request.args.get("week")
+    game_id = request.args.get("game_id")
+    if not re.fullmatch(r"20[0-9]{2}", season) or int(season) < 2026:
+        return jsonify(error="invalid_season"), 400
+    if (phase is None) != (week is None) or (week is not None and game_id is not None):
+        return jsonify(error="invalid_scope", message="Use phase and week together, or supply game_id."), 400
+    if week is not None and (phase not in {"regular", "postseason"} or not 1 <= len(week) <= 40):
+        return jsonify(error="invalid_week"), 400
+    if game_id is not None and not re.fullmatch(r"[0-9]{8}_[A-Z0-9]+@[A-Z0-9]+", game_id):
+        return jsonify(error="invalid_game_id"), 400
+
+    try:
+        report = build_season_report(season, phase=phase, week=week, game_id=game_id)
+    except Exception:
+        current_app.logger.exception("Could not read GameLens season claim health")
+        return jsonify(error="claim_health_query_failed"), 500
+    if report is None:
+        return jsonify(error="claim_health_scope_not_found"), 404
+    return jsonify(report), 200
 
 
 @admin_claim_health_routes.route("/admin/gamelens/claim-health", methods=["GET"])
