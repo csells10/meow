@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from typing import Optional, Sequence
 
 from google.cloud import bigquery
@@ -16,7 +17,7 @@ from services.gamelens_snapshot_storage import BigQuerySnapshotStorage
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Capture one immutable LL-3 development snapshot."
+        description="Capture one immutable LL-3 snapshot."
     )
     parser.add_argument("--game-id", required=True)
     parser.add_argument("--learning-run-id", required=True)
@@ -31,7 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--evidence-source",
         choices=("configured", "production"),
         default="production",
-        help="Read-only evidence source; every write remains in GameLens_dev.",
+        help="Read-only evidence source; production capture requires production evidence.",
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
@@ -50,8 +51,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     args = build_parser().parse_args(argv)
     runtime_config = load_runtime_config()
-    if not runtime_config.is_dev:
-        raise ValueError("Set GAMELENS_ENVIRONMENT=dev before LL-3 capture")
+    if not runtime_config.is_dev and os.environ.get("GAMELENS_ENVIRONMENT", "").strip().lower() != "production":
+        raise ValueError("Set GAMELENS_ENVIRONMENT explicitly before LL-3 capture")
 
     client = bigquery.Client(project=runtime_config.project_id)
     loader = BigQuerySingleGameEvidenceLoader(
