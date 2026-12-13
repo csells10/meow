@@ -1,6 +1,6 @@
 # GameLens Learning Lite Architecture
 
-**Document status:** Living architecture; operating guidance refreshed 2026-10-01. LL-2 and LL-3's bounded development proof remain accepted. Production Learning Lite remains inactive; the README owns status and the Sprint owns readiness gates.
+**Document status:** Living architecture. The [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) records the current capture, manual grading and Admin preview. The README owns status, and the Sprint owns readiness gates.
 **Created:** 2026-08-21
 **Owner:** GameLens product stewardship
 **Repository:** `csells10/meow`
@@ -401,7 +401,7 @@ The `dev` history and exact commit permalink preserve the prototype evidence. Le
 
 ## 10. Initial prospective production operating boundary
 
-The former Week 1 deadline has expired. These are readiness requirements for the first future cohort, not a claim that LL-3 activated production. See Sprint LL-5 through LL-7 for rehearsal, activation, and operating gates. LL-FIND-001 remains Open; documentation maintenance does not waive it.
+The running pregame path uses the dedicated Cloud Run capture job and a 30-minute Cloud Scheduler check. It stores authentic snapshots in `GameLens.pregame_snapshots`. Manual Claim Health grading uses final scores and Facts and stores one report row per game with nested claim outcomes in `GameLens.claim_health_games`. The 2026 Admin API reads those rows via a tagged dev revision. The evidence and remaining LL-5 through LL-8 gates are in the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md). LL-FIND-001 remains Open.
 
 ### Must be available
 
@@ -421,7 +421,7 @@ The former Week 1 deadline has expired. These are readiness requirements for the
 
 ### Explicitly deferred
 
-- automatic postgame coordination;
+- a multi-stage postgame coordinator. A thin schedule around the current manual grader is the next release step after a verified cycle;
 - automatic Language Calibration;
 - public League Discovery;
 - run-visibility UI;

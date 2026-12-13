@@ -1,16 +1,16 @@
 # GameLens Learning Lite Sprint
 
-**Document status:** Living sprint refreshed 2026-10-01; LL-3 bounded development proof remains accepted; remaining stages are readiness-gated and unimplemented
+**Document status:** Current checkpoints reconciled 2026-12-13 against the December 12 Claim Health evidence.
 **Created:** 2026-08-21
 **Owner:** GameLens product stewardship
 **Repository:** `csells10/meow`
 **Planning and implementation branch:** `learning-lite`
 **Production authority:** `main`
 **Historical safety target:** 2026-09-09 has passed; only actual pre-kickoff captures for upcoming games may enter the new cohort
-**Current checkpoint:** LL-3 development exit gate met; LL-4 remains a proposed next checkpoint
-**Next action:** use the README's read-only LL-4 readiness prompt. Review exact files/schema/tests and report any real-snapshot-use decision for Open `LL-FIND-001`; do not begin implementation or source correction.
+**Current checkpoint:** Verify the named Sunday slate and one full manual postgame cycle in the Admin dev preview.  
+**Next action:** Follow the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) checklist, then record evidence for LL-5 through LL-8.
 
-The October 1 gates below supersede the original August and Week 1 execution calendar. Original dates remain historical labels; the September 30 reassessment records the reasoning. No production activation or LL-4 implementation is authorized by this refresh. The Matchup Lens endpoint released on `main` after this plan was written; its frozen contract in `documentation/New API/` governs the shipped endpoint.
+Dates under each stage preserve the original calendar. Status lines reflect later evidence. The released Matchup Lens endpoint continues to follow its frozen contract in `documentation/New API/`.
 
 Companion documents:
 
@@ -89,7 +89,7 @@ Unavailable rankings and zero claims remain valid outcomes. No learning conclusi
 
 ### 4.3 Deferred
 
-- automatic postgame learning orchestration;
+- full postgame learning orchestration and any calibration automation. Scheduling the existing grader is the scoped follow-up after the manual proof;
 - per-stage operational tables;
 - run-visibility backend or frontend;
 - League Discovery readiness analysis (LL-9), query/view work, and public UI; optional and off the capture/claim critical path;
@@ -102,14 +102,12 @@ Unavailable rankings and zero claims remain valid outcomes. No learning conclusi
 
 ## 5. Checkpoint sequence
 
-A checkpoint closes on recorded evidence, not a calendar date. LL-0 through LL-3 retain their dated closure evidence; LL-3 is accepted for development only. The active sequence is LL-4 readiness review → LL-4 → LL-5 → LL-6 → separately authorized LL-7 → LL-8 → LL-10 when sufficient evidence exists. LL-9 is optional. A separately scoped development LL-8 rehearsal can follow LL-4 before production activation.
-
-LL-0 through LL-3 below retain their historical target and proof details; later dated README closure evidence wins over earlier counts or statuses. LL-4's exact schema, file list, and focused tests still require review.
+Close each gate against recorded evidence. The [checkpoint evidence](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md#learning-lite-checkpoint-evidence) links checks already met and checks that remain open. A first live game or a successful scheduler dispatch accounts for only part of the slate proof.
 
 ### LL-0 — Direction and documentation
 
 **Target:** 2026-08-21
-**Status:** Planning complete; implementation not started
+**Status:** Accepted. The direction and documentation baseline are established.
 
 Deliverables:
 
@@ -128,7 +126,7 @@ Exit gate:
 ### LL-1 — Preserve and inventory
 
 **Target:** before implementation
-**Status:** Accepted as the current planning baseline; no implementation code has been ported
+**Status:** Accepted. The historical inventory is preserved and selected work has been integrated.
 
 Objective:
 
@@ -196,7 +194,7 @@ Exit gate:
 ### LL-3 — Immutable snapshot persistence
 
 **Target:** 2026-08-26 through 2026-08-28
-**Status:** Accepted for bounded development proof on 2026-09-30. The failed August row was exported and removed by guarded one-row recovery; an upcoming PIT–CLE snapshot passed write/read-back, identical retry, and read-only conflict proof. No production activation.
+**Status:** Bounded development proof met on 2026-09-30, with write/read-back, identical retry and a conflict guard. A separately operating scheduler later saved MIN–NE before kickoff.
 
 Objective:
 
@@ -243,7 +241,7 @@ Exit gate:
 
 **Historical target:** 2026-08-28 through 2026-08-31; expired  
 **Start gate:** accepted LL-3 development proof plus a reviewed LL-4 file/schema/test proposal  
-**Status:** Not started; read-only readiness review is next
+**Status:** Bounded development extraction proved on PIT–CLE. The broad checklist below remains the acceptance reference.
 
 Objective: reuse the existing Level 1 calculation owner against one canonical snapshot, with a thin adapter and development-only reconciliation.
 
@@ -271,7 +269,7 @@ Exit gate: one accepted canonical development snapshot yields reproducible, read
 
 **Historical target:** final preseason rehearsal, 2026-08-31 through 2026-09-02; expired  
 **Start gate:** LL-4 accepted and applicable data-quality decisions recorded  
-**Status:** Not started
+**Status:** Single-game proofs exist. Named slate accounting, parity, runtime and cost evidence remain open.
 
 Exercise a small named upcoming regular-season slate in development. Select games when ready; do not force a replacement Week 4 deadline.
 
@@ -290,7 +288,7 @@ Exit gate: documented bounded rehearsal supports or rejects moving to invocation
 
 **Historical target:** 2026-09-02 through 2026-09-06; expired  
 **Start gate:** LL-5 accepted  
-**Status:** Not started
+**Status:** Partially proved. The separate production capture job and trigger operate. Upstream readiness and pause/rollback rehearsal remain open evidence.
 
 Choose the smallest invocation after a known-safe upstream metric state. Preserve Schedule → Stats → Scores → Facts → Windows → Rankings and existing product behavior.
 
@@ -309,7 +307,7 @@ Exit gate: activation plan and rollback evidence are reviewable. This does not a
 
 **Historical target:** Week 1, 2026-09-07 through 2026-09-13, including the September 9 safety target; expired  
 **Start gate:** LL-6 accepted and production activation explicitly authorized  
-**Status:** Not started
+**Status:** First game proved on MIN–NE. Bounded cohort accounting and per-game verification remain open.
 
 Operate on the first named upcoming regular-season cohort selected after readiness. Missing Week 1 or other historical captures remain missing.
 
@@ -327,7 +325,7 @@ Exit gate: complete cohort accounting and a sustainable manual operating path, w
 ### LL-8 — First manual postgame learning cycle
 
 **Start gate:** authentic captures, accepted LL-4 extraction, final scores, and accepted completed-game Facts  
-**Status:** Not started; not required before kickoff
+**Status:** Manual grading proved on PIT–CLE and MIN–NE at bounded scope. Sunday timing, broader replay evidence and pregame-only Feature Enrichment proof remain open.
 
 Normally follows LL-7. A separately approved development rehearsal may use the LL-3 capture after LL-4 acceptance and final evidence readiness without waiting for production activation.
 
@@ -497,18 +495,14 @@ The initial operating slice is done when:
 
 ## 11. Open decisions
 
-Branch roles are now locked: `main` is production, `learning-lite` owns current Learning Lite work, and `dev` preserves the earlier prototype. Remaining decisions must not be answered implicitly through code:
+Current choices are recorded in the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md). The production capture job targets `GameLens.pregame_snapshots`. The current grade report targets `GameLens.claim_health_games` and stores nested claim results. The development PIT–CLE proof used `GameLens_dev.claim_training_examples`.
 
-1. whether the canonical production snapshot lives in a dedicated dataset or the existing Analytics dataset;
-2. whether the existing claim table is extended in place or receives a controlled production successor;
-3. whether invocation stays manual after a known-healthy upstream state; manual and serial is the initial recommendation;
-4. the minimum useful capture verification query;
-5. whether one small coverage summary is enough without an operational ledger;
-6. when League Discovery receives its first data-readiness QA;
-7. what evidence threshold makes the first 2026 Language Calibration batch meaningful;
-8. whether a future algorithm is intended to predict claim reliability, matchup structure, or another explicitly defined target.
+Remaining decisions include:
 
-Immediate LL-4 decisions are narrower: exact development claim target/schema, identity/version/reconciliation policy, and the LL-FIND-001 real-data-use boundary. Production destinations/invocation belong to LL-6; League Discovery and model research can wait. Open decisions must not be answered implicitly through code.
+1. Record the Sunday cohort, readiness timing, and disable/rollback proof.
+2. Set the smallest practical grading cadence after observing when the final data arrives. Daily grading is the starting proposal. The capture interval is 30 minutes.
+3. Verify the pregame-only Feature Enrichment contract, provenance and sample readiness before calibration. Carry forward the open snap-total finding.
+4. Keep League Discovery optional. Set an algorithm target and evaluation plan only when the evidence is suitable.
 
 ---
 
@@ -580,4 +574,4 @@ Immediate LL-4 decisions are narrower: exact development claim target/schema, id
 
 ## 13. Immediate next action
 
-Use [the README's current next-chat prompt](./README.md#current-next-chat-prompt--ll-4-readiness-only) for a bounded read-only LL-4 file/schema/test proposal. Stop with concrete decisions and unknowns; do not implement or reopen LL-3. Do not use the archived LL-3 prompt or historical M1 proposal.
+Use the [Sunday checklist](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md#sunday-verification--december-13) and [current next-chat prompt](./README.md#current-next-chat-prompt--sunday-proof). Record the first game and named slate outcomes before closing the live cohort or releasing scheduled grading.

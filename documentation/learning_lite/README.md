@@ -1,11 +1,12 @@
 # GameLens Learning Lite Documentation Index
 
-**Current status (2026-10-01):** LL-2 remains accepted, and LL-3 has passed its bounded development proof on `learning-lite`. The failed August development row was exported and removed by its guarded one-row recovery; a new pre-kickoff PIT–CLE snapshot was inserted, read back, retried without mutation, and protected against a conflicting candidate. Learning Lite has not been deployed or invoked in production. `main` remains production authority. The historical M1 proposal below is superseded for the released Matchup Lens endpoint by the frozen contract under `documentation/New API/`.
-**Created:** 2026-08-21
-**Repository:** `csells10/meow`
-**Planning and implementation branch:** `learning-lite`
-**Production authority:** `main@41eea7af08b51c364c6b575fc2f84ef4b1f28ea0`; this branch reconciliation does not move `main` or deploy Learning Lite
-**Historical Week 1 target:** 2026-09-09 has passed. Missing pre-kickoff captures must remain missing; future capture work applies to upcoming games.
+**Current status (2026-12-13):** Scheduled pregame capture is operating. One authentic game has already gone from saved snapshot to manual grading to the signed-in 2026 Admin dev preview. The Claim Health backend was consolidated on `learning-lite` in [PR #12](https://github.com/csells10/meow/pull/12). Sunday slate verification and scheduling the postgame grader are open. See the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md).
+
+**Created:** 2026-08-21  
+**Repository:** `csells10/meow`  
+**Planning and release preparation:** `learning-lite`  
+**Production authority:** `main` for the serving app. The pregame capture job operates separately.  
+**Historical Week 1 target:** 2026-09-09. Preserve the distinction between genuine pregame captures and later reconstruction.
 
 Learning Lite is the current planning direction for GameLens learning. It replaces the proposed six-table operational platform as the next implementation path while preserving the completed packet work as evidence and a source of selectively reusable code.
 
@@ -13,27 +14,24 @@ The working principle is:
 
 > Keep the football evidence and learning results. Keep operational plumbing lightweight until real use proves that more is necessary.
 
-## Current stage map — 2026-10-01
+## Current stage map
 
-| Stage | Current result | Meaning |
+| Stage | Status | Evidence or remaining gate |
 |---|---|---|
-| LL-0 / LL-1 | Accepted | Direction, branch preservation, and the file-by-file salvage baseline were documented before implementation. |
-| LL-2 | Accepted | The pregame-safe, side-effect-free payload boundary passed controlled tests and review. |
-| LL-3 | Accepted for development proof | One upcoming game's immutable snapshot, read-back, identical retry, conflict guard, and guarded recovery passed in `GameLens_dev`. See the dated closure at the end of this README. |
-| LL-4 | Not started | Claim Extraction from the frozen snapshot remains a proposed bounded checkpoint. Its current claim-table schema and exact file/test boundary require review before implementation. |
-| LL-5 | Not started | In-season development rehearsal on a small upcoming slate after LL-4 readiness; no replacement preseason deadline. |
-| LL-6 / LL-7 | Not started | Invocation/rollback readiness, then a separately authorized first prospective production cohort. |
-| LL-8 | Not started | Manual postgame learning after authentic captures and accepted final evidence; a bounded development rehearsal can precede production. |
-| LL-9 | Optional / off the critical path | League Discovery means exploring team and league trends from existing rankings and lens tags. No interface or implementation required now. |
-| LL-10 | Deferred | Advisory language calibration only when a reviewed sample is meaningful; runtime promotion is separate. |
+| LL-0 / LL-1 | Accepted | Direction, archived prototype and salvage inventory are documented. |
+| LL-2 | Accepted | The side-effect-free pregame payload boundary passed its controlled proof. |
+| LL-3 | Bounded development gate met | PIT–CLE proved immutable snapshot storage, read-back, retry and guarded recovery. The scheduled path subsequently produced a verified MIN–NE snapshot. |
+| LL-4 | Bounded development extraction proved | PIT–CLE produced 25 verified capture-linked claims, with zero proposed inserts on replay. Broader extraction checks remain tracked in the Sprint. |
+| LL-5 | Slate proof open | Single-game paths are proved. Record a named slate, each game’s disposition and run evidence. |
+| LL-6 | Invocation operating, readiness proof partial | Dedicated Scheduler and Cloud Run capture are live. Record upstream-readiness and pause/rollback proof before calling the full gate closed. |
+| LL-7 | First game verified, cohort open | MIN–NE was saved before kickoff. Account for the Sunday slate and record capture versus extraction outcomes separately. |
+| LL-8 | Manual grading proved at bounded scope | PIT–CLE’s repeat grading made no changes, and MIN–NE appeared in the dev report. Feature Enrichment proof and Sunday’s timing are open. |
+| LL-9 | Optional | League Discovery is independent of this release. |
+| LL-10 | Deferred | Review a meaningful sample of graded and enriched pregame claims before advisory calibration. |
 
-**Production posture:** Learning Lite has no production snapshot table, capture invocation, schedule, claim extraction, or deployment. Existing production GameLens behavior remains under `main`. `LL-FIND-001` is Open after its one-proof development waiver expired.
+**Next checkpoint:** verify the Sunday slate’s genuine BigQuery captures, then follow one captured game through final facts, manual grading, repeat verification and Admin. Scheduled postgame grading is the next release step after that proof. `LL-FIND-001` remains Open.
 
-The dated sections below preserve what was known at each checkpoint. An older “next” instruction or “in progress” status is historical once a later dated closure supersedes it.
-
-**Next accomplishment:** complete the bounded LL-4 readiness review below, then implement only after its concrete file/schema/test proposal is accepted. The October 1 update refreshes documentation; it does not start LL-4 or reopen LL-3.
-
-**Quick navigation:** [current next-chat prompt](#current-next-chat-prompt--ll-4-readiness-only) · [remaining gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [snap-total finding](./GameLens_Learning_Lite_Findings_Log.md) · [LL-3 closure](#ll-3-development-proof-closure--2026-09-30) · [detailed reassessment](./GameLens_Learning_Lite_Reassessment_2026-09-30.md)
+**Quick navigation** · [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) · [Sunday checklist](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md#sunday-verification--december-13) · [Next-chat prompt](#current-next-chat-prompt--sunday-proof) · [Sprint gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [Snap-total finding](./GameLens_Learning_Lite_Findings_Log.md#ll-find-001--missing-snap-totals-ranked-as-real-zeroes)
 
 ---
 
@@ -48,14 +46,9 @@ The dated sections below preserve what was known at each checkpoint. An older �
 
 ## Start here
 
-For the next LL-4 review, read only the relevant material in this order:
-
-1. This README's current stage map, next-chat prompt, and September 30 LL-3 closure.
-2. [Sprint](./GameLens_Learning_Lite_Sprint.md) — current LL-4 scope and remaining gates.
-3. [Findings Log](./GameLens_Learning_Lite_Findings_Log.md) — current LL-FIND-001 status and LL-FIND-002 resolution.
-4. [Architecture](./GameLens_Learning_Lite_Architecture.md) — snapshot/claim ownership and anti-leakage boundaries.
-5. [Salvage Matrix](./GameLens_Learning_Lite_Salvage_Matrix.md) — current-use notes, LL-4 candidate files/tests, and exclusions.
-6. [September 30 reassessment](./GameLens_Learning_Lite_Reassessment_2026-09-30.md#what-to-review-before-ll-4-implementation) — detailed LL-4 checklist when needed.
+1. Read the stage map above and the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) for the release state, Sunday check and recorded evidence.
+2. Use the [Sprint](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) for acceptance gates and the [Architecture](./GameLens_Learning_Lite_Architecture.md) for data ownership and the boundary between pregame features and postgame labels.
+3. Use the [Findings Log](./GameLens_Learning_Lite_Findings_Log.md) for known data-quality constraints. The [Salvage Matrix](./GameLens_Learning_Lite_Salvage_Matrix.md) and [September reassessment](./GameLens_Learning_Lite_Reassessment_2026-09-30.md) retain the historical decision and candidate inventory.
 
 Optional references, not prerequisites: [Product Ideas](../GameLens_Product_Ideas.md), the [historical Matchup Lens exploration](./GameLens_Matchup_Lens_Product_Data_and_Implementation_Spec.md), and the [archived packet suite](https://github.com/csells10/meow/tree/26287205f420f569d81ccfcb28a8e8e0656fc24b/documentation/live). For the released Matchup Lens endpoint, use [the frozen contract](../New%20API/GameLens_Matchup_Lens_API_Contract_Decision_Record.md) and [release evidence](../New%20API/handoffs/Chunk_F_Release_Handoff.md).
 
@@ -81,12 +74,9 @@ Learning Lite starts from the production-safe capabilities already on `main` and
 
 ### Completed foundation and remaining work
 
-- **LL-2 — accepted:** preserve the side-effect-free pregame payload boundary.
-- **LL-3 — accepted for development proof:** preserve the immutable snapshot, storage-stable hash, verified retry, and recovery evidence.
-- **LL-4 — review next:** reuse the existing Claim Extraction owner through a thin frozen-snapshot adapter with reviewed lineage and development reconciliation.
-- **LL-5 through LL-10:** follow the Sprint's readiness gates; the old calendar is historical.
-- **Matchup Lens:** the separate endpoint has released; do not repeat the historical M1 proposal or add six-lens frontend claims to LL-4.
-- At every checkpoint, use only the focused safety tests needed for its approved behavior.
+- The approved pregame payload contract and immutable snapshot remain the source of observed claims.
+- Single-game extraction and manual grading proofs are recorded in the [PIT–CLE handoff](./Learning-Lite-PIT-CLE-Handoff.md) and the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md).
+- The current Admin experience reads saved and reconstructed evidence with explicit provenance. Use the Sunday proof to prepare the grader schedule. The [Sprint](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) tracks the remaining gates.
 
 ### Preserve for optional future use
 
@@ -107,11 +97,25 @@ Learning Lite starts from the production-safe capabilities already on `main` and
 
 ---
 
-## Current next-chat prompt — LL-4 readiness only
+## Current next-chat prompt — Sunday proof
+
+```text
+Continue GameLens Learning Lite in csells10/meow on learning-lite. Read documentation/learning_lite/README.md and Learning-Lite-Claim-Health-Handoff-2026-12-12.md in that folder. Use the Sprint for checkpoint acceptance. The backend integration merged in PR #12 at dd47521. The Admin redesign is in the signed-in Lovable dev draft.
+
+Find the latest Sunday verification receipt before repeating a check. Start with the scheduled Dec 13 early slate and confirm authentic pre-kickoff snapshots in BigQuery. Record the disposition per game. Follow one captured game after final inputs arrive through a read-only preview, authorized manual grade, repeat read-back and the dev Admin report. Record game ID, capture ID/time/hash, final-facts readiness, grade counts and any pending inputs.
+
+The 30-minute trigger saves pregame snapshots. Postgame grading is manual at this checkpoint. Read-only checks come first. Treat any production data write, Cloud rollout or scheduling change as a separate action within its approved scope. Preserve LL-FIND-001 as Open and keep reconstructed evidence separate from saved pregame evidence. Use the recorded proof to update LL-5 through LL-8 and plan the simplest grader schedule. Algorithm work is a later milestone.
+```
+
+<a name="current-next-chat-prompt--ll-4-readiness-only"></a>
+
+## Archived October prompt — LL-4 readiness only
+
+This prompt records the October 1 planning state. The Sunday proof prompt above reflects the current work.
 
 **Model / effort:** Use the currently selected capable coding/review model; medium reasoning, if selectable, is the default for this bounded review. This is task-sizing guidance, not a requirement to change models or a promise about cost. Use higher effort only for a specific unresolved lineage, leakage, schema, or reconciliation question. Do not launch parallel agents or repeat the full repository audit by default.
 
-**Scope:** This is the current copy-ready LL-stage prompt. Pasting it requests review, not implementation. The separately scoped [snap-total diagnostic prompt](./GameLens_Learning_Lite_Snap_Totals_Evidence_2026-10-14.md#copy-ready-diagnostic-prompt--no-fixes) supports LL-FIND-001 investigation and does not start an LL stage.
+**Historical scope:** This prompt requested review only, with implementation deferred. The separately scoped [snap-total diagnostic prompt](./GameLens_Learning_Lite_Snap_Totals_Evidence_2026-10-14.md#copy-ready-diagnostic-prompt--no-fixes) supports LL-FIND-001 investigation and does not start an LL stage.
 
 ```text
 Review LL-4 readiness in csells10/meow on learning-lite. Do not implement or modify files, tables, data, runtime settings, or production behavior.
@@ -148,7 +152,7 @@ Keep routine documentation work at low/medium effort and bounded implementation 
 
 ## Checkpoint history and current closure
 
-The latest checkpoint decision is the 2026-09-30 LL-3 development proof closure near the end of this file. Earlier entries remain dated evidence.
+Current evidence is recorded in the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md). The entries below preserve the original dated decisions and proofs.
 
 ### 2026-09-27 — Reconcile `main` into `learning-lite`
 

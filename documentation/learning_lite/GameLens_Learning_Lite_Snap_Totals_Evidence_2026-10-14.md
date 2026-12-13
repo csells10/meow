@@ -1,5 +1,7 @@
 # LL-FIND-001 — Box-score snap totals: evidence and bounded diagnostic handoff
 
+> Later Claim Health progress is recorded in the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md). This October snap-total finding remains Open.
+
 **Date:** 2026-10-14  
 **Status:** Evidence documented; finding remains Open; no new waiver  
 **Reviewed source:** `learning-lite@fa6e762eb1c5da5517e61167140de03a5ab4acdd`  

@@ -1,5 +1,7 @@
 # Learning Lite: LL-4 through LL-10 reassessment
 
+> Historical September reassessment. The [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) tracks later proofs and the Sunday checkpoint.
+
 **Review date:** 2026-09-30  
 **Repository / branch:** `csells10/meow` / `learning-lite`  
 **Reviewed branch head:** `c8e7992e468166078dddad8c31175e992ea74cf2`  

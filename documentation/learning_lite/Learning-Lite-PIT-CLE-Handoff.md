@@ -1,6 +1,8 @@
 # Learning Lite · PIT at CLE · Week 4
 December 6, 2026
 
+> This receipt records the December 4–6 bounded development proof. The [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) covers the later season report, integration and Sunday verification.
+
 **Goal:** One season-long Admin Claim Health report showing how the claims GameLens actually showed users held up. Save evidence before kickoff. After games finish, a daily Python run grades claims using final facts. Report by football week and season, counting each claim once regardless of processing date. Keep coverage gaps visible.
 
 **Verified December 4:** For game 20261001_PIT@CLE, capture capture_62ecbfb862ef9f3ed05a5626 was saved before kickoff. Python inserted 25 distinct pregame claims in GameLens_dev.claim_training_examples. Fresh readback: 25 existing, 0 proposed inserts. LL-3 remains complete; this verifies one LL-4 development insert.

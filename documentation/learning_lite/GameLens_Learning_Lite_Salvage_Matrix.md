@@ -1,6 +1,6 @@
 # GameLens Learning Lite Salvage Matrix
 
-**Status:** LL-1 historical salvage baseline accepted; LL-2 and LL-3 have since been selectively implemented and proved on `learning-lite`. LL-4 remains a candidate, not an authorized implementation.
+**Status:** Historical LL-1 salvage baseline. The [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) records the selected backend integration and bounded LL-4 proof.
 **Prepared:** 2026-08-22
 **Historical comparison baseline:** `main` at `b93c41c210288b9b4d450b4145e2d596e566aa67`
 **Historical source:** `dev` at `26287205f420f569d81ccfcb28a8e8e0656fc24b`
@@ -9,13 +9,13 @@
 
 **Purpose:** This matrix is a decision filter over the archived prototype, not a requirement to port every useful-looking file. Implement only the subset assigned to the active checkpoint, and prefer current `main`/`learning-lite` behavior whenever it already satisfies the need.
 
-**Current-use note (2026-10-01):** Sections 2–4 retain the August LL-1 source inventory and candidate decisions, not current implementation instructions. LL-2 and LL-3 are complete at their documented scope. In particular:
+**Historical use note (2026-10-01):** Sections 2–4 retain the August LL-1 source inventory and candidate decisions, not current implementation instructions. LL-2 and LL-3 are complete at their documented scope. In particular:
 
 - LL-2 used `services/gamelens_pregame_contract.py`, not a wholesale archived learning contract or live-query rewrite.
 - The one-game `queries/gamelens_snapshot_queries.py` loader and its tests landed in LL-3, not LL-2; bounded slate work remains later.
 - LL-3 reused the verified existing table and needed no setup/table-creation path.
 - The corrected current hash contract is authoritative for integral float/int normalization; do not reintroduce the archived hash behavior.
-- The current LL-4 review gate is Section 6 below and the README's current prompt. Historical test counts and “before LL-2” instructions are not today's work.
+- The October LL-4 review gate is preserved in Section 6. The December handoff above provides the current work.
 
 
 ---
@@ -171,7 +171,7 @@ All 92 files in the archived `main...dev` comparison are represented in Sections
 
 ---
 
-## 5. Current bounded checkpoint worklist
+## 5. Historical LL-4 candidate worklist
 
 LL-2 and LL-3 need no new implementation from this matrix. Their original candidates remain in the file/test inventory above and Git history; their accepted proof is in the README.
 
@@ -192,9 +192,9 @@ No coordinator, stage receipts, Admin/run visibility, duplicate outcome ledger, 
 
 ---
 
-## 6. Current review gate — before LL-4 implementation
+## 6. Historical review gate — before LL-4 implementation
 
-Use [the current README readiness prompt](./README.md#current-next-chat-prompt--ll-4-readiness-only), not the archived LL-3 prompt or a missing LL-2 prompt.
+The [archived LL-4 readiness prompt](./README.md#archived-october-prompt--ll-4-readiness-only) preserves this review. Use the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) for current work.
 
 1. Confirm the current branch and accepted LL-3 capture/hash; keep `main` and historical `dev` unchanged.
 2. Inspect current extraction/schema owners and the actual claim-table schemas read-only. If cloud access is unavailable, report the gap and provide bounded read-only queries; do not infer live metadata.

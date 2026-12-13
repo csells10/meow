@@ -284,3 +284,7 @@ The current parser already supports these fields; reviewed ingestion skips inser
 See [coverage, same-game provenance, and deferred handoff](./GameLens_Learning_Lite_Snap_Totals_Evidence_2026-10-14.md#follow-up-evidence--regular-season-coverage-and-later-availability).
 
 **Effects:** User-run read-only BigQuery/GCS checks, one fresh provider GET, and a local evidence file; this commit changes documentation only. No application code, cloud data, deployment, or valid snapshot changed.
+
+### LL-FIND-001 status at the Claim Health checkpoint — 2026-12-13
+
+**Status:** Open. The December receipts establish capture and grading behavior for named games. Metric coverage and the effect of missing snap totals on prospective calibration inputs still require their own evidence. Preserve the original snapshots and keep the expired one-proof waiver in the historical record. See the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md).
