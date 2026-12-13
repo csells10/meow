@@ -191,12 +191,15 @@ class TestSnapshotStorage(unittest.TestCase):
             runtime_config=runtime_config(),
         )
 
-    def test_storage_is_fail_closed_outside_dev(self):
-        with self.assertRaisesRegex(ValueError, "dev-only"):
-            BigQuerySnapshotStorage(
-                client=Client(),
-                runtime_config=runtime_config("production"),
-            )
+    def test_storage_routes_to_the_configured_dataset(self):
+        production = BigQuerySnapshotStorage(
+            client=Client(),
+            runtime_config=runtime_config("production"),
+        )
+        self.assertEqual(self.storage.table_id, "nfl-stream-406420.GameLens_dev.pregame_snapshots")
+        self.assertEqual(production.table_id, "nfl-stream-406420.GameLens.pregame_snapshots")
+        with self.assertRaisesRegex(ValueError, "requires dev or production"):
+            BigQuerySnapshotStorage(client=Client(), runtime_config=runtime_config("staging"))
 
     def test_fake_client_reads_public_bigquery_parameter_attributes(self):
         scalar = type(
