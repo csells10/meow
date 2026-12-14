@@ -8,7 +8,7 @@
 **Production authority:** `main`
 **Historical safety target:** 2026-09-09 has passed; only actual pre-kickoff captures for upcoming games may enter the new cohort
 **Current checkpoint:** Sunday production capture and the bounded Monday ATL–CLE manual grade, no-op replay and signed-in Admin read-back are verified.
-**Next action:** Review the daily baseline and the earlier Tank01 experiment in the [postgame automation proposal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal).
+**Next action:** Review a bounded rehearsal for the selected daily-after-ingestion design. See the [daily grading decision](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal).
 
 Dates under each stage preserve the original calendar. Status lines reflect later evidence. The released Matchup Lens endpoint continues to follow its frozen contract in `documentation/New API/`.
 
@@ -500,7 +500,7 @@ Current evidence and options are recorded in the [December 14 Claim Health hando
 Remaining decisions include:
 
 1. Complete the remaining extraction, upstream readiness and disable/rollback evidence. Sunday capture accounting is recorded.
-2. Review the daily grading baseline and rehearse readiness, retry and overlapping-run behavior. Measure earlier Tank01 detection, accepted box-score and BigQuery Facts timing before changing cadence.
+2. Rehearse the selected daily grading job after ingestion. Verify both teams' accepted Facts, delayed inputs, safe retries and overlapping runs. Earlier Tank01 polling is deferred.
 3. Verify the pregame-only Feature Enrichment contract, provenance and sample readiness before calibration. Carry forward the open snap-total finding.
 4. Keep League Discovery optional. Set an algorithm target and evaluation plan only when the evidence is suitable.
 

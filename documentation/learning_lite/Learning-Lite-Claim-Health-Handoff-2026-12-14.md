@@ -1,6 +1,6 @@
 # Learning Lite Claim Health handoff | December 14, 2026
 
-**Current checkpoint** • The ATL–CLE production grade, identical no-op replay, and signed-in Admin read-back are verified. Review the daily postgame automation proposal. Times are Eastern.
+**Current checkpoint** • The ATL–CLE production grade, identical no-op replay, and signed-in Admin read-back are verified. One daily grading pass after ingestion is the selected design. The rehearsal and job timing are pending. Times are Eastern.
 
 The goal is one Claim Health report per NFL season covering regular season and postseason. It preserves what GameLens showed before kickoff and grades those claims after the game. Historical reconstruction stays explicitly labeled. See the [December 12 release handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) for PR #12, backend tests, the tagged dev API, the Lovable draft, and the earlier PIT–CLE and MIN–NE proofs. The [Sprint](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) defines full checkpoint acceptance.
 
@@ -46,7 +46,7 @@ The observations establish when each data source was checked and ready. Tank01's
 2. **Read-only grading — complete.** The whole date proposed 13 inserts. ATL–CLE proposed one observed grade row with 30 claims and the correct CLE pick. See the [Step 2 evidence](#step-2-evidence--read-only-production-grading) for grade counts, lineage and the full proposed scope.
 3. **Approved write and no-op retry — complete.** The authorized ATL–CLE-only transaction inserted one game row. A fresh SELECT and the existing grader verified the stored row and returned zero proposed changes on an identical replay.
 4. **Admin grade read-back — complete.** The signed-in Lovable detail matched CLE 27–13, **Saved pregame**, the original capture time, the correct CLE pick, and all four grade counts.
-5. **Automation design — drafted.** Review the daily-after-ingestion baseline and the evidence needed to justify earlier grading.
+5. **Automation design — cadence selected.** Christian chose one daily pass after ingestion. Earlier Tank01 polling is deferred. The next step is to review a bounded rehearsal using the daily inputs and the existing grader.
 
 ```bash
 python future_claim_health.py --environment production --from-date 2026-12-13 --through 2026-12-13
@@ -84,7 +84,9 @@ The production API was unreachable from the local shell. A signed-in BigQuery SE
 
 ## Postgame automation proposal
 
-**Start with one daily grading job after the existing morning ingestion.** Use the existing grader and its game-scoped reconciliation and write logic. Choose the start time from ingestion completion logs and verify actual inputs on every run. The 8:00 a.m. trigger starts ingestion. On December 14, ATL–CLE was ready by the 8:47:56 a.m. check. The first BigQuery-ready time and normal completion margin still need measuring.
+**Decision, December 14.** One daily grading job is sufficient for the Admin report. Earlier scores have no immediate product need, so additional Tank01 finals polling is deferred. Run grades after the existing morning ingestion has committed scores and accepted Facts for both teams. If ingestion moves into a shared nightly batch, place grading after it in the same sequence. The schedule and rollout remain pending.
+
+**Daily grading design.** Use the existing grader and its game-scoped reconciliation and write logic. Choose the start time from ingestion completion logs and verify actual inputs on every run. The 8:00 a.m. trigger starts ingestion. On December 14, ATL–CLE was ready by the 8:47:56 a.m. check. The first BigQuery-ready time and normal completion margin still need measuring.
 
 | Option | What runs | Timing and operating cost |
 |---|---|---|
@@ -93,9 +95,9 @@ The production API was unreachable from the local shell. A signed-in BigQuery SE
 
 - **Readiness and retries.** Require BigQuery `Final` or `Final/OT`, both final scores, and accepted Facts for both expected teams with valid identity and unique side/metric keys. Claim grades need an authentic, hash-verified capture. Preserve explicit unavailable evidence and historical reconstruction labels. Keep incomplete games pending and retry within the lookback. If raw stats were accepted but the Facts build failed, surface the failed stage for recovery. A later ingestion run can skip the metric rebuild when it accepts no new stats.
 - **Repeatability.** Use the existing reconciliation and deterministic write job IDs in the automated path. Log inserts, verified rows, pending scores or Facts, and conflicts. Exercise delayed final data, rerun and overlap, and an incomplete sibling in a development or read-only rehearsal. The current CLI aborts before writes on a reconciliation conflict. Record and investigate that conflict before resuming the batch.
-- **Decision on earlier grading.** Keep the morning run as the fallback. On one future slate, record first observed scoreboard final, first validator-accepted box score, first persisted scores and Facts, and first successful grade. Count Tank01 requests, BigQuery bytes, and compute run time. Use the measured lead over the daily run and its cost to decide whether earlier polling is worth deploying.
+- **Deferred option.** If earlier grades become useful, keep the daily run as the fallback and measure one slate first. On that slate, record first observed scoreboard final, first validator-accepted box score, first persisted scores and Facts, and first successful grade. Count Tank01 requests, BigQuery bytes, and compute run time. Use the measured lead over the daily run and its cost to decide whether earlier polling is worth deploying.
 
-The bounded ATL–CLE grading and Admin cycle is verified. The Sprint retains the separate pregame-only Feature Enrichment proof and broader extraction and operating gates. `LL-FIND-001` stays Open. The automation is a design for review. No new schedule or deployment was activated.
+The bounded ATL–CLE grading and Admin cycle is verified. The Sprint retains the separate pregame-only Feature Enrichment proof and broader extraction and operating gates. `LL-FIND-001` stays Open. The daily cadence is accepted as the design. The rehearsal, implementation, schedule and deployment remain pending.
 
 ## Copyable next-chat prompt
 
@@ -104,5 +106,5 @@ Continue GameLens Learning Lite in csells10/meow on learning-lite. Read document
 
 Sunday December 13 saved and hash-verified all 13 pregame snapshots. For ATL–CLE, Tank01, BigQuery and the signed-in Lovable preview agreed on CLE 27–13. Monday's bounded production write inserted exactly one observed ATL–CLE row from capture_35b385101f43d4c366c9a4e1, with a correct CLE pick and 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable. Fresh BigQuery read-back matched the full preview, replay was a no-op, and Lovable matched the grade counts and 12:01:52 p.m. ET capture. The other 12 proposals were outside the approved write. The separate pregame-only Feature Enrichment proof and other Sprint gates remain open.
 
-Start by reviewing the proposed daily grader after morning ingestion and the measurable trade-off of earlier Tank01 finals detection. Confirm the smallest rehearsal scope and use an actual readiness check for both teams' BigQuery Facts. Treat implementation, deployment, scheduling and any additional production rows as separate approvals. Keep the Monday proof and its linked job receipts intact.
+Christian chose one daily grading pass after ingestion. Earlier Tank01 finals polling is deferred. Review the smallest rehearsal scope for the daily job and require an actual readiness check for both teams' BigQuery Facts. The existing ingestion starts at 8 a.m. ET. If ingestion moves into a shared nightly batch, run grading after it in the same sequence. Treat implementation, deployment, scheduling and any additional production rows as separate approvals. Keep the Monday proof and its linked job receipts intact.
 ```
