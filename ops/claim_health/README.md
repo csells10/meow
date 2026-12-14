@@ -9,13 +9,13 @@ The controller defaults to `GameLens_dev.pregame_snapshots`.
 
 ## Current one-game grading check
 
-The [December 14 test plan](../../documentation/learning_lite/Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) records Sunday's 13-game capture and the Monday ATL–CLE readiness query. This command rechecks that game's schedule, scored sides, raw stats, Facts and captures against the production destination.
+The [December 14 test plan](../../documentation/learning_lite/Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) records Sunday's 13-game capture and the completed ATL–CLE production insert, stored-row comparison, no-op replay and signed-in Admin proof. This command rechecks that game's schedule, scored sides, raw stats, Facts and captures against the production destination.
 
 ```bash
 PREGAME_ENVIRONMENT=production bash ops/claim_health/control.sh check ATL CLE 2026-12-13
 ```
 
-The operator query checks presence. The plan's Monday query also checks accepted Fact direction, team identity, duplicate keys and the current report-row count. The existing grader preview takes a date range. Review the planned game-level changes before any approved write.
+The operator query checks presence. The plan's verification query also checks the inputs and saved row. The existing grader preview takes a full date range. ATL–CLE replay was a no-op. A date-wide production write has a wider scope and requires review and approval of every proposed change.
 
 ```bash
 python future_claim_health.py --environment production --from-date 2026-12-13 --through 2026-12-13

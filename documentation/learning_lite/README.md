@@ -1,6 +1,6 @@
 # GameLens Learning Lite Documentation Index
 
-**Current status (2026-12-14):** The first full Sunday production slate had 13 of 13 verified pre-kickoff snapshots, and all 13 appeared as **Saved pregame** in the signed-in Admin dev preview. Monday BigQuery has both final scores and 47 accepted Facts per team for ATL–CLE. The read-only preview found 30 ATL–CLE claims and a correct CLE pick. The date-wide CLI proposed 13 inserts. The next decision is approval of one ATL–CLE row. See the [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) for the evidence, test plan and prompt. [PR #12](https://github.com/csells10/meow/pull/12) consolidated the Claim Health backend on `learning-lite`.
+**Current status (2026-12-14):** Sunday captured all 13 games before kickoff and Lovable showed each as **Saved pregame**. Monday's ATL–CLE production write inserted one observed row. The read-back, zero-change replay, and Lovable detail matched a correct CLE pick and 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable claims. Review the [postgame automation proposal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal). [PR #12](https://github.com/csells10/meow/pull/12) consolidated the Claim Health backend on `learning-lite`.
 
 **Created:** 2026-08-21  
 **Repository:** `csells10/meow`  
@@ -25,11 +25,11 @@ The working principle is:
 | LL-5 | Production capture evidence recorded | Sunday accounted for all 13 games in production. Development rehearsal, same-evidence parity, extraction and runtime/cost evidence remain scoped to the Sprint. |
 | LL-6 | Invocation operating, readiness proof partial | The dedicated trigger and Cloud Run captured the Sunday slate. The upstream capture-readiness and pause/rollback proofs remain open. |
 | LL-7 | Sunday capture cohort verified | All 13 games have one canonical production capture and the Admin preview shows all 13. Complete the broader extraction and operating evidence in the Sprint. |
-| LL-8 | ATL–CLE grading preview verified | PIT–CLE and MIN–NE proved the bounded manual paths. ATL–CLE previewed 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable claims. Approved write, repeat proof, Admin grade read-back and separate pregame-only Feature Enrichment proof are pending. |
+| LL-8 | Bounded ATL–CLE production grading and Admin cycle verified | [ATL–CLE verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#steps-3-and-4-evidence--stored-row-replay-and-admin) covers the approved write, full stored-row read-back, verified replay and UI parity. The separate pregame-only Feature Enrichment proof remains open. |
 | LL-9 | Optional | League Discovery is independent of this release. |
 | LL-10 | Deferred | Review a meaningful sample of graded and enriched pregame claims before advisory calibration. |
 
-**Next checkpoint:** review the proposed game-scoped ATL–CLE insert into `GameLens.claim_health_games`. Follow the remaining steps in the Monday test plan before choosing a postgame schedule. `LL-FIND-001` remains Open.
+**Next checkpoint:** review the daily grading baseline and the earlier Tank01 timing experiment in the [postgame automation proposal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal). `LL-FIND-001` remains Open.
 
 **Quick navigation** · [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) · [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) · [Next-chat prompt](#current-next-chat-prompt--monday-grading-proof) · [Sprint gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [Open snap-total finding](./GameLens_Learning_Lite_Findings_Log.md#ll-find-001--missing-snap-totals-ranked-as-real-zeroes)
 
@@ -76,7 +76,7 @@ Learning Lite starts from the production-safe capabilities already on `main` and
 
 - The approved pregame payload contract and immutable snapshot remain the source of observed claims.
 - Single-game extraction and manual grading proofs are recorded in the [PIT–CLE handoff](./Learning-Lite-PIT-CLE-Handoff.md) and the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md).
-- The Admin preview reads saved and reconstructed evidence with explicit provenance. Sunday verified the pregame display. Monday verified the final inputs and the read-only grading preview for ATL–CLE. Use the [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) for grade and replay verification before choosing the grader schedule.
+- The Admin preview displays saved and reconstructed evidence with explicit provenance. Sunday's pregame display and Monday's ATL–CLE grading display matched production BigQuery. The [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) records the completed write, replay and UI checks.
 
 ### Preserve for optional future use
 
@@ -101,7 +101,7 @@ Learning Lite starts from the production-safe capabilities already on `main` and
 
 ## Current next-chat prompt — Monday grading proof
 
-[Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). The next action is review of the single ATL–CLE insert. The handoff includes the BigQuery inputs, CLI preview, exact write scope and Lovable URL.
+[Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). Review the [postgame automation proposal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal) using the completed one-game production proof.
 
 <a name="current-next-chat-prompt--ll-4-readiness-only"></a>
 
@@ -154,7 +154,8 @@ Current evidence is recorded in the [December 14 Claim Health handoff](./Learnin
 
 - Ran the existing `future_claim_health.py` CLI from `learning-lite@3c3049b` using the signed-in December 13 production BigQuery export and a read-only client adapter. The direct API was unreachable from the shell. The reviewed manifest includes 13 final games and 13 proposed inserts. ATL–CLE had zero existing rows, 47 Facts per side and 30 claims. CLE 27–13 matched the CLE pick. [December 13 BigQuery input export](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_AjTfC11_pONVgdD2sCv_2VAjtH34!3sUS).
 - ATL–CLE grade counts and immutable snapshot lineage are in the [Step 2 evidence](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#step-2-evidence--read-only-production-grading). Updated this index, the December 14 handoff and the Sprint. Zero data writes or deployment changes. The code and data recovery baseline remains the reviewed commit and immutable capture.
-- Await approval for a game-scoped ATL–CLE insert. Stored-row verification, the no-op replay, the Admin grade read-back and the separate Feature Enrichment proof remain open. `LL-FIND-001` remains Open.
+- Christian then approved ATL–CLE only. BigQuery committed one observed row in `GameLens.claim_health_games`. The original snapshot and all game fields and 30 claims matched an independent read-back. Identical grading replay proposed zero changes. Lovable matched the score, correct pick, Saved pregame provenance, capture time and grade counts. [Write job](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_2LH3JoWzHSxOSItdMWSx1FBLDMjd!3sUS) · [Read-back job](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_umRJcCf4Byy7iFSiJi78uxUhZtNU!3sUS) · [Lovable detail](https://id-preview-1--a37ecb52-9bbe-4bac-a777-e82669f80951.lovable.app/admin/claim-health?report=2026&game=20261213_ATL%40CLE).
+- Updated this index, the December 14 handoff, the Sprint, and the operator notes. The production write boundary was one new game row. The current operating baseline is morning ingestion and the verified manual grading path. The [postgame automation proposal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal) is ready for review. The separate Feature Enrichment proof remains open. `LL-FIND-001` remains Open.
 
 ### 2026-09-27 — Reconcile `main` into `learning-lite`
 

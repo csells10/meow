@@ -1,14 +1,14 @@
 # GameLens Learning Lite Sprint
 
-**Document status:** Current checkpoints reconciled 2026-12-14 against Sunday capture and Monday grading preview evidence.
+**Document status:** Current checkpoints reconciled 2026-12-14 against Sunday capture and the Monday ATL–CLE grading and Admin proof.
 **Created:** 2026-08-21
 **Owner:** GameLens product stewardship
 **Repository:** `csells10/meow`
 **Planning and implementation branch:** `learning-lite`
 **Production authority:** `main`
 **Historical safety target:** 2026-09-09 has passed; only actual pre-kickoff captures for upcoming games may enter the new cohort
-**Current checkpoint:** Sunday production capture and pregame Admin read-back are verified. ATL–CLE's read-only grading preview is verified.
-**Next action:** Review the proposed game-scoped ATL–CLE insert in the [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan).
+**Current checkpoint:** Sunday production capture and the bounded Monday ATL–CLE manual grade, no-op replay and signed-in Admin read-back are verified.
+**Next action:** Review the daily baseline and the earlier Tank01 experiment in the [postgame automation proposal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal).
 
 Dates under each stage preserve the original calendar. Status lines reflect later evidence. The released Matchup Lens endpoint continues to follow its frozen contract in `documentation/New API/`.
 
@@ -325,7 +325,7 @@ Exit gate: complete cohort accounting and a sustainable manual operating path, w
 ### LL-8 — First manual postgame learning cycle
 
 **Start gate:** authentic captures, accepted LL-4 extraction, final scores, and accepted completed-game Facts  
-**Status:** Manual grading proved on PIT–CLE and MIN–NE at bounded scope. Tank01 supplied both final responses Sunday night, and BigQuery had both scores and 47 accepted Facts per side for ATL–CLE by Monday 8:47:56 a.m. ET. The read-only ATL–CLE preview yielded 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable claims. It proposed one observed game row and confirmed a correct CLE pick, 27–13. See the [Step 2 evidence](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#step-2-evidence--read-only-production-grading). The approved write, no-op replay, Admin grade read-back and separate pregame-only Feature Enrichment proof remain open.
+**Status:** Bounded manual grading is verified on PIT–CLE, MIN–NE and ATL–CLE. For ATL–CLE, 47 accepted Facts per side supported one approved observed production row with 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable claims. The game correctly picked CLE 27–13. The full stored-row comparison, no-op grading replay and signed-in Admin read-back passed. See [ATL–CLE verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#steps-3-and-4-evidence--stored-row-replay-and-admin). The separate pregame-only Feature Enrichment proof remains open, so the overall LL-8 gate remains open.
 
 Normally follows LL-7. A separately approved development rehearsal may use the LL-3 capture after LL-4 acceptance and final evidence readiness without waiting for production activation.
 
@@ -500,7 +500,7 @@ Current evidence and options are recorded in the [December 14 Claim Health hando
 Remaining decisions include:
 
 1. Complete the remaining extraction, upstream readiness and disable/rollback evidence. Sunday capture accounting is recorded.
-2. Complete the ATL–CLE grading and Admin proof. Compare daily grading after the existing ingestion with an earlier Tank01 check gated by both teams' Facts. Measure timing and cost before committing to a cadence.
+2. Review the daily grading baseline and rehearse readiness, retry and overlapping-run behavior. Measure earlier Tank01 detection, accepted box-score and BigQuery Facts timing before changing cadence.
 3. Verify the pregame-only Feature Enrichment contract, provenance and sample readiness before calibration. Carry forward the open snap-total finding.
 4. Keep League Discovery optional. Set an algorithm target and evaluation plan only when the evidence is suitable.
 
@@ -576,10 +576,10 @@ Remaining decisions include:
 
 - PR #12 consolidated the capture controls, grade destinations and the 2026 Admin API. The signed-in dev draft verified the Overview and Claim Trends views.
 - Sunday production captured 13 of 13 games before kickoff. The Admin preview displayed all 13 saved pregame captures.
-- Sunday Tank01 score and box-score checks agreed on ATL–CLE. Monday BigQuery confirmed both teams' grading inputs with no saved report row. The existing grader previewed 30 ATL–CLE claims and one insert. The date-wide preview proposed 13 inserts.
+- Sunday Tank01 score and box-score checks agreed on ATL–CLE. Monday BigQuery confirmed both teams' grading inputs. The preview proposed 13 date-wide inserts. The approved ATL–CLE-only write added one row, and the stored row, replay and signed-in Admin detail were verified.
 
 ---
 
 ## 13. Immediate next action
 
-Use the [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) and [Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). Review and approve the exact insert scope before the production write. Record the Admin grade read-back after a scoped, approved write and verified replay.
+Use the [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) for the completed evidence and the [postgame automation proposal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal) for the next decision.
