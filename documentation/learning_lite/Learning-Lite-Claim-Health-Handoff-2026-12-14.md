@@ -1,6 +1,6 @@
 # Learning Lite Claim Health handoff | December 14, 2026
 
-**Current checkpoint** • The ATL–CLE production grade, identical no-op replay, and signed-in Admin read-back are verified. One daily grading pass after ingestion is the selected design. The read-only rehearsal passed. Job timing and rollout are pending. Times are Eastern.
+**Current checkpoint** • The ATL–CLE production grade, identical no-op replay, and signed-in Admin read-back are verified. One daily grading pass after ingestion is the selected design. The read-only rehearsal and the development write-overlap test passed. Job implementation, timing and rollout are pending. Times are Eastern.
 
 The goal is one Claim Health report per NFL season covering regular season and postseason. It preserves what GameLens showed before kickoff and grades those claims after the game. Historical reconstruction stays explicitly labeled. See the [December 12 release handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) for PR #12, backend tests, the tagged dev API, the Lovable draft, and the earlier PIT–CLE and MIN–NE proofs. The [Sprint](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) defines full checkpoint acceptance.
 
@@ -46,7 +46,7 @@ The observations establish when each data source was checked and ready. Tank01's
 2. **Read-only grading — complete.** The whole date proposed 13 inserts. ATL–CLE proposed one observed grade row with 30 claims and the correct CLE pick. See the [Step 2 evidence](#step-2-evidence--read-only-production-grading) for grade counts, lineage and the full proposed scope.
 3. **Approved write and no-op retry — complete.** The authorized ATL–CLE-only transaction inserted one game row. A fresh SELECT and the existing grader verified the stored row and returned zero proposed changes on an identical replay.
 4. **Admin grade read-back — complete.** The signed-in Lovable detail matched CLE 27–13, **Saved pregame**, the original capture time, the correct CLE pick, and all four grade counts.
-5. **Automation design — cadence selected.** Christian chose one daily pass after ingestion. Earlier Tank01 polling is deferred. The bounded read-only rehearsal passed using the daily inputs and the existing grader.
+5. **Automation design — cadence selected.** Christian chose one daily pass after ingestion. Earlier Tank01 polling is deferred. The bounded read-only rehearsal and the development write-overlap test passed using the existing grader.
 
 ```bash
 python future_claim_health.py --environment production --from-date 2026-12-13 --through 2026-12-13
@@ -97,7 +97,7 @@ The production API was unreachable from the local shell. A signed-in BigQuery SE
 - **Repeatability.** Use the existing reconciliation and deterministic write job IDs in the automated path. Log inserts, verified rows, pending scores or Facts, and conflicts. Exercise delayed final data, rerun and overlap, and an incomplete sibling in a development or read-only rehearsal. The current CLI aborts before writes on a reconciliation conflict. Record and investigate that conflict before resuming the batch.
 - **Deferred option.** If earlier grades become useful, keep the daily run as the fallback and measure one slate first. On that slate, record first observed scoreboard final, first validator-accepted box score, first persisted scores and Facts, and first successful grade. Count Tank01 requests, BigQuery bytes, and compute run time. Use the measured lead over the daily run and its cost to decide whether earlier polling is worth deploying.
 
-The bounded ATL–CLE grading and Admin cycle is verified. The Sprint retains the separate pregame-only Feature Enrichment proof and broader extraction and operating gates. `LL-FIND-001` stays Open. The daily cadence is accepted as the design. The read-only rehearsal is complete. Implementation, write-mode overlap testing, schedule and deployment remain pending.
+The bounded ATL–CLE grading and Admin cycle is verified. The Sprint retains the separate pregame-only Feature Enrichment proof and broader extraction and operating gates. `LL-FIND-001` stays Open. The daily cadence is accepted as the design. The read-only rehearsal and development write-overlap test are complete. Implementation, schedule and deployment remain pending.
 
 ## Daily grading rehearsal
 
@@ -110,7 +110,16 @@ python future_claim_health.py --environment production --from-date 2026-12-08 --
 - **14 final games** were eligible to grade. The CLI proposed **12 inserts**, verified MIN–NE and ATL–CLE with **zero changes**, and had zero actual finals awaiting scores or Facts at the time of the read. Monday's PIT–JAX was still Scheduled and outside the final-game filter.
 - A repeat preview on identical exported inputs returned identical results. In a local simulation, withholding Miami's home Facts put CHI–MIA in `awaiting_facts` while every other game retained its result. Restoring the Facts restored the original insert proposal.
 - The combined BigQuery SELECT processed **27.79 MB**, showed **50 MB billed**, and ran in about **2 seconds**. The scheduled job's separate-query scan and compute cost remain unmeasured. The rehearsal made **zero Tank01 calls and zero production writes**.
-- The next bounded proof is a development job run with pending inputs and overlapping write-mode attempts. The production recovery point remains the verified ATL–CLE row and the existing manual grader. Daily scheduling and the separate Feature Enrichment gate are pending. `LL-FIND-001` remains Open.
+- The development write-overlap proof below exercised the pending-input and replay cases. The production recovery point remains the verified ATL–CLE row and the existing manual grader. Daily scheduling and the separate Feature Enrichment gate are pending. `LL-FIND-001` remains Open.
+
+## Development overlap test
+
+On December 14, two workers ran the existing grader in development write mode over the December 8–14 window using two fixtures from the verified production SELECT export. The test harness restricted the grader to the two games, pinned the write destination to an isolated development table, and prefixed the generated job ID for the test. It left the grader's eligibility, reconciliation, INSERT and conflict recovery logic intact. [Input export](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_f9AEF2t_RvI2sYtbO73BIZ4C748d!3sUS).
+
+- **Simultaneous attempts.** Both workers saw the CHI–MIA row and its deterministic job ID absent. The harness held them at the initial lookup until both reached the same point. One submitted the BigQuery job. The other got a duplicate-job response and joined the same job. Both finished successfully. [BigQuery write job](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sll_overlap_7f9360ca08a7_claim_health_future_insert_a2f418b247a4a8a31e0aedf23791a111644fb45fc045b4ccf44bb7fe10758e99_0!3sUS).
+- **Stored result.** BigQuery reported one affected row. A fresh read of the whole development table found exactly one CHI–MIA row, and the existing verifier matched every field and all 32 claims to the candidate.
+- **Pending sibling and replay.** The test withheld one team's accepted Facts for the ATL–CLE fixture. It remained `awaiting_facts` with zero stored rows. A repeat in write mode issued zero DML because CHI–MIA verified and ATL–CLE remained pending.
+- **Scope and recovery.** The only test destination was `nfl-stream-406420.GameLens_dev.claim_health_overlap_7f9360ca08a7`, which expires December 16 at 3:55 p.m. ET. The test proves write overlap and replay through the existing grader with fixed inputs. The scheduled job and its runtime identity remain untested. No production writes, deployments or schedule changes. `LL-FIND-001` remains Open.
 
 ## Copyable next-chat prompt
 
@@ -119,5 +128,5 @@ Continue GameLens Learning Lite in csells10/meow on learning-lite. Read document
 
 Sunday December 13 saved and hash-verified all 13 pregame snapshots. For ATL–CLE, Tank01, BigQuery and the signed-in Lovable preview agreed on CLE 27–13. Monday's bounded production write inserted exactly one observed ATL–CLE row from capture_35b385101f43d4c366c9a4e1, with a correct CLE pick and 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable. Fresh BigQuery read-back matched the full preview, replay was a no-op, and Lovable matched the grade counts and 12:01:52 p.m. ET capture. The other 12 proposals were outside the approved write. The separate pregame-only Feature Enrichment proof and other Sprint gates remain open.
 
-Christian chose one daily grading pass after ingestion. Earlier Tank01 finals polling is deferred. The December 8–14 read-only rehearsal passed with 14 finals, 12 proposed inserts, 2 no-ops, and a local delayed-Facts simulation. Review the smallest daily-job implementation and verify a development retry and write overlap before production. The existing ingestion starts at 8 a.m. ET. If ingestion moves into a shared nightly batch, run grading after it in the same sequence. Treat implementation, deployment, scheduling and any additional production rows as separate approvals. Keep the Monday proof and its linked job receipts intact.
+Christian chose one daily grading pass after ingestion. Earlier Tank01 finals polling is deferred. The December 8–14 read-only rehearsal passed with 14 finals, 12 proposed inserts, 2 no-ops, and a local delayed-Facts simulation. The development overlap test also passed. Two workers shared one BigQuery write job, wrote one CHI–MIA row, skipped the pending sibling, and replayed with zero DML. Review the smallest daily-job implementation, including its runtime identity and production rollout gate. The existing ingestion starts at 8 a.m. ET. If ingestion moves into a shared nightly batch, run grading after it in the same sequence. Treat implementation, deployment, scheduling and any additional production rows as separate approvals. Keep the Monday proof and its linked job receipts intact.
 ```

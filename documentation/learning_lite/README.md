@@ -1,6 +1,6 @@
 # GameLens Learning Lite Documentation Index
 
-**Current status (2026-12-14):** Sunday captured all 13 games before kickoff and Lovable showed each as **Saved pregame**. Monday's ATL–CLE production write inserted one observed row. The read-back, zero-change replay, and Lovable detail matched a correct CLE pick and 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable claims. Christian selected one daily grading pass after ingestion. See the [daily grading decision](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal). [PR #12](https://github.com/csells10/meow/pull/12) consolidated the Claim Health backend on `learning-lite`.
+**Current status (2026-12-14):** Sunday captured all 13 games before kickoff and Lovable showed each as **Saved pregame**. Monday's ATL–CLE production write inserted one observed row. The read-back, zero-change replay, and Lovable detail matched a correct CLE pick and 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable claims. Christian selected one daily grading pass after ingestion. The [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test) confirmed one insert and a no-op replay. See the [daily grading decision](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal). [PR #12](https://github.com/csells10/meow/pull/12) consolidated the Claim Health backend on `learning-lite`.
 
 **Created:** 2026-08-21  
 **Repository:** `csells10/meow`  
@@ -29,7 +29,7 @@ The working principle is:
 | LL-9 | Optional | League Discovery is independent of this release. |
 | LL-10 | Deferred | Review a meaningful sample of graded and enriched pregame claims before advisory calibration. |
 
-**Next checkpoint:** review the results of the [read-only rehearsal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#daily-grading-rehearsal) before implementing the daily job. Use the [daily grading decision](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal) for the ingestion dependency and scope. `LL-FIND-001` remains Open.
+**Next checkpoint:** review the smallest daily-job implementation using the completed [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test). Use the [daily grading decision](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal) for the ingestion dependency and scope. `LL-FIND-001` remains Open.
 
 **Quick navigation** · [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) · [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) · [Next-chat prompt](#current-next-chat-prompt--monday-grading-proof) · [Sprint gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [Open snap-total finding](./GameLens_Learning_Lite_Findings_Log.md#ll-find-001--missing-snap-totals-ranked-as-real-zeroes)
 
@@ -101,7 +101,7 @@ Learning Lite starts from the production-safe capabilities already on `main` and
 
 ## Current next-chat prompt — Monday grading proof
 
-[Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). Use the [read-only rehearsal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#daily-grading-rehearsal) and the completed one-game production proof to review the smallest daily job implementation.
+[Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). Use the completed [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test) and the one-game production proof to review the smallest daily job implementation.
 
 <a name="current-next-chat-prompt--ll-4-readiness-only"></a>
 
@@ -160,6 +160,10 @@ Current evidence is recorded in the [December 14 Claim Health handoff](./Learnin
 ### 2026-12-14 — Daily grading read-only rehearsal
 
 - The existing grader at `learning-lite@d4fb5d9` previewed December 8–14 against production. It found 14 finals and proposed 12 inserts, with MIN–NE and ATL–CLE verified as no-ops. A repeat run on the same export matched. A local delayed-Facts simulation held CHI–MIA until both teams' Facts were available. Updated this index, the handoff and the Sprint. See the [read-only rehearsal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#daily-grading-rehearsal) for command, scan size, proof limits and next checkpoint.
+
+### 2026-12-14 — Development daily grading overlap
+
+- Two write-mode grader attempts for CHI–MIA used the same deterministic BigQuery job ID. One submitted the insert and the other joined it after a duplicate-job response. Both completed and verified one matching row with 32 claims in the isolated development table. The pending ATL–CLE fixture wrote no row, and a write-mode replay issued zero DML. No production grade or schedule changes. See the [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test) for the scope, expiry, job receipt and verification boundary.
 
 ### 2026-09-27 — Reconcile `main` into `learning-lite`
 
