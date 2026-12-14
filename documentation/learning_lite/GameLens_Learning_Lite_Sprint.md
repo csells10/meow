@@ -1,14 +1,14 @@
 # GameLens Learning Lite Sprint
 
-**Document status:** Current checkpoints reconciled 2026-12-14 against Sunday capture and Monday grading readiness evidence.
+**Document status:** Current checkpoints reconciled 2026-12-14 against Sunday capture and Monday grading preview evidence.
 **Created:** 2026-08-21
 **Owner:** GameLens product stewardship
 **Repository:** `csells10/meow`
 **Planning and implementation branch:** `learning-lite`
 **Production authority:** `main`
 **Historical safety target:** 2026-09-09 has passed; only actual pre-kickoff captures for upcoming games may enter the new cohort
-**Current checkpoint:** Sunday production capture and pregame Admin read-back are verified. ATL–CLE is ready for a bounded manual grading cycle.
-**Next action:** Run the read-only ATL–CLE grader preview from the [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan).
+**Current checkpoint:** Sunday production capture and pregame Admin read-back are verified. ATL–CLE's read-only grading preview is verified.
+**Next action:** Review the proposed game-scoped ATL–CLE insert in the [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan).
 
 Dates under each stage preserve the original calendar. Status lines reflect later evidence. The released Matchup Lens endpoint continues to follow its frozen contract in `documentation/New API/`.
 
@@ -325,7 +325,7 @@ Exit gate: complete cohort accounting and a sustainable manual operating path, w
 ### LL-8 — First manual postgame learning cycle
 
 **Start gate:** authentic captures, accepted LL-4 extraction, final scores, and accepted completed-game Facts  
-**Status:** Manual grading proved on PIT–CLE and MIN–NE at bounded scope. Tank01 supplied both final responses Sunday night, and BigQuery had both scores and 47 accepted Facts per side for ATL–CLE by Monday 8:47:56 a.m. ET. The ATL–CLE preview, approved write, no-op replay, Admin grade read-back and separate pregame-only Feature Enrichment proof remain open.
+**Status:** Manual grading proved on PIT–CLE and MIN–NE at bounded scope. Tank01 supplied both final responses Sunday night, and BigQuery had both scores and 47 accepted Facts per side for ATL–CLE by Monday 8:47:56 a.m. ET. The read-only ATL–CLE preview yielded 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable claims. It proposed one observed game row and confirmed a correct CLE pick, 27–13. See the [Step 2 evidence](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#step-2-evidence--read-only-production-grading). The approved write, no-op replay, Admin grade read-back and separate pregame-only Feature Enrichment proof remain open.
 
 Normally follows LL-7. A separately approved development rehearsal may use the LL-3 capture after LL-4 acceptance and final evidence readiness without waiting for production activation.
 
@@ -576,10 +576,10 @@ Remaining decisions include:
 
 - PR #12 consolidated the capture controls, grade destinations and the 2026 Admin API. The signed-in dev draft verified the Overview and Claim Trends views.
 - Sunday production captured 13 of 13 games before kickoff. The Admin preview displayed all 13 saved pregame captures.
-- Sunday Tank01 score and box-score checks agreed on ATL–CLE. Monday BigQuery confirmed both teams' grading inputs with no saved report row yet.
+- Sunday Tank01 score and box-score checks agreed on ATL–CLE. Monday BigQuery confirmed both teams' grading inputs with no saved report row. The existing grader previewed 30 ATL–CLE claims and one insert. The date-wide preview proposed 13 inserts.
 
 ---
 
 ## 13. Immediate next action
 
-Use the [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) and [Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). Run the grader read-only for December 13 and report ATL–CLE's proposed result before a write. Record the Admin grade read-back after a scoped, approved write and verified replay.
+Use the [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) and [Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). Review and approve the exact insert scope before the production write. Record the Admin grade read-back after a scoped, approved write and verified replay.
