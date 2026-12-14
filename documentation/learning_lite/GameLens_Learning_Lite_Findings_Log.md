@@ -288,3 +288,7 @@ See [coverage, same-game provenance, and deferred handoff](./GameLens_Learning_L
 ### LL-FIND-001 status at the Claim Health checkpoint — 2026-12-13
 
 **Status:** Open. The December receipts establish capture and grading behavior for named games. Metric coverage and the effect of missing snap totals on prospective calibration inputs still require their own evidence. Preserve the original snapshots and keep the expired one-proof waiver in the historical record. See the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md).
+
+### LL-FIND-001 status after Sunday capture proof — 2026-12-14
+
+**Status:** Open. The Sunday cohort established production capture coverage. The two-team ATL–CLE box score passed the loader validator and Monday BigQuery exposed 47 accepted grading Facts per side. That check evaluated grade input readiness. Snap-total presence, zero semantics and coverage for enriched pregame features still require their own proof. See the [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md).

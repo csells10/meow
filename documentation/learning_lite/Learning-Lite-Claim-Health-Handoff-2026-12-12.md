@@ -29,7 +29,7 @@ The recent Claim Trends comparison (Weeks 6–9 and 10–13) showed Scoring Effi
 
 ## Learning Lite checkpoint evidence
 
-**Checked** means the stated proof or deliverable exists at the recorded scope. Full checkpoint acceptance still follows the Sprint.
+**Checked** means the stated proof or deliverable exists at the recorded scope. Full checkpoint acceptance still follows the Sprint. This table preserves the December 12 checkpoint. The December 14 handoff records subsequent evidence.
 
 | Checkpoint | Evidence checked off | Remaining proof |
 |---|---|---|
@@ -48,12 +48,15 @@ The recent Claim Trends comparison (Weeks 6–9 and 10–13) showed Scoring Effi
 
 ## Sunday verification | December 13
 
+> **Outcome recorded December 14.** The [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) contains the 13-game capture receipt, Tank01 evidence, Monday BigQuery readiness and the current test plan. The checklist below preserves the original proof sequence.
+
 **Morning observation.** Cloud Scheduler showed an enabled pregame trigger and a successful dispatch at **9:30:16 a.m. ET** on December 13. The 1 p.m. slate’s BigQuery capture proof was still ahead. A successful dispatch means Scheduler called Cloud Run successfully. A stored row with a pre-kickoff timestamp is the capture proof.
 
-- [ ] **Around 12:35 p.m. ET**, check the scheduled 1 p.m. games in BigQuery. For each game checked, record its ID, kickoff, capture ID, capture time, canonical hash and capture/skip/failure disposition. Confirm one canonical capture for the expected cohort and confirm its timestamp precedes kickoff. If a row is absent, check the corresponding Cloud Run execution and the next pre-kickoff opportunity.
-- [ ] **After final**, choose one game with a captured row. Confirm schedule status is final and both teams have scored sides and accepted final Facts. Record when those inputs first became available.
+- [x] **Verify the early slate in BigQuery.** The evening check verified all nine 1 p.m. games and all four later games. The December 14 handoff contains the per-game capture times, IDs and canonical hashes.
+- [x] **After final**, check the captured ATL–CLE game. Tank01 had both final responses Sunday evening. Monday's 8:47:56 a.m. ET BigQuery read confirmed both scored sides and 47 accepted Facts per team. The exact first-ready timestamps remain open.
 - [ ] **Preview grading read-only**, confirm the intended production destination and expected result, then use the existing manual write path within the approved game/date scope. Read back the grade totals, pick result or No Pick, and snapshot lineage. An identical repeat should propose zero writes. A covered final with missing inputs should remain pending until those inputs arrive.
-- [ ] **Open the same game in the signed-in 2026 Admin dev preview.** Verify **Saved pregame**, the capture time and the stored grade counts. Record the Sunday receipt before closing the wider slate gate.
+- [x] **Check pregame evidence in the signed-in 2026 Admin dev preview.** All 13 Sunday games displayed **Saved pregame** and **Pending final**. ATL–CLE showed the capture time and the Cleveland pick.
+- [ ] **Check stored grades in the dev preview** after a scoped, approved write and read-back.
 
 From the existing `meow` checkout in Git Bash, set `AWAY` and `HOME` from the selected scheduled game. The first command checks a single matchup and the second previews the Sunday date range.
 
@@ -66,4 +69,4 @@ The second command omits `--write`, so it reports proposed changes for matching 
 
 ## Release boundary
 
-Sunday’s acceptance is the observed capture and manual grading proof in the existing dev preview. Then prepare a small scheduled Cloud Run job around the existing postgame grader. Daily is the starting cadence from the December PIT–CLE handoff. Revisit the run time and frequency after measuring when Sunday final scores and Facts actually arrive. Keep algorithm exploration for a later playoffs or offseason milestone, with pregame-only features and reviewed, versioned postgame labels.
+Sunday pregame capture and Admin display are verified. The [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) takes ATL–CLE through the grader preview, approved write, replay and Admin grade read-back before selecting a cadence. Keep algorithm exploration for a later playoffs or offseason milestone, with pregame-only features and reviewed, versioned postgame labels.

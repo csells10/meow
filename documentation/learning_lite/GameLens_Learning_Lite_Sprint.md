@@ -1,14 +1,14 @@
 # GameLens Learning Lite Sprint
 
-**Document status:** Current checkpoints reconciled 2026-12-13 against the December 12 Claim Health evidence.
+**Document status:** Current checkpoints reconciled 2026-12-14 against Sunday capture and Monday grading readiness evidence.
 **Created:** 2026-08-21
 **Owner:** GameLens product stewardship
 **Repository:** `csells10/meow`
 **Planning and implementation branch:** `learning-lite`
 **Production authority:** `main`
 **Historical safety target:** 2026-09-09 has passed; only actual pre-kickoff captures for upcoming games may enter the new cohort
-**Current checkpoint:** Verify the named Sunday slate and one full manual postgame cycle in the Admin dev preview.  
-**Next action:** Follow the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) checklist, then record evidence for LL-5 through LL-8.
+**Current checkpoint:** Sunday production capture and pregame Admin read-back are verified. ATL–CLE is ready for a bounded manual grading cycle.
+**Next action:** Run the read-only ATL–CLE grader preview from the [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan).
 
 Dates under each stage preserve the original calendar. Status lines reflect later evidence. The released Matchup Lens endpoint continues to follow its frozen contract in `documentation/New API/`.
 
@@ -269,7 +269,7 @@ Exit gate: one accepted canonical development snapshot yields reproducible, read
 
 **Historical target:** final preseason rehearsal, 2026-08-31 through 2026-09-02; expired  
 **Start gate:** LL-4 accepted and applicable data-quality decisions recorded  
-**Status:** Single-game proofs exist. Named slate accounting, parity, runtime and cost evidence remain open.
+**Status:** Single-game proofs exist. The December 13 production receipt accounts for all 13 captures. Development rehearsal, same-evidence parity, extraction and runtime/cost proof remain open.
 
 Exercise a small named upcoming regular-season slate in development. Select games when ready; do not force a replacement Week 4 deadline.
 
@@ -288,7 +288,7 @@ Exit gate: documented bounded rehearsal supports or rejects moving to invocation
 
 **Historical target:** 2026-09-02 through 2026-09-06; expired  
 **Start gate:** LL-5 accepted  
-**Status:** Partially proved. The separate production capture job and trigger operate. Upstream readiness and pause/rollback rehearsal remain open evidence.
+**Status:** Partially proved. The separate production capture job and trigger covered all 13 Sunday games. Positive upstream metric readiness and pause/rollback rehearsal remain open evidence.
 
 Choose the smallest invocation after a known-safe upstream metric state. Preserve Schedule → Stats → Scores → Facts → Windows → Rankings and existing product behavior.
 
@@ -307,7 +307,7 @@ Exit gate: activation plan and rollback evidence are reviewable. This does not a
 
 **Historical target:** Week 1, 2026-09-07 through 2026-09-13, including the September 9 safety target; expired  
 **Start gate:** LL-6 accepted and production activation explicitly authorized  
-**Status:** First game proved on MIN–NE. Bounded cohort accounting and per-game verification remain open.
+**Status:** MIN–NE proved the first game. Sunday per-game capture accounting is verified for 13 of 13 games, with one canonical row each. The [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) records capture, Admin display and pending grading. Per-game extraction dispositions and the remaining operating evidence follow this gate.
 
 Operate on the first named upcoming regular-season cohort selected after readiness. Missing Week 1 or other historical captures remain missing.
 
@@ -325,7 +325,7 @@ Exit gate: complete cohort accounting and a sustainable manual operating path, w
 ### LL-8 — First manual postgame learning cycle
 
 **Start gate:** authentic captures, accepted LL-4 extraction, final scores, and accepted completed-game Facts  
-**Status:** Manual grading proved on PIT–CLE and MIN–NE at bounded scope. Sunday timing, broader replay evidence and pregame-only Feature Enrichment proof remain open.
+**Status:** Manual grading proved on PIT–CLE and MIN–NE at bounded scope. Tank01 supplied both final responses Sunday night, and BigQuery had both scores and 47 accepted Facts per side for ATL–CLE by Monday 8:47:56 a.m. ET. The ATL–CLE preview, approved write, no-op replay, Admin grade read-back and separate pregame-only Feature Enrichment proof remain open.
 
 Normally follows LL-7. A separately approved development rehearsal may use the LL-3 capture after LL-4 acceptance and final evidence readiness without waiting for production activation.
 
@@ -495,12 +495,12 @@ The initial operating slice is done when:
 
 ## 11. Open decisions
 
-Current choices are recorded in the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md). The production capture job targets `GameLens.pregame_snapshots`. The current grade report targets `GameLens.claim_health_games` and stores nested claim results. The development PIT–CLE proof used `GameLens_dev.claim_training_examples`.
+Current evidence and options are recorded in the [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md). The production capture job targets `GameLens.pregame_snapshots`. The current grade report targets `GameLens.claim_health_games` and stores nested claim results. The development PIT–CLE proof used `GameLens_dev.claim_training_examples`.
 
 Remaining decisions include:
 
-1. Record the Sunday cohort, readiness timing, and disable/rollback proof.
-2. Set the smallest practical grading cadence after observing when the final data arrives. Daily grading is the starting proposal. The capture interval is 30 minutes.
+1. Complete the remaining extraction, upstream readiness and disable/rollback evidence. Sunday capture accounting is recorded.
+2. Complete the ATL–CLE grading and Admin proof. Compare daily grading after the existing ingestion with an earlier Tank01 check gated by both teams' Facts. Measure timing and cost before committing to a cadence.
 3. Verify the pregame-only Feature Enrichment contract, provenance and sample readiness before calibration. Carry forward the open snap-total finding.
 4. Keep League Discovery optional. Set an algorithm target and evaluation plan only when the evidence is suitable.
 
@@ -572,6 +572,14 @@ Remaining decisions include:
 
 ---
 
+### 2026-12-12 through 2026-12-14 — Claim Health integration and slate proof
+
+- PR #12 consolidated the capture controls, grade destinations and the 2026 Admin API. The signed-in dev draft verified the Overview and Claim Trends views.
+- Sunday production captured 13 of 13 games before kickoff. The Admin preview displayed all 13 saved pregame captures.
+- Sunday Tank01 score and box-score checks agreed on ATL–CLE. Monday BigQuery confirmed both teams' grading inputs with no saved report row yet.
+
+---
+
 ## 13. Immediate next action
 
-Use the [Sunday checklist](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md#sunday-verification--december-13) and [current next-chat prompt](./README.md#current-next-chat-prompt--sunday-proof). Record the first game and named slate outcomes before closing the live cohort or releasing scheduled grading.
+Use the [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) and [Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). Run the grader read-only for December 13 and report ATL–CLE's proposed result before a write. Record the Admin grade read-back after a scoped, approved write and verified replay.

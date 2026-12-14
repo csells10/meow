@@ -1,6 +1,6 @@
 # GameLens Learning Lite Architecture
 
-**Document status:** Living architecture. The [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) records the current capture, manual grading and Admin preview. The README owns status, and the Sprint owns readiness gates.
+**Document status:** Living architecture. The [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) records the Sunday capture proof, Monday grading readiness and the test plan. The README owns status, and the Sprint owns readiness gates.
 **Created:** 2026-08-21
 **Owner:** GameLens product stewardship
 **Repository:** `csells10/meow`
@@ -401,7 +401,9 @@ The `dev` history and exact commit permalink preserve the prototype evidence. Le
 
 ## 10. Initial prospective production operating boundary
 
-The running pregame path uses the dedicated Cloud Run capture job and a 30-minute Cloud Scheduler check. It stores authentic snapshots in `GameLens.pregame_snapshots`. Manual Claim Health grading uses final scores and Facts and stores one report row per game with nested claim outcomes in `GameLens.claim_health_games`. The 2026 Admin API reads those rows via a tagged dev revision. The evidence and remaining LL-5 through LL-8 gates are in the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md). LL-FIND-001 remains Open.
+The dedicated Cloud Run capture job and 30-minute Cloud Scheduler check saved all 13 games from the December 13 slate before kickoff in `GameLens.pregame_snapshots`. Manual Claim Health grading uses final scores and Facts and stores one report row per game with nested claim outcomes in `GameLens.claim_health_games`. The tagged 2026 Admin dev API serves pending snapshot evidence and stored grades. The [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) records the evidence and remaining LL-5 through LL-8 gates. LL-FIND-001 remains Open.
+
+The existing 8 a.m. ET Schedule, Stats and Scores ingestion supplies the postgame data used by the grader. A candidate for earlier processing is to discover finals with Tank01's date-scoped scores response, validate and ingest their box scores, then verify persisted final scores and accepted Facts for both teams before invoking the existing grader. Compare this with a daily run after ingestion once the manual cycle and timing measurements are available.
 
 ### Must be available
 
@@ -421,7 +423,7 @@ The running pregame path uses the dedicated Cloud Run capture job and a 30-minut
 
 ### Explicitly deferred
 
-- a multi-stage postgame coordinator. A thin schedule around the current manual grader is the next release step after a verified cycle;
+- a multi-stage postgame coordinator. Review a thin invocation around the current grader after the manual cycle and input timing are verified;
 - automatic Language Calibration;
 - public League Discovery;
 - run-visibility UI;

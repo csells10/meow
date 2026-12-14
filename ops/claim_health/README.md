@@ -1,13 +1,27 @@
 # Pregame capture and final-game ingestion checks
 
 Run from the repository root using Git Bash. The main service's existing
-`Get-NFL-Schedule` trigger owns Schedule  Stats  Scores and the metric
+`Get-NFL-Schedule` trigger owns Schedule → Stats → Scores and the metric
 pipeline. The new Scheduler target invokes a dedicated Cloud Run **job**.
 The job reads production evidence. Set `PREGAME_ENVIRONMENT=production`
 for `deploy` and `check` to target `nfl-stream-406420.GameLens.pregame_snapshots`.
 The controller defaults to `GameLens_dev.pregame_snapshots`.
 
-## Check Monday and Thursday
+## Current one-game grading check
+
+The [December 14 test plan](../../documentation/learning_lite/Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) records Sunday's 13-game capture and the Monday ATL–CLE readiness query. This command rechecks that game's schedule, scored sides, raw stats, Facts and captures against the production destination.
+
+```bash
+PREGAME_ENVIRONMENT=production bash ops/claim_health/control.sh check ATL CLE 2026-12-13
+```
+
+The operator query checks presence. The plan's Monday query also checks accepted Fact direction, team identity, duplicate keys and the current report-row count. The existing grader preview takes a date range. Review the planned game-level changes before any approved write.
+
+```bash
+python future_claim_health.py --environment production --from-date 2026-12-13 --through 2026-12-13
+```
+
+## Historical December 7 and 10 checks
 
 ```bash
 bash ops/claim_health/control.sh status
@@ -44,9 +58,9 @@ bash ops/claim_health/control.sh enable
 
 Confirm the preview execution logs show `dry_run`, the intended kickoff,
 version and destination. Confirm the enabled trigger targets the new job.
-For controller settings, see the defaults at the top of `control.sh`.
-`PREGAME_LEAD_MINUTES=60` and `PREGAME_CRON='*/15 * * * *'` check every 15
-minutes and capture on the first successful check in the hour before kickoff.
+The deployed production schedule verified on December 13 was `*/30 8-22 * * *`
+in `America/New_York`, with a 60-minute lead window. The controller default
+is `*/15 * * * *`. Check the live configuration before using the deployment commands.
 Thursday's first planned attempt is 7:15 p.m. ET. A Scheduler dispatch
 indicates the job was requested. Run `check MIN NE 2026-12-10` at 7:30 p.m.
 ET and confirm one row, capture time before kickoff, hash, and versions.
@@ -59,4 +73,4 @@ Recheck the table. Pause future dispatches with `bash ops/claim_health/control.s
 exact image digest. Keep the season's `PREGAME_LEARNING_RUN_ID` stable across
 image and rule revisions so retries recognize saved games. Redeploy the job
 when promoting a new model and confirm its builder matches the serving model.
-Review the first full concurrent Sunday slate for completion before kickoff.
+See the [December 13 production capture receipt](../../documentation/learning_lite/Learning-Lite-Claim-Health-Handoff-2026-12-14.md#sunday-capture-and-admin-read-back) for the first full Sunday slate.
