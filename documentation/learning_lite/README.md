@@ -29,7 +29,7 @@ The working principle is:
 | LL-9 | Optional | League Discovery is independent of this release. |
 | LL-10 | Deferred | Review a meaningful sample of graded and enriched pregame claims before advisory calibration. |
 
-**Next checkpoint:** review a bounded rehearsal for the selected daily grading job. Use the [daily grading decision](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal) for the ingestion dependency and scope. `LL-FIND-001` remains Open.
+**Next checkpoint:** review the results of the [read-only rehearsal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#daily-grading-rehearsal) before implementing the daily job. Use the [daily grading decision](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal) for the ingestion dependency and scope. `LL-FIND-001` remains Open.
 
 **Quick navigation** · [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) · [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) · [Next-chat prompt](#current-next-chat-prompt--monday-grading-proof) · [Sprint gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [Open snap-total finding](./GameLens_Learning_Lite_Findings_Log.md#ll-find-001--missing-snap-totals-ranked-as-real-zeroes)
 
@@ -101,7 +101,7 @@ Learning Lite starts from the production-safe capabilities already on `main` and
 
 ## Current next-chat prompt — Monday grading proof
 
-[Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). Use the [daily grading decision](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal) and the completed one-game production proof to plan the rehearsal.
+[Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). Use the [read-only rehearsal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#daily-grading-rehearsal) and the completed one-game production proof to review the smallest daily job implementation.
 
 <a name="current-next-chat-prompt--ll-4-readiness-only"></a>
 
@@ -156,6 +156,10 @@ Current evidence is recorded in the [December 14 Claim Health handoff](./Learnin
 - ATL–CLE grade counts and immutable snapshot lineage are in the [Step 2 evidence](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#step-2-evidence--read-only-production-grading). Updated this index, the December 14 handoff and the Sprint. Zero data writes or deployment changes. The code and data recovery baseline remains the reviewed commit and immutable capture.
 - Christian then approved ATL–CLE only. BigQuery committed one observed row in `GameLens.claim_health_games`. The original snapshot and all game fields and 30 claims matched an independent read-back. Identical grading replay proposed zero changes. Lovable matched the score, correct pick, Saved pregame provenance, capture time and grade counts. [Write job](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_2LH3JoWzHSxOSItdMWSx1FBLDMjd!3sUS) · [Read-back job](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_umRJcCf4Byy7iFSiJi78uxUhZtNU!3sUS) · [Lovable detail](https://id-preview-1--a37ecb52-9bbe-4bac-a777-e82669f80951.lovable.app/admin/claim-health?report=2026&game=20261213_ATL%40CLE).
 - Updated this index, the December 14 handoff, the Sprint, and the operator notes. The production write boundary was one new game row. The current operating baseline is morning ingestion and the verified manual grading path. Christian approved the daily cadence as the design direction. Earlier Tank01 polling is deferred. The separate Feature Enrichment proof remains open. `LL-FIND-001` remains Open.
+
+### 2026-12-14 — Daily grading read-only rehearsal
+
+- The existing grader at `learning-lite@d4fb5d9` previewed December 8–14 against production. It found 14 finals and proposed 12 inserts, with MIN–NE and ATL–CLE verified as no-ops. A repeat run on the same export matched. A local delayed-Facts simulation held CHI–MIA until both teams' Facts were available. Updated this index, the handoff and the Sprint. See the [read-only rehearsal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#daily-grading-rehearsal) for command, scan size, proof limits and next checkpoint.
 
 ### 2026-09-27 — Reconcile `main` into `learning-lite`
 
