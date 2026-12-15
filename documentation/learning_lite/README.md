@@ -1,6 +1,6 @@
 # GameLens Learning Lite Documentation Index
 
-**Current status (2026-12-15):** PIT–JAX's production preview verified 20 validated and 10 missed claims. A dedicated development image passed the offline grader import and network tests. Its one-off job reached BigQuery and stopped at the production Facts table because the development runtime identity lacked read access. The daily job remains unscheduled. See the [grader image and development access proof](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#verified-grader-image-and-development-access).
+**Current status (2026-12-15):** The unscheduled development grader verified PIT–JAX from its original pregame snapshot and both teams' final Facts. It reproduced 20 validated and 10 missed claims and wrote zero grades. See the [PIT–JAX Cloud Run verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#read-only-cloud-run-verification).
 
 **Created:** 2026-08-21  
 **Repository:** `csells10/meow`  
@@ -29,7 +29,7 @@ The working principle is:
 | LL-9 | Optional | League Discovery is independent of this release. |
 | LL-10 | Deferred | Review a meaningful sample of graded and enriched pregame claims before advisory calibration. |
 
-**Next checkpoint:** review the two proposed table-level read grants for the development grading preview. See the [grader image and development access proof](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#verified-grader-image-and-development-access). `LL-FIND-001` remains Open.
+**Next checkpoint:** review the daily grader implementation and its write mode using the completed [PIT–JAX Cloud Run verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#read-only-cloud-run-verification) and development overlap test. Production scheduling remains pending. `LL-FIND-001` remains Open.
 
 **Quick navigation** · [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) · [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) · [Next-chat prompt](#current-next-chat-prompt--monday-grading-proof) · [Sprint gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [Open snap-total finding](./GameLens_Learning_Lite_Findings_Log.md#ll-find-001--missing-snap-totals-ranked-as-real-zeroes)
 
@@ -178,6 +178,10 @@ Current evidence is recorded in the [December 14 Claim Health handoff](./Learnin
 ### 2026-12-15 — Grader image and development access
 
 - Built a dedicated development image from `learning-lite@d4fb5d9`. The grader matched the pinned Git blob byte-for-byte, imported without network access, and rejected five disallowed request URLs. Its Cloud Run retry reached BigQuery. The table-level read grant on the two missing inputs needs approval before the next test. Zero production writes, schedule changes or IAM changes. See the [grader image and development access proof](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#verified-grader-image-and-development-access).
+
+### 2026-12-15 — PIT–JAX Cloud Run read-only verification
+
+- Christian approved two table-level BigQuery Data Viewer grants for `gamelens-dev-replay`. After verifying both grants, one Cloud Run preview passed with 47 accepted Facts per team, 20 validated and 10 missed claims, and zero writes. See [PIT–JAX Cloud Run verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#read-only-cloud-run-verification).
 
 ### 2026-09-27 — Reconcile `main` into `learning-lite`
 
