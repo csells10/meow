@@ -1,6 +1,6 @@
 # GameLens Learning Lite Documentation Index
 
-**Current status (2026-12-15):** The unscheduled development grader verified PIT–JAX from its original pregame snapshot and both teams' final Facts. It reproduced 20 validated and 10 missed claims and wrote zero grades. See the [PIT–JAX Cloud Run verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#read-only-cloud-run-verification).
+**Current status (2026-12-15):** The development grader reproduced the PIT–JAX preview and independently confirmed all 13 December 13 finals. The slate had 395 claims tied to pregame snapshots, 12 proposed inserts and one verified row. Job implementation and scheduling remain pending. See the [December 13 slate preview](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-13-slate-cloud-run-preview).
 
 **Created:** 2026-08-21  
 **Repository:** `csells10/meow`  
@@ -29,7 +29,7 @@ The working principle is:
 | LL-9 | Optional | League Discovery is independent of this release. |
 | LL-10 | Deferred | Review a meaningful sample of graded and enriched pregame claims before advisory calibration. |
 
-**Next checkpoint:** review the daily grader implementation and its write mode using the completed [PIT–JAX Cloud Run verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#read-only-cloud-run-verification) and development overlap test. Production scheduling remains pending. `LL-FIND-001` remains Open.
+**Next checkpoint:** review the daily grader implementation and its write mode using the completed [December 13 slate preview](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-13-slate-cloud-run-preview) and development overlap test. `LL-FIND-001` remains Open.
 
 **Quick navigation** · [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) · [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) · [Next-chat prompt](#current-next-chat-prompt--monday-grading-proof) · [Sprint gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [Open snap-total finding](./GameLens_Learning_Lite_Findings_Log.md#ll-find-001--missing-snap-totals-ranked-as-real-zeroes)
 

@@ -1,6 +1,6 @@
 # Learning Lite Claim Health handoff | December 14, 2026
 
-**Current checkpoint** • PIT–JAX's read-only Cloud Run preview passed under the development runtime identity. The daily job's implementation and scheduling remain pending. Times are Eastern.
+**Current checkpoint** • The read-only development job passed for PIT–JAX and all 13 December 13 games. The daily job's implementation and scheduling remain pending. Times are Eastern.
 
 The goal is one Claim Health report per NFL season covering regular season and postseason. It preserves what GameLens showed before kickoff and grades those claims after the game. Historical reconstruction stays explicitly labeled. See the [December 12 release handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) for PR #12, backend tests, the tagged dev API, the Lovable draft, and the earlier PIT–CLE and MIN–NE proofs. The [Sprint](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) defines full checkpoint acceptance.
 
@@ -147,6 +147,28 @@ On December 14, two workers ran the existing grader in development write mode ov
 - The pinned-image development execution `gamelens-postgame-grader-dev-preview-lwxs7` completed one task successfully at **5:14 p.m. ET**. It reproduced Jacksonville's **27–9** win, no GameLens pick, **47 accepted Facts per team**, and **20 validated and 10 missed claims** from the original pregame snapshot. The preview proposed one insert, reported zero existing PIT–JAX rows and wrote zero grades. Its request log listed the Google metadata endpoint and BigQuery. [Cloud Run execution history](https://console.cloud.google.com/run/jobs/details/us-central1/gamelens-postgame-grader-dev-preview/executions?project=nfl-stream-406420).
 - This verifies the runtime identity and pinned image for the single-game read-only path. Local automatic review blocked the terminal status check over an unexpected telemetry endpoint, and the existing execution's outcome was verified in Cloud Run. The daily job's rolling-window entry point, write mode and production schedule remain pending. `LL-FIND-001` remains Open.
 
+## December 13 slate Cloud Run preview
+
+On December 15 at 5:18 p.m. ET, Cloud Run execution `gamelens-postgame-grader-dev-preview-4w26l` completed one task using the same pinned grader image and development service account. A one-time argument override scoped the existing grader to the 13 December 13 finals and allowed SELECT queries only. The request log showed the Google metadata endpoint and BigQuery.
+
+All **13 games** matched their observed pregame snapshots. The preview graded **395 claims**, including **227 validated, 134 missed, 34 neutral/mixed and 0 unavailable**. **8 of 10 winner picks were correct**, with 3 no-picks. ATL–CLE verified against its stored row. The other 12 games proposed inserts. The preview wrote zero grades. [Cloud Run execution history](https://console.cloud.google.com/run/jobs/details/us-central1/gamelens-postgame-grader-dev-preview/executions?project=nfl-stream-406420).
+
+| Matchup | Final (away–home) | Validated | Missed | Neutral/mixed | Winner pick | Proposed action |
+|---|---:|---:|---:|---:|---|---|
+| ATL@CLE | 13–27 | 12 | 12 | 6 | CLE correct | Verified |
+| BUF@GB | 40–37 | 21 | 5 | 5 | BUF correct | Insert |
+| CHI@MIA | 29–23 | 25 | 6 | 1 | CHI correct | Insert |
+| DEN@NYJ | 24–22 | 23 | 5 | 3 | No pick | Insert |
+| HOU@WSH | 19–22 | 13 | 17 | 0 | No pick | Insert |
+| IND@PHI | 27–0 | 3 | 28 | 0 | PHI incorrect | Insert |
+| KC@CIN | 20–30 | 16 | 10 | 5 | No pick | Insert |
+| LAC@LV | 41–18 | 8 | 20 | 0 | LV incorrect | Insert |
+| LAR@SF | 12–27 | 22 | 7 | 2 | SF correct | Insert |
+| NO@CAR | 35–52 | 21 | 4 | 3 | CAR correct | Insert |
+| NYG@SEA | 10–38 | 23 | 5 | 0 | SEA correct | Insert |
+| TB@BAL | 33–32 | 17 | 11 | 4 | TB correct | Insert |
+| TEN@DET | 24–31 | 23 | 4 | 5 | DET correct | Insert |
+
 ## Copyable next-chat prompt
 
 ```text
@@ -154,5 +176,5 @@ Continue GameLens Learning Lite in csells10/meow on learning-lite. Read document
 
 Sunday December 13 saved and hash-verified all 13 pregame snapshots. For ATL–CLE, Tank01, BigQuery and the signed-in Lovable preview agreed on CLE 27–13. Monday's bounded production write inserted exactly one observed ATL–CLE row from capture_35b385101f43d4c366c9a4e1, with a correct CLE pick and 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable. Fresh BigQuery read-back matched the full preview, replay was a no-op, and Lovable matched the grade counts and 12:01:52 p.m. ET capture. The other 12 proposals were outside the approved write. The separate pregame-only Feature Enrichment proof and other Sprint gates remain open.
 
-Christian chose one daily grading pass after ingestion. Earlier Tank01 finals polling is deferred. The December 8–14 read-only rehearsal passed with 14 finals, 12 proposed inserts, 2 no-ops, and a local delayed-Facts simulation. The development overlap test also passed. Two workers shared one BigQuery write job, wrote one CHI–MIA row, skipped the pending sibling, and replayed with zero DML. On December 15, PIT–JAX previewed 20 validated and 10 missed claims from its verified pregame snapshot. The morning ingestion trigger is still 8 a.m. ET. The first dev image was missing the grader. The pinned development image passes the offline import and outbound-request guard tests. Its Cloud Run preview reached BigQuery, then failed on the denied Facts read. Christian approved the table-level reads on Analytics.game_team_metric_facts_2026 and Scores.scores. The pinned-image PIT–JAX preview then succeeded under the development identity and wrote zero grades. Review the rolling-window daily job, write mode and production scheduling separately. The existing ingestion starts at 8 a.m. ET. If ingestion moves into a shared nightly batch, run grading after it in the same sequence. Treat implementation, deployment, scheduling and any additional production rows as separate approvals. Keep the Monday proof and its linked job receipts intact.
+Christian chose one daily grading pass after ingestion. Earlier Tank01 finals polling is deferred. The December 8–14 read-only rehearsal passed with 14 finals, 12 proposed inserts, 2 no-ops, and a local delayed-Facts simulation. The development overlap test also passed. Two workers shared one BigQuery write job, wrote one CHI–MIA row, skipped the pending sibling, and replayed with zero DML. On December 15, PIT–JAX previewed 20 validated and 10 missed claims from its verified pregame snapshot. The morning ingestion trigger is still 8 a.m. ET. The first dev image was missing the grader. The pinned development image passes the offline import and outbound-request guard tests. Its Cloud Run preview reached BigQuery, then failed on the denied Facts read. Christian approved the table-level reads on Analytics.game_team_metric_facts_2026 and Scores.scores. The pinned-image PIT–JAX preview then succeeded under the development identity. A second preview covered all 13 December 13 finals with 395 claims, 12 proposed inserts and one existing row verified. Both previews wrote zero grades. Review the rolling-window daily job, write mode and production scheduling separately. The existing ingestion starts at 8 a.m. ET. If ingestion moves into a shared nightly batch, run grading after it in the same sequence. Treat implementation, deployment, scheduling and any additional production rows as separate approvals. Keep the Monday proof and its linked job receipts intact.
 ```

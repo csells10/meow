@@ -7,8 +7,8 @@
 **Planning and implementation branch:** `learning-lite`
 **Production authority:** `main`
 **Historical safety target:** 2026-09-09 has passed; only actual pre-kickoff captures for upcoming games may enter the new cohort
-**Current checkpoint:** ATL–CLE manual grading, development write overlap, and the PIT–JAX read-only Cloud Run preview passed at their recorded scopes.
-**Next action:** Review daily grading job implementation against the completed [PIT–JAX Cloud Run verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#read-only-cloud-run-verification) and previous development write-overlap evidence. Production scheduling remains pending.
+**Current checkpoint:** ATL–CLE manual grading, development write overlap, and the read-only Cloud Run previews for PIT–JAX and all 13 December 13 finals passed at their recorded scopes.
+**Next action:** Review the daily grading job against the completed [December 13 slate preview](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-13-slate-cloud-run-preview) and development write-overlap evidence. Production scheduling remains pending.
 
 Dates under each stage preserve the original calendar. Status lines reflect later evidence. The released Matchup Lens endpoint continues to follow its frozen contract in `documentation/New API/`.
 
