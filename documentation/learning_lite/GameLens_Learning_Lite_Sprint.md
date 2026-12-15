@@ -1,14 +1,14 @@
 # GameLens Learning Lite Sprint
 
-**Document status:** Current checkpoints reconciled 2026-12-14 against Sunday capture and the Monday ATL–CLE grading and Admin proof.
+**Document status:** Reconciled through the December 15 PIT–JAX grading preview and current ingestion timing.
 **Created:** 2026-08-21
 **Owner:** GameLens product stewardship
 **Repository:** `csells10/meow`
 **Planning and implementation branch:** `learning-lite`
 **Production authority:** `main`
 **Historical safety target:** 2026-09-09 has passed; only actual pre-kickoff captures for upcoming games may enter the new cohort
-**Current checkpoint:** Sunday production capture and the bounded Monday ATL–CLE manual grade, no-op replay and signed-in Admin read-back are verified.
-**Next action:** Review the smallest daily-job implementation using the completed [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test). See the [daily grading decision](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal).
+**Current checkpoint:** The manual ATL–CLE grade and Admin proof, development write overlap, and PIT–JAX read-only readiness passed at their recorded scopes.
+**Next action:** Review the first manual development job invocation in read-only mode with its intended runtime identity. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing).
 
 Dates under each stage preserve the original calendar. Status lines reflect later evidence. The released Matchup Lens endpoint continues to follow its frozen contract in `documentation/New API/`.
 
@@ -325,7 +325,7 @@ Exit gate: complete cohort accounting and a sustainable manual operating path, w
 ### LL-8 — First manual postgame learning cycle
 
 **Start gate:** authentic captures, accepted LL-4 extraction, final scores, and accepted completed-game Facts  
-**Status:** Bounded manual grading is verified on PIT–CLE, MIN–NE and ATL–CLE. For ATL–CLE, 47 accepted Facts per side supported one approved observed production row with 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable claims. The game correctly picked CLE 27–13. The full stored-row comparison, no-op grading replay and signed-in Admin read-back passed. See [ATL–CLE verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#steps-3-and-4-evidence--stored-row-replay-and-admin). The separate pregame-only Feature Enrichment proof remains open, so the overall LL-8 gate remains open.
+**Status:** Bounded manual grading is verified on PIT–CLE, MIN–NE and ATL–CLE. For ATL–CLE, 47 accepted Facts per side supported one approved observed production row with 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable claims. The game correctly picked CLE 27–13. The full stored-row comparison, no-op grading replay and signed-in Admin read-back passed. See [ATL–CLE verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#steps-3-and-4-evidence--stored-row-replay-and-admin). The PIT–JAX preview verifies Tuesday's inputs and proposed grades. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing). The separate pregame-only Feature Enrichment proof remains open, so the overall LL-8 gate remains open.
 
 Normally follows LL-7. A separately approved development rehearsal may use the LL-3 capture after LL-4 acceptance and final evidence readiness without waiting for production activation.
 

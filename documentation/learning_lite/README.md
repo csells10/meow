@@ -1,6 +1,6 @@
 # GameLens Learning Lite Documentation Index
 
-**Current status (2026-12-14):** Sunday captured all 13 games before kickoff and Lovable showed each as **Saved pregame**. Monday's ATL–CLE production write inserted one observed row. The read-back, zero-change replay, and Lovable detail matched a correct CLE pick and 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable claims. Christian selected one daily grading pass after ingestion. The [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test) confirmed one insert and a no-op replay. See the [daily grading decision](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal). [PR #12](https://github.com/csells10/meow/pull/12) consolidated the Claim Health backend on `learning-lite`.
+**Current status (2026-12-15):** Sunday captured all 13 games before kickoff. Monday's ATL–CLE production insert, identical replay and Admin comparison passed. Tuesday confirmed PIT–JAX is ready for grading from a verified pregame snapshot and both teams' Facts. The daily grader has passed the [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test). The job itself is pending. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing).
 
 **Created:** 2026-08-21  
 **Repository:** `csells10/meow`  
@@ -29,7 +29,7 @@ The working principle is:
 | LL-9 | Optional | League Discovery is independent of this release. |
 | LL-10 | Deferred | Review a meaningful sample of graded and enriched pregame claims before advisory calibration. |
 
-**Next checkpoint:** review the smallest daily-job implementation using the completed [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test). Use the [daily grading decision](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal) for the ingestion dependency and scope. `LL-FIND-001` remains Open.
+**Next checkpoint:** review a manually invoked development job with its intended runtime identity and the seven-day input gate. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing). `LL-FIND-001` remains Open.
 
 **Quick navigation** · [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) · [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) · [Next-chat prompt](#current-next-chat-prompt--monday-grading-proof) · [Sprint gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [Open snap-total finding](./GameLens_Learning_Lite_Findings_Log.md#ll-find-001--missing-snap-totals-ranked-as-real-zeroes)
 
@@ -99,7 +99,9 @@ Learning Lite starts from the production-safe capabilities already on `main` and
 
 <a name="current-next-chat-prompt--sunday-proof"></a>
 
-## Current next-chat prompt — Monday grading proof
+<a name="current-next-chat-prompt--monday-grading-proof"></a>
+
+## Current next-chat prompt — Daily grader development job
 
 [Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). Use the completed [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test) and the one-game production proof to review the smallest daily job implementation.
 
@@ -164,6 +166,10 @@ Current evidence is recorded in the [December 14 Claim Health handoff](./Learnin
 ### 2026-12-14 — Development daily grading overlap
 
 - Two write-mode grader attempts for CHI–MIA used the same deterministic BigQuery job ID. One submitted the insert and the other joined it after a duplicate-job response. Both completed and verified one matching row with 32 claims in the isolated development table. The pending ATL–CLE fixture wrote no row, and a write-mode replay issued zero DML. No production grade or schedule changes. See the [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test) for the scope, expiry, job receipt and verification boundary.
+
+### 2026-12-15 — PIT–JAX readiness and daily job timing
+
+- Read the production finals and matching Facts, scores, captures and stored report rows using the existing grader and read-only BigQuery calls. PIT–JAX proposed one observed row with 20 validated and 10 missed claims. The seven-day preview proposed 13 inserts and verified two existing rows. The current ingestion scheduler starts at 8:00 a.m. ET, with the last two metric builds finishing by 8:06 a.m. ET. A development job run and the production schedule remain pending. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing).
 
 ### 2026-09-27 — Reconcile `main` into `learning-lite`
 
