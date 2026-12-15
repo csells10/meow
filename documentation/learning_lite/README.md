@@ -1,6 +1,6 @@
 # GameLens Learning Lite Documentation Index
 
-**Current status (2026-12-15):** Sunday captured all 13 games before kickoff. Monday's ATL–CLE production insert, identical replay and Admin comparison passed. Tuesday confirmed PIT–JAX is ready for grading from a verified pregame snapshot and both teams' Facts. The daily grader has passed the [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test). The job itself is pending. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing).
+**Current status (2026-12-15):** Sunday captured all 13 games before kickoff. Monday's ATL–CLE production insert, identical replay and Admin comparison passed. Tuesday confirmed PIT–JAX is ready for grading from a verified pregame snapshot and both teams' Facts. The daily grader has passed the [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test). The first development job exited during startup because the tagged API image could not import the grader. See the [development job startup result](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-grading-job-startup-result). See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing).
 
 **Created:** 2026-08-21  
 **Repository:** `csells10/meow`  
@@ -29,7 +29,7 @@ The working principle is:
 | LL-9 | Optional | League Discovery is independent of this release. |
 | LL-10 | Deferred | Review a meaningful sample of graded and enriched pregame claims before advisory calibration. |
 
-**Next checkpoint:** review a manually invoked development job with its intended runtime identity and the seven-day input gate. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing). `LL-FIND-001` remains Open.
+**Next checkpoint:** review the development image packaging and startup blocker before a new runtime proof. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing). `LL-FIND-001` remains Open.
 
 **Quick navigation** · [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) · [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) · [Next-chat prompt](#current-next-chat-prompt--monday-grading-proof) · [Sprint gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [Open snap-total finding](./GameLens_Learning_Lite_Findings_Log.md#ll-find-001--missing-snap-totals-ranked-as-real-zeroes)
 
@@ -170,6 +170,10 @@ Current evidence is recorded in the [December 14 Claim Health handoff](./Learnin
 ### 2026-12-15 — PIT–JAX readiness and daily job timing
 
 - Read the production finals and matching Facts, scores, captures and stored report rows using the existing grader and read-only BigQuery calls. PIT–JAX proposed one observed row with 20 validated and 10 missed claims. The seven-day preview proposed 13 inserts and verified two existing rows. The current ingestion scheduler starts at 8:00 a.m. ET, with the last two metric builds finishing by 8:06 a.m. ET. A development job run and the production schedule remain pending. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing).
+
+### 2026-12-15 — Development grading job startup result
+
+- Created one unscheduled development preview job with the existing development runtime identity and tagged Admin image. Its single task exited before a BigQuery query because the container could not import `future_claim_health`. No grade write, scheduler change or IAM change. The earlier PIT–JAX BigQuery preview remains the verified baseline. See the [development job startup result](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-grading-job-startup-result).
 
 ### 2026-09-27 — Reconcile `main` into `learning-lite`
 

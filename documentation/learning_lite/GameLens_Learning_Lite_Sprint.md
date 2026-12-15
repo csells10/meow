@@ -8,7 +8,7 @@
 **Production authority:** `main`
 **Historical safety target:** 2026-09-09 has passed; only actual pre-kickoff captures for upcoming games may enter the new cohort
 **Current checkpoint:** The manual ATL–CLE grade and Admin proof, development write overlap, and PIT–JAX read-only readiness passed at their recorded scopes.
-**Next action:** Review the first manual development job invocation in read-only mode with its intended runtime identity. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing).
+**Next action:** Review the [development job startup result](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-grading-job-startup-result). A verified grader image and a successful read-only run under the development identity are pending.
 
 Dates under each stage preserve the original calendar. Status lines reflect later evidence. The released Matchup Lens endpoint continues to follow its frozen contract in `documentation/New API/`.
 
