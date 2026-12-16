@@ -169,6 +169,17 @@ All **13 games** matched their observed pregame snapshots. The preview graded **
 | TB@BAL | 33–32 | 17 | 11 | 4 | TB correct | Insert |
 | TEN@DET | 24–31 | 23 | 4 | 5 | DET correct | Insert |
 
+## December 16 Week 14 production write proposal
+
+A fresh production preview from December 10–14 reproduced the 13 games pending grading in Admin. Of 15 finals, MIN–NE and ATL–CLE already have matching report rows. The other games have final scores, both teams' accepted Facts, and verified pregame captures. The existing grader proposes 13 inserts into `nfl-stream-406420.GameLens.claim_health_games`, with 395 claims across the proposed rows. [BigQuery report-row read](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2s111c8ef2-809e-4255-ac77-f62d852f7172!3sUS).
+
+| Date | Proposed game rows |
+|---|---|
+| December 13 | `BUF@GB`, `CHI@MIA`, `DEN@NYJ`, `HOU@WSH`, `IND@PHI`, `KC@CIN`, `LAC@LV`, `LAR@SF`, `NO@CAR`, `NYG@SEA`, `TB@BAL`, `TEN@DET` |
+| December 14 | `PIT@JAX` |
+
+The December 13 Cloud Run run and December 14 PIT–JAX test calculated and verified grades in preview mode. The remaining one-time production insert is pending approval. Before writing, recheck the 13 game IDs and their proposed actions. After writing, verify all 15 Week 14 finals have one matching stored row and confirm the signed-in Admin report shows zero pending grades. The daily job remains a separate rollout.
+
 ## Copyable next-chat prompt
 
 ```text
