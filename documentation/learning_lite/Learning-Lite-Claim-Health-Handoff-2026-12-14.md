@@ -180,6 +180,12 @@ A fresh production preview from December 10–14 reproduced the 13 games pending
 
 The December 13 Cloud Run run and December 14 PIT–JAX test calculated and verified grades in preview mode. The remaining one-time production insert is pending approval. Before writing, recheck the 13 game IDs and their proposed actions. After writing, verify all 15 Week 14 finals have one matching stored row and confirm the signed-in Admin report shows zero pending grades. The daily job remains a separate rollout.
 
+## December 16 Week 14 write progress
+
+Christian approved the 13 production grade inserts. A fresh read found one reconciled stored row for eight Week 14 games. Those include MIN–NE and ATL–CLE from earlier proofs and BUF–GB, CHI–MIA, DEN–NYJ, HOU–WSH, IND–PHI, and KC–CIN from the approved write. BigQuery still showed seven missing rows at the time of that read. [BigQuery read-back](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_LofOaGnXaRfgDPret8H2Ea2YWXBB!3sUS).
+
+The remaining authorized games are LAC–LV, LAR–SF, NO–CAR, NYG–SEA, TB–BAL, TEN–DET, and PIT–JAX. The console transaction checks that all seven still match the reviewed inputs, verifies their row scope, and requires exactly seven inserts before commit. Automatic review interrupted terminal polling because of an unexpected Visual Studio telemetry endpoint. Loading the prepared SQL requires a manual paste into the BigQuery editor. Reconcile the stored rows and check the signed-in Admin Week 14 view after the transaction completes.
+
 ## Copyable next-chat prompt
 
 ```text
