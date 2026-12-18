@@ -13,10 +13,11 @@ LEAD = timedelta(hours=1)
 REPLAY_STATUSES = ("final", "final/ot", "in progress", "live")
 
 
-def read_calendar(client, config, first_day, last_day, *, replay):
+def read_calendar(client, config, first_day, last_day, *, replay, game_ids=None):
     from google.cloud import bigquery
 
     statuses = ("scheduled", *REPLAY_STATUSES) if replay else ("scheduled",)
+    game_filter = "AND gameID IN UNNEST(@game_ids)" if game_ids is not None else ""
     query = f"""
         WITH schedule AS (
             SELECT DISTINCT gameID AS game_id, SAFE_CAST(gameDate AS DATE) AS game_date,
@@ -25,6 +26,7 @@ def read_calendar(client, config, first_day, last_day, *, replay):
             WHERE CAST(season AS STRING) = @season
               AND LOWER(TRIM(gameStatus)) IN UNNEST(@statuses)
               AND LOWER(TRIM(seasonType)) IN ('regular season', 'postseason')
+              {game_filter}
         )
         SELECT game_id, kickoff FROM schedule
         WHERE DATE(kickoff, 'America/New_York') BETWEEN @first_day AND @last_day
@@ -37,12 +39,14 @@ def read_calendar(client, config, first_day, last_day, *, replay):
         bigquery.ScalarQueryParameter("first_day", "DATE", first_day),
         bigquery.ScalarQueryParameter("last_day", "DATE", last_day),
     ]
+    if game_ids is not None:
+        parameters.append(bigquery.ArrayQueryParameter("game_ids", "STRING", game_ids))
     return list(client.query(query, job_config=bigquery.QueryJobConfig(
         query_parameters=parameters,
     )).result())
 
 
-def plan_slots(rows, first_day, last_day, *, not_before=None):
+def plan_slots(rows, first_day, last_day, *, not_before=None, through_slot=None):
     """Return the useful slots on the deployed Eastern cron and any uncovered games."""
     if first_day > last_day:
         raise ValueError("The start date must be on or before the end date.")
@@ -72,6 +76,8 @@ def plan_slots(rows, first_day, last_day, *, not_before=None):
             slot = eastern_slot.astimezone(timezone.utc)
             if not_before is not None and slot < not_before:
                 continue
+            if through_slot is not None and slot > through_slot:
+                break
             game_ids = [game_id for game_id, kickoff in ordered_games if slot < kickoff <= slot + LEAD]
             if game_ids:
                 slots.append({

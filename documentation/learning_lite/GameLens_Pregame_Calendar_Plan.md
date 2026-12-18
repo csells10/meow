@@ -1,6 +1,6 @@
 # Calendar-driven pregame capture
 
-## First implementation
+## Read-only planner
 
 `plan_pregame_capture.py` reads the NFL calendar from `League.schedule` and prints the proposed capture launches as JSON. Each launch includes its Eastern and UTC time, the games it can cover, and a task ID derived from the UTC slot. The preview uses the deployed half-hour schedule from 8:00 a.m. through 10:30 p.m. Eastern and the existing one-hour lead. It groups games that share a slot into one launch and lists any games the remaining slots cannot cover. An invalid or conflicting kickoff surfaces as an error.
 
@@ -27,13 +27,28 @@ The Python planner also replayed the Dec. 11–17 kickoff timestamps from saved 
 
 ## Dispatch integration
 
-1. In the normal 8:00 a.m. Eastern `nfl-games-app-main` ingestion, run the planner after the relevant `League.schedule` refresh succeeds. Use the per-date refresh outcomes to distinguish a confirmed empty day from a failed refresh. Include the next morning when its capture window starts before the next ingestion.
-2. Queue one authenticated Cloud Task per UTC slot to invoke the existing `gamelens-pregame-capture` Cloud Run job. Reuse the task ID so ingestion retries converge. The capture job continues to confirm kickoff and verify any existing snapshot at execution time.
-3. Compare the preview with the live Scheduler across upcoming slates, including an empty day, a shared window, and an early kickoff. Exercise a moved kickoff and decide how the planner will reconcile later calendar changes before dispatch is enabled.
-4. Prove dispatch in development and verify a production game before replacing the repeating production trigger. Keep a rollback path to the existing trigger until the calendar path has passed that check.
+The daily ingestion hook runs immediately after the schedule stage. It reads only game IDs returned by that refresh for today and tomorrow. A provider-confirmed empty date contributes zero games. A missing or failed refresh date is reported separately and contributes no tasks. The plan covers today's remaining slots and tomorrow's 8:00 a.m. slot, which is due before tomorrow's ingestion can finish.
+
+| Environment setting | Behavior |
+| --- | --- |
+| `GAMELENS_PREGAME_DISPATCH_MODE=off` | Default. The scheduled ingestion uses its existing path. |
+| `GAMELENS_PREGAME_DISPATCH_MODE=preview` | Read the calendar and report the plan without contacting Cloud Tasks. |
+| `GAMELENS_PREGAME_DISPATCH_MODE=dispatch` | Require the configured Scheduler identity and enqueue each eligible launch. |
+
+The hook runs on the daily POST without `load_date`. Targeted loads, manual GET tests, and controlled replays skip the hook. The response and `gamelens_pregame_dispatch` log event give the capture plan its own status so queue failures can be diagnosed independently of Scores and Facts ingestion.
+
+### Development setup and acceptance
+
+- The development queue is `gamelens-pregame-dispatch-dev`, targeting `gamelens-pregame-capture-dev` in `us-central1`. Use a capture job with isolated development inputs and outputs or a read-only preview image while validating dispatch. The production queue name is `gamelens-pregame-dispatch`, targeting the existing `gamelens-pregame-capture` job.
+- Set `GAMELENS_PREGAME_TASK_INVOKER` to the service account that authenticates Cloud Tasks to Cloud Run. Grant this identity `roles/run.invoker` on the target job. Grant the ingestion runtime permission to enqueue on its queue and to act as the task invoker. Configure the Cloud Tasks service agent for token generation as documented by Google. The queue sends an OAuth token to the Cloud Run Jobs v2 `:run` endpoint.
+- Set `GAMELENS_PREGAME_SCHEDULER_CALLER` and `GAMELENS_PREGAME_SCHEDULER_AUDIENCE` to match the Scheduler's OIDC service account and audience. Dispatch checks the signed Google identity token, audience, and verified caller email before reading the plan. This applies even when the ingestion service allows public requests.
+- The production `Get-NFL-Schedule` trigger had no authentication header when checked on December 18. Adding the Scheduler OIDC identity is a production activation step. Preview mode is available while the current trigger configuration is in use.
+- Test an empty date, a shared slot, an early next-day kickoff, and a moved kickoff. Replanning adds newly eligible slots. An existing task whose games moved can still launch, and the capture job evaluates the live schedule on that execution. Review schedule changes after the morning plan when deciding how to replan during the day.
+- Run the development dispatch and verify a scheduled task launches the intended job. Repeat the planning request and verify that duplicate task IDs converge. A task delivery accepts the job request. Check the separate Cloud Run execution for completion. Verify a production game's pregame snapshot with the calendar path before replacing the repeating production trigger.
 
 The scheduled postgame grader uses a separate 8:30 a.m. Eastern trigger. Its role is to grade games with final scores and accepted Facts after ingestion.
 
 - [Calendar replay query](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.job_iSGZzh7MrtivcRzzt5QPcug3joGM?project=nfl-stream-406420)
 - [Pregame capture job](https://console.cloud.google.com/run/jobs/details/us-central1/gamelens-pregame-capture/executions?project=nfl-stream-406420)
 - [Cloud Tasks HTTP targets](https://docs.cloud.google.com/tasks/docs/create-tasks)
+- [Cloud Scheduler target authentication](https://docs.cloud.google.com/scheduler/docs/http-target-auth)

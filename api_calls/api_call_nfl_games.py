@@ -299,6 +299,7 @@ def fetch_nfl_games(load_date=None):
     successful_dates = []
     no_op_dates = []
     selected_game_ids = []
+    refreshed_game_ids = {}
     inserted_row_count = 0
     failures = []
 
@@ -308,9 +309,12 @@ def fetch_nfl_games(load_date=None):
             if result["status"] == "success":
                 successful_dates.append(game_date)
                 selected_game_ids.extend(result["selected_game_ids"])
+                refreshed_game_ids[game_date] = result["selected_game_ids"]
                 inserted_row_count += result["inserted_row_count"]
             else:
                 no_op_dates.append(game_date)
+                if result.get("no_op_reason") == "no_games_returned":
+                    refreshed_game_ids[game_date] = []
         except Exception as exc:
             failures.append({
                 "game_date": game_date,
@@ -338,6 +342,7 @@ def fetch_nfl_games(load_date=None):
         "requested_dates": requested_dates,
         "successful_dates": successful_dates,
         "no_op_dates": no_op_dates,
+        "refreshed_game_ids": refreshed_game_ids,
         "dates_checked": len(requested_dates),
         "dates_with_games": len(successful_dates),
         "dates_with_no_games": len(no_op_dates),
