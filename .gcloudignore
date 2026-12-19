@@ -1,3 +1,10 @@
+.gcloudignore
+.git/
+.idea/
+.readmes/
+.vscode/
+**/__pycache__/
+**/*.pyc
 qa/
 documentation/
 docs/

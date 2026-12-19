@@ -5,8 +5,9 @@ from collections import Counter
 from pathlib import Path
 
 from google.cloud import bigquery
-import historical_claim_health as h
-from future_claim_health import stored_games, write_game
+from ops.claim_health import report as h
+from ops.claim_health.backfill_historical import history_inputs, reconstruct
+from ops.claim_health.grade_observed import stored_games, write_game
 from queries.gamelens_snapshot_queries import BigQuerySingleGameEvidenceLoader, _header_from_row
 from runtime_config import load_runtime_config
 from services import game_service
@@ -44,14 +45,14 @@ def build(client):
     facts, scores, snaps = h.final_inputs(client, [game], "2026")
     h.require(not snaps[GID], "Found a pregame capture. Review before proceeding.")
     header = _header_from_row(r)
-    metrics, ranks = h.history_inputs(client, [game], {GID: header}, "2026")
+    metrics, ranks = history_inputs(client, [game], {GID: header}, "2026")
     config = load_runtime_config(dict(
         GAMELENS_ENVIRONMENT="dev", GAMELENS_RUN_MODE="controlled_replay",
         GAMELENS_ACTIVE_SEASON="2026", GAMELENS_REPLAY_DATE="2026-12-07",
         GAMELENS_LEAGUE_DATASET="League_dev", GAMELENS_SCORES_DATASET="Scores_dev",
         GAMELENS_ANALYTICS_DATASET="Analytics_dev", GCS_BUCKET_NAME="nfl-stream-406420-gamelens-dev-raw"))
     loader = BigQuerySingleGameEvidenceLoader(client=client, runtime_config=config, evidence_source="production")
-    payload, lineage = h.reconstruct(game, header, metrics[GID], ranks[GID], loader)
+    payload, lineage = reconstruct(game, header, metrics[GID], ranks[GID], loader)
     h.require(payload is not None, "Missing historical inputs")
     data = Path(game_service.__file__).read_bytes().replace(b"\r\n", b"\n")
     lineage["builder_source_sha256"] = hashlib.sha256(data).hexdigest()

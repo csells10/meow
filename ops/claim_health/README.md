@@ -1,4 +1,39 @@
-# Pregame capture and final-game ingestion checks
+# Claim Health operations
+
+Run Python commands from the repository root in the NFL Python environment.
+Routine grading goes through `grade_observed.py` or `grade_daily.py`.
+Both use `report.py` for evidence loading, grades, and the report schema.
+
+| Task | Entry point |
+| --- | --- |
+| Preview recorded pregame snapshots and grade a chosen date range | `python -m ops.claim_health.grade_observed --environment production --from-date YYYY-MM-DD --through YYYY-MM-DD` |
+| Preview the scheduled grader's last seven completed Eastern dates | `python -m ops.claim_health.grade_daily --environment production` |
+| Replay the reviewed historical cohort with reconstructed or observed evidence | `python -m ops.claim_health.backfill_historical --help` |
+| Run a one-game proof or backfill | [One-off proofs and backfills](#one-off-proofs-and-backfills) |
+| Capture or recover a pregame snapshot | [Pregame operator guide](../pregame/README.md) |
+
+The root `future_claim_health.py` and `historical_claim_health.py` entry points remain compatible with earlier runbooks. Production writes require the existing explicit write option.
+
+## One-off proofs and backfills
+
+| Earlier script | Current command |
+| --- | --- |
+| `pit_cle_claims.py` | `python -m ops.claim_health.one_off.pit_cle_claims` |
+| `preview_pit_cle_grades.py` | `python -m ops.claim_health.one_off.preview_pit_cle_grades` |
+| `backfill_dal_sea.py` | `python -m ops.claim_health.one_off.backfill_dal_sea` |
+
+## Scheduled grader image
+
+Build from the repository root with the dedicated Dockerfile.
+
+```bash
+docker build -f ops/claim_health/Dockerfile.daily-grader -t gamelens-postgame-grader:local .
+docker run --rm gamelens-postgame-grader:local --help
+```
+
+The image uses the reviewed daily grading code and copies the shared report and grading dependencies. The historical reconstruction command, one-game proofs, app server, and documentation assets stay in the checkout. The image's default arguments preview production data. Production write mode is configured explicitly on the scheduled job.
+
+## Pregame capture and final-game ingestion checks
 
 Run from the repository root using Git Bash. The main service's existing
 `Get-NFL-Schedule` trigger owns Schedule → Stats → Scores and the metric
@@ -18,7 +53,7 @@ PREGAME_ENVIRONMENT=production bash ops/claim_health/control.sh check ATL CLE 20
 The operator query checks presence. The plan's verification query also checks the inputs and saved row. The existing grader preview takes a full date range. ATL–CLE replay was a no-op. A date-wide production write has a wider scope and requires review and approval of every proposed change.
 
 ```bash
-python future_claim_health.py --environment production --from-date 2026-12-13 --through 2026-12-13
+python -m ops.claim_health.grade_observed --environment production --from-date 2026-12-13 --through 2026-12-13
 ```
 
 ## Historical December 7 and 10 checks
@@ -37,7 +72,9 @@ snapshot in this table. Keep the final in coverage and label this evidence gap.
 For Thursday expect a scheduled game with kickoff at 8:15 p.m. Eastern.
 Use the game ID returned by the query for the dry-run.
 
-## Configure and activate
+<a id="configure-and-activate"></a>
+
+## Configure and activate pregame capture
 
 Use the image digest built from the reviewed main commit, the job's runtime
 service account, and the existing Scheduler invoker service account. The
