@@ -1,0 +1,16 @@
+FROM python:3.12-slim
+
+WORKDIR /app
+RUN python -m pip install --no-cache-dir google-cloud-bigquery==3.47.1 tzdata
+
+COPY runtime_config.py /app/
+COPY ops/__init__.py /app/ops/
+COPY ops/claim_health/__init__.py ops/claim_health/grade_daily.py ops/claim_health/grade_observed.py ops/claim_health/report.py /app/ops/claim_health/
+COPY agg/gamelens_training/build_claim_training_examples.py agg/gamelens_training/update_claim_training_validation.py /app/agg/gamelens_training/
+COPY analytics/metric_registry.py /app/analytics/
+COPY services/gamelens_pregame_contract.py /app/services/
+
+RUN python -c "from ops.claim_health.grade_daily import ZoneInfo; ZoneInfo('America/New_York')"
+
+ENTRYPOINT ["python", "-u", "-m", "ops.claim_health.grade_daily"]
+CMD ["--environment", "production"]
