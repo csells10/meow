@@ -2,7 +2,7 @@
 
 **December 19, 2026 · `nfl-stream-406420` · `us-central1`**
 
-This checklist covers the two obsolete Cloud Run jobs identified during the calendar-driven capture rehearsal. Job removal is pending.
+This checklist covers the two obsolete Cloud Run jobs identified during the calendar-driven capture rehearsal and records the Artifact Registry inventory. Job removal is pending.
 
 ## Close the dev rehearsal
 
@@ -42,6 +42,20 @@ For each game, record the Cloud Run execution ID with `inserted` and the later e
 | `gamelens-postgame-grader-dev-preview` | Manual Learning Lite dev grading preview |
 
 Use the existing resource names to reconcile gross Cloud Run costs in Cost Explorer. The job labels `environment`, `initiative`, and `workload` support comparisons across production, development, and Learning Lite work. Compare gross resource costs with billed charges after savings and credits. Detailed billing export was disabled when checked on Dec. 19. [Cloud Run costs by resource](https://console.cloud.google.com/monitoring/cost-explorer;explorer-filters=type:COST_UTILIZATION,key:logical_product_id,val:b189a270-b9dc-4d00-a672-84551d4038ae,displayVal:Cloud%20Run;duration=P7D?project=nfl-stream-406420) · [Billing labels](https://docs.cloud.google.com/run/docs/configuring/jobs/labels#labels_for_billing_data_and_logging)
+
+## Artifact Registry inventory
+
+On December 19, the `meow-main` repository showed 2.6 GB across nine tagged image versions. The existing cleanup policy keeps the latest three versions per package and includes a delete rule for versions older than seven days. The policy is active. The observed inventory supports keeping the current versions while the dev rehearsal is underway.
+
+| Package | Stored versions | Current use |
+| --- | ---: | --- |
+| `main` | 3 | Serving app revision, tagged app preview, and the shared image for the pregame capture jobs |
+| `dev` | 3 | Serving dev revision, tagged Claim Health preview, and one rollback candidate (`5a5a57e72f6d`) absent from the active and tagged revision references checked |
+| `postgame-grader` | 1 | Scheduled production grader (64 MB) |
+| `postgame-grader-dev` | 1 | On-demand dev grading preview |
+| `pregame-calendar-dev` | 1 | Private calendar rehearsal service, built from PR #13 head `9714f48` |
+
+Removing the one-off production preview job does not free its image layers while the capture jobs share the same digest. Keep the extra dev image available as a rollback candidate until we choose which tested revisions to retain. Before any policy change, record the exact digests for serving, tagged, scheduled, and chosen rollback versions, then review the proposed deletions in dry-run mode. A reduction in future Cloud Build source uploads affects build inputs and leaves the existing Registry images in place. [Meow Artifact Registry](https://console.cloud.google.com/artifacts/docker/nfl-stream-406420/us-central1/meow-main?project=nfl-stream-406420) · [Cleanup policy dry runs](https://docs.cloud.google.com/artifact-registry/docs/repositories/cleanup-policy)
 
 ## Production calendar cutover
 
