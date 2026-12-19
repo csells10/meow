@@ -1,6 +1,6 @@
 # GameLens Learning Lite Documentation Index
 
-**Current status (2026-12-15):** The development grader reproduced the PIT–JAX preview and independently confirmed all 13 December 13 finals. The slate had 395 claims tied to pregame snapshots, 12 proposed inserts and one verified row. Job implementation and scheduling remain pending. See the [December 13 slate preview](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-13-slate-cloud-run-preview).
+**Current status (2026-12-19):** The first scheduled production grader completed successfully, and the signed-in Admin preview matched BigQuery for SF–LAC. The calendar-driven pregame launcher reached the dev queue through signed ingestion. Its first live pre-kickoff writes and independent read-back are pending. Production pregame capture operates on the half-hour trigger.
 
 **Created:** 2026-08-21  
 **Repository:** `csells10/meow`  
@@ -17,28 +17,33 @@ The working principle is:
 ## Current stage map
 
 | Stage | Status | Evidence or remaining gate |
-|---|---|---|
-| LL-0 / LL-1 | Accepted | Direction, archived prototype and salvage inventory are documented. |
+| --- | --- | --- |
+| LL-0 / LL-1 | Accepted | Direction, archived prototype, and salvage inventory are documented. |
 | LL-2 | Accepted | The side-effect-free pregame payload boundary passed its controlled proof. |
-| LL-3 | Bounded development gate met | PIT–CLE proved immutable snapshot storage, read-back, retry and guarded recovery. The scheduled path subsequently produced a verified MIN–NE snapshot. |
-| LL-4 | Bounded development extraction proved | PIT–CLE produced 25 verified capture-linked claims, with zero proposed inserts on replay. Broader extraction checks remain tracked in the Sprint. |
-| LL-5 | Production capture evidence recorded | Sunday accounted for all 13 games in production. Development rehearsal, same-evidence parity, extraction and runtime/cost evidence remain scoped to the Sprint. |
-| LL-6 | Invocation operating, readiness proof partial | The dedicated trigger and Cloud Run captured the Sunday slate. The upstream capture-readiness and pause/rollback proofs remain open. |
-| LL-7 | Sunday capture cohort verified | All 13 games have one canonical production capture and the Admin preview shows all 13. Complete the broader extraction and operating evidence in the Sprint. |
-| LL-8 | Bounded ATL–CLE production grading and Admin cycle verified | [ATL–CLE verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#steps-3-and-4-evidence--stored-row-replay-and-admin) covers the approved write, full stored-row read-back, verified replay and UI parity. The separate pregame-only Feature Enrichment proof remains open. |
-| LL-9 | Optional | League Discovery is independent of this release. |
+| LL-3 | Bounded development gate met | PIT–CLE proved immutable snapshot storage, read-back, retry, and guarded recovery. MIN–NE subsequently supplied the first verified scheduled production snapshot. |
+| LL-4 | Bounded development extraction proved | PIT–CLE produced 25 verified capture-linked claims with zero proposed inserts on replay. Broader extraction dispositions remain open in the Sprint. |
+| LL-5 | Dev rehearsal in progress | Both Dec. 19 games passed live-payload previews. The bounded rehearsal still needs saved dev rows, same-evidence product parity, extraction dispositions, and runtime/cost evidence. |
+| LL-6 | Production trigger operating. Calendar dispatch verified in dev | A signed dev Scheduler request reached ingestion and queued all four expected capture slots. The dev delivery and read-back checks, upstream metric readiness, and pause/rollback evidence remain open. |
+| LL-7 | Production cohort capture verified | All 13 Dec. 13 games have one canonical production capture and appeared in Admin. SF–LAC supplied an additional verified Week 15 pre-kickoff capture. Broader extraction and operating evidence remain open. |
+| LL-8 | Scheduled production grading and Admin reconciliation verified | Week 14 reconciled to 15 graded finals and 457 claims. The first scheduled run inserted one SF–LAC row, verified 14 existing rows, and had zero pending inputs. BigQuery, the Admin preview, and the read-only replay agreed. The separate pregame-only Feature Enrichment proof remains open. |
+| LL-9 | Optional | League Discovery is independent of the release. |
 | LL-10 | Deferred | Review a meaningful sample of graded and enriched pregame claims before advisory calibration. |
 
-**Next checkpoint:** review the daily grader implementation and its write mode using the completed [December 13 slate preview](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-13-slate-cloud-run-preview) and development overlap test. `LL-FIND-001` remains Open.
+## Next checkpoint
 
-**Quick navigation** · [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) · [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) · [Next-chat prompt](#current-next-chat-prompt--monday-grading-proof) · [Sprint gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [Open snap-total finding](./GameLens_Learning_Lite_Findings_Log.md#ll-find-001--missing-snap-totals-ranked-as-real-zeroes)
+1. **Review the Dec. 19 dev rehearsal.** Check the noon signed ingestion retry after the streaming buffer clears. Expect four existing task IDs and zero new capture tasks. Check the dev Cloud Run logs for SEA–PHI and CHI–BUF, then reconcile the 8:25 p.m. ET BigQuery query. Expect exactly one canonical row per game in `GameLens_dev.pregame_snapshots` for cohort `gamelens_2026_calendar_dev_20261219`, with both capture times before kickoff. [Dev ingestion logs](https://console.cloud.google.com/run/detail/us-central1/gamelens-pregame-ingest-dev/logs?project=nfl-stream-406420) · [Dev capture history](https://console.cloud.google.com/run/jobs/details/us-central1/gamelens-pregame-capture-dev/executions?project=nfl-stream-406420) · [Scheduled BigQuery read-back](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.verify_gamelens_pregame_dev_20261219?project=nfl-stream-406420)
+2. **Review readiness for a production calendar cutover.** Record how an immediate retry behaves while newly streamed schedule rows are buffered. Review upstream readiness and pause/rollback evidence, then verify a production snapshot through the calendar path under separate activation approval before pausing the existing half-hour trigger. [Calendar plan and activation gates](https://github.com/csells10/meow/blob/9714f48f8f82069405e35fe4ac6a48e2105bcd47/documentation/learning_lite/GameLens_Pregame_Calendar_Plan.md)
+3. **Make the scheduled grader reproducible from the repo.** The deployed build and first run are verified. The rollout wrapper `daily_claim_health.py` is still outside `learning-lite` at this checkpoint. Bring the reviewed wrapper and build definition into a follow-up code change so the deployed image can be rebuilt from the branch. [Production build](https://console.cloud.google.com/cloud-build/builds/b5073f87-ceed-4f0f-9c34-21d92547c5dd?project=362530996210) · [Rollout handoff](https://chatgpt.com/library?file_id=libfile_deb23ea9439c81919016bdbc1cc7d587&account_id=personal)
+
+**Quick navigation** · [Dec. 19 evidence](#2026-12-19--first-scheduled-production-grader) · [Dev calendar rehearsal](#2026-12-19--calendar-driven-dev-rehearsal) · [Next-chat prompt](#current-next-chat-prompt--verify-the-calendar-rehearsal) · [Sprint gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [Open snap-total finding](./GameLens_Learning_Lite_Findings_Log.md#ll-find-001--missing-snap-totals-ranked-as-real-zeroes)
 
 ---
 
 ## Branch model
 
 - `main` is the production authority.
-- `learning-lite` is the only branch for current Learning Lite planning and future implementation.
+- `learning-lite` is the integration branch and the source of current Learning Lite documentation.
+- `feat/pregame-calendar-planner` contains the calendar launcher implementation under development. The dev image for the Dec. 19 rehearsal was built from [`9714f48`](https://github.com/csells10/meow/commit/9714f48f8f82069405e35fe4ac6a48e2105bcd47).
 - `dev` preserves the earlier operationalization prototype at commit `26287205f420f569d81ccfcb28a8e8e0656fc24b` and is a selective salvage source, never a wholesale merge candidate.
 - No other long-lived branch is required for the current plan.
 
@@ -46,13 +51,13 @@ The working principle is:
 
 ## Start here
 
-1. Read the stage map above and the [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) for the Sunday production receipt, Monday readiness result and test plan. The [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) preserves the integration, earlier grading proofs and tagged dev release.
+1. Read the stage map and next checkpoint above. Use the [first scheduled grader receipt](#2026-12-19--first-scheduled-production-grader) and [dev calendar rehearsal](#2026-12-19--calendar-driven-dev-rehearsal) for current operations. The [December 14 handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) preserves the Sunday capture and manual grading proofs.
 2. Use the [Sprint](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) for acceptance gates and the [Architecture](./GameLens_Learning_Lite_Architecture.md) for data ownership and the boundary between pregame features and postgame labels.
 3. Use the [Findings Log](./GameLens_Learning_Lite_Findings_Log.md) for known data-quality constraints. The [Salvage Matrix](./GameLens_Learning_Lite_Salvage_Matrix.md) and [September reassessment](./GameLens_Learning_Lite_Reassessment_2026-09-30.md) retain the historical decision and candidate inventory.
 
 Optional references, not prerequisites: [Product Ideas](../GameLens_Product_Ideas.md), the [historical Matchup Lens exploration](./GameLens_Matchup_Lens_Product_Data_and_Implementation_Spec.md), and the [archived packet suite](https://github.com/csells10/meow/tree/26287205f420f569d81ccfcb28a8e8e0656fc24b/documentation/live). For the released Matchup Lens endpoint, use [the frozen contract](../New%20API/GameLens_Matchup_Lens_API_Contract_Decision_Record.md) and [release evidence](../New%20API/handoffs/Chunk_F_Release_Handoff.md).
 
-The README owns current status; the Sprint owns the refreshed sequence; dated reassessments and archived prompts retain their original context.
+The README owns current status. The Sprint owns stage acceptance criteria. Dated reassessments and archived prompts preserve their original context.
 
 **October 14 snap-total evidence:** [The supplied box score already contains team snap totals, and the existing parser reads them](./GameLens_Learning_Lite_Snap_Totals_Evidence_2026-10-14.md). This note narrows LL-FIND-001 diagnosis; it does not resolve the finding or reopen LL-3.
 
@@ -76,7 +81,7 @@ Learning Lite starts from the production-safe capabilities already on `main` and
 
 - The approved pregame payload contract and immutable snapshot remain the source of observed claims.
 - Single-game extraction and manual grading proofs are recorded in the [PIT–CLE handoff](./Learning-Lite-PIT-CLE-Handoff.md) and the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md).
-- The Admin preview displays saved and reconstructed evidence with explicit provenance. Sunday's pregame display and Monday's ATL–CLE grading display matched production BigQuery. The [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) records the completed write, replay and UI checks.
+- The Admin preview displays saved and reconstructed evidence with explicit provenance. The [SF–LAC game detail](https://id-preview-1--a37ecb52-9bbe-4bac-a777-e82669f80951.lovable.app/admin/claim-health?report=2026&game=20261217_SF%40LAC) matched the first scheduled production grade and its saved pregame snapshot. The separate Feature Enrichment proof and `LL-FIND-001` remain open.
 
 ### Preserve for optional future use
 
@@ -101,15 +106,17 @@ Learning Lite starts from the production-safe capabilities already on `main` and
 
 <a name="current-next-chat-prompt--monday-grading-proof"></a>
 
-## Current next-chat prompt — Daily grader development job
+## Current next-chat prompt — Verify the calendar rehearsal
 
-[Copyable next-chat prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt). Use the completed [development overlap test](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#development-overlap-test) and the one-game production proof to review the smallest daily job implementation.
+> Review the Dec. 19 GameLens dev calendar rehearsal using this README and the pinned calendar plan. Check the signed noon retry, Cloud Run capture execution logs, and the scheduled BigQuery read-back for SEA–PHI and CHI–BUF. Report each capture ID and timestamp, count canonical rows and duplicates, and explain any pending or failed attempt. Check whether the repeat produced four existing task IDs with zero new tasks. If Google Cloud access is unavailable, report the specific blocker and link the evidence. Use the existing dev resources and read-only checks for this review. Record the outcome and any evidence still needed before a production calendar cutover.
+
+[Archived daily grader development prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt)
 
 <a name="current-next-chat-prompt--ll-4-readiness-only"></a>
 
 ## Archived October prompt — LL-4 readiness only
 
-This prompt records the October 1 planning state. The Monday grading prompt above reflects the current work.
+This prompt records the October 1 planning state. The calendar rehearsal prompt above reflects the current work.
 
 **Model / effort:** Use the currently selected capable coding/review model; medium reasoning, if selectable, is the default for this bounded review. This is task-sizing guidance, not a requirement to change models or a promise about cost. Use higher effort only for a specific unresolved lineage, leakage, schema, or reconciliation question. Do not launch parallel agents or repeat the full repository audit by default.
 
@@ -150,7 +157,24 @@ Keep routine documentation work at low/medium effort and bounded implementation 
 
 ## Checkpoint history and current closure
 
-Current evidence is recorded in the [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md). The entries below preserve the original dated decisions and proofs.
+The entries below record the latest rollout evidence and preserve the earlier checkpoint history.
+
+### 2026-12-19 — First scheduled production grader
+
+- `Get-NFL-Schedule` returned HTTP 200 at the 8:00 a.m. ET ingestion checkpoint. `gamelens-postgame-daily` dispatched at 8:30 a.m. ET. Execution `gamelens-postgame-grader-bn5xm` finished at 8:31:40 a.m. ET with one successful task and zero retries. The Dec. 12–18 window had 15 finals, with 14 existing grades verified, one SF–LAC insert, and zero pending final inputs. [Scheduler](https://console.cloud.google.com/cloudscheduler?project=nfl-stream-406420) · [Cloud Run execution](https://console.cloud.google.com/run/jobs/executions/details/us-central1/gamelens-postgame-grader-bn5xm?project=nfl-stream-406420)
+- An independent query found one observed SF–LAC row, SF 31–21 LAC, a correct SF pick, and 32 claims with 22 validated, five missed, and five neutral or mixed. The row matched the original capture ID `capture_5a80bccc5b03c7e41da1daba` and the signed-in Admin game detail. The pinned read-only CLI replay verified all 15 grades with zero proposed writes. [BigQuery receipt](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.job_fdzp9vwUBm962hEhMXTLxWtY0GJ0?project=nfl-stream-406420) · [Admin game detail](https://id-preview-1--a37ecb52-9bbe-4bac-a777-e82669f80951.lovable.app/admin/claim-health?report=2026&game=20261217_SF%40LAC) · [Pinned CLI source](https://github.com/csells10/meow/commit/cec31fe0af411592a8d77175cfbe962170592f8b)
+
+### 2026-12-19 — Calendar-driven dev rehearsal
+
+- The private dev ingestion service `gamelens-pregame-ingest-dev` served revision `00002-79k` from the planner branch at `9714f48`. The signed dev Scheduler request returned HTTP 200 and created four tasks, with zero failed tasks or uncovered games. SEA–PHI was scheduled for 5:00 p.m. ET with launches at 4:00 and 4:30. CHI–BUF was scheduled for 8:20 p.m. ET with launches at 7:30 and 8:00. Both games built payloads in read-only previews. The live worker targets `GameLens_dev.pregame_snapshots`. [Dev revision](https://console.cloud.google.com/run/detail/us-central1/gamelens-pregame-ingest-dev/revisions?project=nfl-stream-406420) · [Dev queue](https://console.cloud.google.com/cloudtasks/queue/us-central1/gamelens-pregame-dispatch-dev/tasks?project=nfl-stream-406420)
+- The immediate repeat hit the `League_dev.schedule` streaming buffer during the loader's replacement DML, before planning could confirm either date. A direct retry through the same dispatch adapter received four `ALREADY_EXISTS` responses and created zero new tasks. The noon signed ingestion retry and the 8:25 p.m. ET read-only query were queued for follow-up. The temporary dev Scheduler trigger was paused after the rehearsal requests. [Dev ingestion logs](https://console.cloud.google.com/run/detail/us-central1/gamelens-pregame-ingest-dev/logs?project=nfl-stream-406420) · [Dev capture history](https://console.cloud.google.com/run/jobs/details/us-central1/gamelens-pregame-capture-dev/executions?project=nfl-stream-406420)
+- **Pending at the morning checkpoint:** the noon full-path retry, both live dev snapshots, and the evening BigQuery read-back. Production pregame capture continued on `gamelens-pregame-window`. [Scheduled BigQuery read-back](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.verify_gamelens_pregame_dev_20261219?project=nfl-stream-406420) · [Production Scheduler](https://console.cloud.google.com/cloudscheduler?project=nfl-stream-406420)
+
+### 2026-12-18 — Week 15 rollout and Week 14 reconciliation
+
+- SF–LAC had one production snapshot, captured at 7:31:28 p.m. ET before the 8:15 p.m. ET kickoff. Friday ingestion had 47 accepted Facts per team. The production read-only grader gate verified 14 existing grades and proposed one SF–LAC insert. Its production identity and image were verified before the daily schedule was enabled. [Capture and Facts](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.job_Lodes7co7O4-iOTPRMXGbInkhl2g?project=nfl-stream-406420) · [Friday read-only execution](https://console.cloud.google.com/run/jobs/executions/details/us-central1/gamelens-postgame-grader-qttrz?project=362530996210)
+- Week 14 reconciled to 15 graded finals and 457 claims, with 251 validated, 163 missed, and 43 neutral or mixed. The read-only replay found zero pending finals, duplicate rows, or proposed writes. [Week 14 BigQuery totals](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.job_V_TrWamtcJc5Qgd3jENvtZ8zJJBw?project=nfl-stream-406420)
+
 
 ### 2026-12-14 — ATL–CLE read-only grading preview
 
