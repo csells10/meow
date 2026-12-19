@@ -46,6 +46,12 @@ The hook runs on the daily POST without `load_date`. Targeted loads, manual GET 
 - Test an empty date, a shared slot, an early next-day kickoff, and a moved kickoff. Replanning adds newly eligible slots. An existing task whose games moved can still launch, and the capture job evaluates the live schedule on that execution. Review schedule changes after the morning plan when deciding how to replan during the day.
 - Run the development dispatch and verify a scheduled task launches the intended job. Repeat the planning request and verify that duplicate task IDs converge. A task delivery accepts the job request. Check the separate Cloud Run execution for completion. Verify a production game's pregame snapshot with the calendar path before replacing the repeating production trigger.
 
+### Development delivery result · December 18, 2026
+
+The dispatch adapter at commit `389a2b4` submitted one task twice to `gamelens-pregame-dispatch-dev`. Cloud Tasks accepted the first request and returned `ALREADY_EXISTS` for the repeat. The task was due at 6:03:25 p.m. Eastern. Cloud Run recorded exactly one execution, `gamelens-pregame-capture-dev-ltqwh`, created at 6:03:25 p.m. and successful at 6:04:48 p.m.
+
+The development job ran one log-only command. This verifies delayed delivery, the job-level invoker, and duplicate task submission handling. A signed Scheduler request through deployed morning ingestion and a real pregame snapshot remain separate rollout checks. [Development execution history](https://console.cloud.google.com/run/jobs/details/us-central1/gamelens-pregame-capture-dev/executions?project=nfl-stream-406420)
+
 The scheduled postgame grader uses a separate 8:30 a.m. Eastern trigger. Its role is to grade games with final scores and accepted Facts after ingestion.
 
 - [Calendar replay query](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.job_iSGZzh7MrtivcRzzt5QPcug3joGM?project=nfl-stream-406420)
