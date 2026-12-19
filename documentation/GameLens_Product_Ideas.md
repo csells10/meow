@@ -171,6 +171,7 @@ Postgame Signal Validation = future internal learning ledger
 | IDEA-001 | League Discovery Tool — Lens Tags Dashboard Concept | Idea / not started | Movers & Shakers / Heatmap | Lens-tag weekly profile view/table |
 | IDEA-002 | Postgame Signal Validation Feedback Loop | Idea / high-value QA concept | Internal validation script / table | Game/signal validation table |
 | IDEA-003 | [Weekly metric movement and team-strength research](./GameLens_Weekly_Metric_Movement.md) | Idea / research | First: read-only metric movement study | Existing as-of rankings; optional later opponent-strength baseline |
+| IDEA-004 | [Football hypotheses and coaching questions](./GameLens_Football_Hypotheses.md) | Research / first read-only replay complete | Compare pregame hypotheses on later games | Existing Tank01-derived Facts for the first two ideas |
 
 ---
 
