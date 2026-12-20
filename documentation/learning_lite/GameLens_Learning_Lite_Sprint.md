@@ -1,14 +1,14 @@
 # GameLens Learning Lite Sprint
 
-**Document status:** Reconciled through the December 15 PIT–JAX grading preview and current ingestion timing.
+**Document status:** Reconciled through the December 19 scheduled grader, dev calendar rehearsal, and evening read-back.
 **Created:** 2026-08-21
 **Owner:** GameLens product stewardship
 **Repository:** `csells10/meow`
 **Planning and implementation branch:** `learning-lite`
 **Production authority:** `main`
 **Historical safety target:** 2026-09-09 has passed; only actual pre-kickoff captures for upcoming games may enter the new cohort
-**Current checkpoint:** ATL–CLE manual grading, development write overlap, and the read-only Cloud Run previews for PIT–JAX and all 13 December 13 finals passed at their recorded scopes.
-**Next action:** Review the daily grading job against the completed [December 13 slate preview](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-13-slate-cloud-run-preview) and development write-overlap evidence. Production scheduling remains pending.
+**Current checkpoint:** The first scheduled production grader passed. Both Saturday calendar-driven dev captures and repeats passed, and their scheduled BigQuery query completed successfully.
+**Next action:** Verify the [December 20 shared-slot dev rehearsal](./GameLens_Week15_Closure_Handoff_2026-12-19.md#december-20-sunday-test-plan) and reconcile Saturday’s games through the Sunday scheduled grader. Review the cutover and cleanup as separate decisions.
 
 Dates under each stage preserve the original calendar. Status lines reflect later evidence. The released Matchup Lens endpoint continues to follow its frozen contract in `documentation/New API/`.
 
@@ -269,7 +269,7 @@ Exit gate: one accepted canonical development snapshot yields reproducible, read
 
 **Historical target:** final preseason rehearsal, 2026-08-31 through 2026-09-02; expired  
 **Start gate:** LL-4 accepted and applicable data-quality decisions recorded  
-**Status:** Single-game proofs exist. The December 13 production receipt accounts for all 13 captures. Development rehearsal, same-evidence parity, extraction and runtime/cost proof remain open.
+**Status:** The bounded two-game calendar rehearsal saved both games before kickoff and verified the original rows on repeat. The shared-slot runtime test, broader parity and extraction dispositions remain open. [December 19 evidence](./GameLens_Week15_Closure_Handoff_2026-12-19.md#december-19-dev-receipts)
 
 Exercise a small named upcoming regular-season slate in development. Select games when ready; do not force a replacement Week 4 deadline.
 
@@ -288,7 +288,7 @@ Exit gate: documented bounded rehearsal supports or rejects moving to invocation
 
 **Historical target:** 2026-09-02 through 2026-09-06; expired  
 **Start gate:** LL-5 accepted  
-**Status:** Partially proved. The separate production capture job and trigger covered all 13 Sunday games. Positive upstream metric readiness and pause/rollback rehearsal remain open evidence.
+**Status:** The existing half-hour trigger covered all 13 games on Dec. 13. The signed calendar path passed in dev on Dec. 19. Production OIDC activation, upstream readiness, and rollback evidence remain open.
 
 Choose the smallest invocation after a known-safe upstream metric state. Preserve Schedule → Stats → Scores → Facts → Windows → Rankings and existing product behavior.
 
@@ -307,7 +307,7 @@ Exit gate: activation plan and rollback evidence are reviewable. This does not a
 
 **Historical target:** Week 1, 2026-09-07 through 2026-09-13, including the September 9 safety target; expired  
 **Start gate:** LL-6 accepted and production activation explicitly authorized  
-**Status:** MIN–NE proved the first game. Sunday per-game capture accounting is verified for 13 of 13 games, with one canonical row each. The [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) records capture, Admin display and pending grading. Per-game extraction dispositions and the remaining operating evidence follow this gate.
+**Status:** MIN–NE proved the first production game. The half-hour path verified 13 of 13 Dec. 13 games with one row each, and the Week 15 Admin report showed saved production snapshots for SF–LAC, SEA–PHI, and CHI–BUF. Per-game extraction dispositions and production calendar cutover are open.
 
 Operate on the first named upcoming regular-season cohort selected after readiness. Missing Week 1 or other historical captures remain missing.
 
@@ -325,7 +325,7 @@ Exit gate: complete cohort accounting and a sustainable manual operating path, w
 ### LL-8 — First manual postgame learning cycle
 
 **Start gate:** authentic captures, accepted LL-4 extraction, final scores, and accepted completed-game Facts  
-**Status:** Bounded manual grading is verified on PIT–CLE, MIN–NE and ATL–CLE. For ATL–CLE, 47 accepted Facts per side supported one approved observed production row with 12 validated, 12 missed, 6 neutral/mixed and 0 unavailable claims. The game correctly picked CLE 27–13. The full stored-row comparison, no-op grading replay and signed-in Admin read-back passed. See [ATL–CLE verification](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#steps-3-and-4-evidence--stored-row-replay-and-admin). The PIT–JAX preview verifies Tuesday's inputs and proposed grades. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing). The separate pregame-only Feature Enrichment proof remains open, so the overall LL-8 gate remains open.
+**Status:** Bounded manual grading and the first scheduled production grader passed. The first run verified 14 existing grades, inserted SF–LAC, and reported zero pending inputs. A read-only replay found zero proposed writes. Week 14 reconciled to 15 graded games and 457 claims. The pregame-only Feature Enrichment proof remains open. [Grader receipt](./README.md#2026-12-19--first-scheduled-production-grader)
 
 Normally follows LL-7. A separately approved development rehearsal may use the LL-3 capture after LL-4 acceptance and final evidence readiness without waiting for production activation.
 
@@ -580,6 +580,14 @@ Remaining decisions include:
 
 ---
 
+### 2026-12-19 — Scheduled grader, calendar proof and repository cleanup
+
+- The first production grader execution passed at 8:30 a.m. ET and reconciled to BigQuery and Admin.
+- The signed developer rehearsal dispatched four tasks, produced two valid pre-kickoff inserts, and verified both rows on repeat. The 8:25 p.m. receipt completed successfully.
+- Calendar dispatch, the operator layout, and generated-file cleanup are integrated in `learning-lite`. Nine merged feature and operations refs were retired.
+
+---
+
 ## 13. Immediate next action
 
-Use the [Monday test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) for the completed evidence and the [postgame automation proposal](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#postgame-automation-proposal) for the next decision.
+Use the [December 20 test plan](./GameLens_Week15_Closure_Handoff_2026-12-19.md#december-20-sunday-test-plan) for the eight-game dev slot, Sunday grading reconciliation, and cutover decision. The [December 14 test plan](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) preserves the manual grading baseline.

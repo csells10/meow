@@ -292,3 +292,13 @@ See [coverage, same-game provenance, and deferred handoff](./GameLens_Learning_L
 ### LL-FIND-001 status after Sunday capture proof — 2026-12-14
 
 **Status:** Open. The Sunday cohort established production capture coverage. The two-team ATL–CLE box score passed the loader validator and Monday BigQuery exposed 47 accepted grading Facts per side. That check evaluated grade input readiness. Snap-total presence, zero semantics and coverage for enriched pregame features still require their own proof. See the [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md).
+
+### LL-FIND-003 — Immediate dev schedule refresh retry hit the BigQuery streaming buffer
+
+**Date discovered:** 2026-12-19  
+**Status:** Open for unrestricted full-path retry timing. Queue deduplication and snapshot replay are verified.  
+**Affected surface:** `League_dev.schedule` replacement DML in signed daily ingestion, before the calendar dispatch hook.
+
+The immediate signed repeat hit a streaming-buffer restriction before it could confirm either date to the planner. No new tasks were created by that attempt. A direct dispatch retry returned four existing task IDs. The later noon signed full-path retry completed and also created zero new tasks. The dev capture repeats independently verified the same saved rows.
+
+Record the interval and per-date refresh outcome on the next rehearsal. Evaluate deliberate backoff or a guarded retry path if necessary. The observed restriction does not change the per-game snapshot semantics or authorize a schema or ingestion change. [December 19 execution and Sunday plan](./GameLens_Week15_Closure_Handoff_2026-12-19.md)

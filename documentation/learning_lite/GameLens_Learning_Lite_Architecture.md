@@ -1,6 +1,6 @@
 # GameLens Learning Lite Architecture
 
-**Document status:** Living architecture. The [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) records the Sunday capture proof, Monday grading readiness and the test plan. The README owns status, and the Sprint owns readiness gates.
+**Document status:** Living architecture. The [December 19 handoff](./GameLens_Week15_Closure_Handoff_2026-12-19.md) records the signed dev calendar proof, first production grading and operational boundaries. The README owns current status, and the Sprint owns readiness gates.
 **Created:** 2026-08-21
 **Owner:** GameLens product stewardship
 **Repository:** `csells10/meow`
@@ -395,15 +395,15 @@ Reuse may mean porting a small function or test rather than copying a full servi
 - Packet 6–8 orchestration scope;
 - setup and backfill machinery used only by the superseded six-table path.
 
-The `dev` history and exact commit permalink preserve the prototype evidence. Learning Lite work belongs only on `learning-lite`; `dev` should not receive new Learning Lite implementation.
+The `dev` history and pinned commit preserve prototype evidence. The `dev` branch also feeds the existing dev app build trigger. Current Learning Lite implementation lands in `learning-lite`.
 
 ---
 
 ## 10. Initial prospective production operating boundary
 
-The dedicated Cloud Run capture job and 30-minute Cloud Scheduler check saved all 13 games from the December 13 slate before kickoff in `GameLens.pregame_snapshots`. Manual Claim Health grading uses final scores and Facts and stores one report row per game with nested claim outcomes in `GameLens.claim_health_games`. The tagged 2026 Admin dev API serves pending snapshot evidence and stored grades. The [December 14 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md) records the evidence and remaining LL-5 through LL-8 gates. LL-FIND-001 remains Open.
+The dedicated Cloud Run capture job and half-hour Scheduler trigger saved all 13 games from the December 13 slate before kickoff in `GameLens.pregame_snapshots`. The calendar path on `learning-lite` uses signed ingestion and one Cloud Task per eligible slot. It invokes the same capture job flow, which selects currently due games and processes them sequentially. The Dec. 19 dev rehearsal writes to `GameLens_dev.pregame_snapshots`. The production half-hour trigger remains active until the production calendar proof and cutover.
 
-The existing 8 a.m. ET Schedule, Stats and Scores ingestion supplies the postgame data used by the grader. The selected design is one daily invocation of the existing grader after ingestion and the Facts build. Each game must have its persisted final scores and both teams' accepted Facts. A short lookback retries late games. If ingestion moves into an overnight batch, grading follows it in that batch. Earlier Tank01 polling is deferred. See [December 15 PIT–JAX readiness and job timing](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#december-15-grading-readiness-and-job-timing) for the observed timing and the proposed development job proof.
+The daily 8:00 a.m. ET Schedule, Stats, and Scores ingestion supplies the postgame data. The scheduled Cloud Run grader starts at 8:30 a.m. ET, checks the seven completed Eastern dates, requires a final score and accepted Facts from both teams, and stores one row per game with nested claim outcomes in `GameLens.claim_health_games`. The signed-in 2026 Admin preview reads this same production evidence and the production pregame table. The first scheduler run passed on December 19. The API route and BigQuery destinations survived the operator layout changes. [Handoff](./GameLens_Week15_Closure_Handoff_2026-12-19.md)
 
 ### Must be available
 
