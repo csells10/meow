@@ -42,6 +42,9 @@ The job reads production evidence. Set `PREGAME_ENVIRONMENT=production`
 for `deploy` and `check` to target `nfl-stream-406420.GameLens.pregame_snapshots`.
 The controller defaults to `GameLens_dev.pregame_snapshots`.
 
+For the calendar-driven replacement and read-only preview, see the
+[pregame calendar plan](../../documentation/learning_lite/GameLens_Pregame_Calendar_Plan.md).
+
 ## Current one-game grading check
 
 The [December 14 test plan](../../documentation/learning_lite/Learning-Lite-Claim-Health-Handoff-2026-12-14.md#monday-test-plan) records Sunday's 13-game capture and the completed ATL–CLE production insert, stored-row comparison, no-op replay and signed-in Admin proof. This command rechecks that game's schedule, scored sides, raw stats, Facts and captures against the production destination.

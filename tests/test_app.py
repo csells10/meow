@@ -559,6 +559,7 @@ class TestApp(unittest.TestCase):
         self.assertEqual(schedule_summary["dates_checked"], 4)
         self.assertEqual(schedule_summary["dates_with_games"], 0)
         self.assertEqual(schedule_summary["dates_with_no_games"], 4)
+        self.assertEqual(schedule_summary["refreshed_game_ids"]["20260801"], [])
         self.assertEqual(schedule_summary["failed_date_count"], 0)
         self.assertEqual(
             payload["ingestion"]["NFL Stats API Call"]["status"],
@@ -617,7 +618,40 @@ class TestApp(unittest.TestCase):
                         expected_http_status,
                     )
                     self.assertEqual(response.get_json(), summary)
-                    setup.assert_called_once_with(load_date="2026-08-06")
+                    setup.assert_called_once_with(load_date="2026-08-06", scheduler_authorization=None)
+
+    def test_daily_route_plans_after_schedule_and_before_stats(self):
+        call_order = []
+        calendar = {"status": "no_op", "refreshed_game_ids": {"20261218": []}}
+        api_calls = self._api_calls(call_order, schedule_result=calendar)
+
+        def plan(config, refresh, *, authorization):
+            call_order.append(("pregame", authorization))
+            self.assertIs(config, app_module.RUNTIME_CONFIG)
+            self.assertEqual(refresh, calendar)
+            return {"status": "calendar_unavailable"}
+
+        with (
+            patch.object(app_module, "API_CALLS", api_calls),
+            patch.object(app_module, "plan_after_refresh", side_effect=plan),
+            app_module.app.test_client() as client,
+        ):
+            response = client.post("/", json={}, headers={"Authorization": "Bearer test-scheduler"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["pregame_capture"], {"status": "calendar_unavailable"})
+        self.assertEqual(call_order, [("schedule", None), ("pregame", "Bearer test-scheduler"),
+                                      ("stats", None), ("scores", None)])
+
+    def test_targeted_and_test_routes_skip_pregame_planning(self):
+        with (
+            patch.object(app_module, "API_CALLS", self._api_calls([])),
+            patch.object(app_module, "plan_after_refresh") as planner,
+            app_module.app.test_client() as client,
+        ):
+            self.assertEqual(client.post("/", json={"load_date": "2026-12-17"}).status_code, 200)
+            self.assertEqual(client.get("/test").status_code, 200)
+        planner.assert_not_called()
 
 
 if __name__ == "__main__":
