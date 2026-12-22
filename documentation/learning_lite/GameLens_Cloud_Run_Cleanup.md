@@ -4,44 +4,44 @@
 
 ## Cleanup order
 
-1. **Finish the live calendar proof.** Keep the half-hour trigger as backup for the December 24 check. Save the morning dispatch, delivery, execution, and BigQuery receipts. A future decision to pause the fallback is reversible and separate from deleting any resource.
-2. **Carry the documentation into `main`.** Review a docs-only sync PR. The `main` branch has an enabled Cloud Build trigger, so check the resulting build and the public traffic split after merging. Verify the handoff is reachable from the production branch.
-3. **Review the two merged fix refs.** Confirm the current head SHAs are still contained in `main`, search for open PRs and build triggers, and get approval for the exact remote branches. Archive the PR and commit links in the cleanup receipt. Retire `learning-lite` as a separate decision after current work, docs, and local scratch notes are accounted for.
-4. **Review unused Cloud Run jobs and rehearsal resources.** Check live references and preserve reproducible configuration. Delete only approved resources in small batches and verify production plus the remaining dev test path after each batch.
-5. **Review image retention last.** Map digests to workloads, tags, and rollback owners. Measure costs and preview the effect of any retention change before approval.
+1. **GitHub branch retirement — completed December 22.** The docs sync, exact approved ref deletions, and post-deletion checks are recorded below.
+2. **Finish the live calendar proof.** Keep the half-hour trigger as backup for the December 24 check. Save the morning dispatch, delivery, execution, and BigQuery receipts. Bring any fallback pause back for separate approval.
+3. **Review unused Cloud Run jobs and rehearsal resources.** Check live references and preserve reproducible configuration. Delete only approved resources in small batches and verify production plus the remaining dev test path after each batch.
+4. **Review image retention last.** Map digests to workloads, tags, and rollback owners. Measure costs and preview the effect of any retention change before approval.
 
 ## GitHub branches
 
-This is the complete remote branch inventory returned by `git ls-remote --heads origin` before the docs update. GitHub showed no open PRs. The `main` and `learning-lite` trees then had identical contents, with `main` two merge commits ahead in ancestry. This docs update belongs to `learning-lite` until synced.
+### December 22, 2026 ET — retirement receipt
 
-| Branch | Dec. 22 head | Disposition |
+Christian approved deletion of the three remote refs below. Before deletion, the live tips matched the reviewed SHAs. GitHub reported zero open PRs, no active branch rules or classic protection, and no checked-in GitHub Actions workflows on the five inspected heads. The Cloud Build triggers were checked against the candidate refs.
+
+| Deleted remote ref | Verified final tip | Evidence |
 | --- | --- | --- |
-| `main` | `a79158c` | Keep as production authority. It contains the released Claim Health and Jobs code. An enabled global Cloud Build trigger watches `^main$`. |
-| `dev` | `2628720` | Keep. The enabled `us-central1` trigger `DEV-git-commit-nfl-games-app-us-central1-csells10-meow` watches `^dev$`. The branch is 133 ahead and 130 behind `main` at this checkpoint. Review useful prototype work through the [Salvage Matrix](./GameLens_Learning_Lite_Salvage_Matrix.md) before any reconciliation. |
-| `learning-lite` | `eca1e5f` before docs | Keep as the handoff branch for now. Once the docs and any follow-ups are in `main` and the release is verified, review switching ongoing work to short-lived branches off `main`. Confirm the local worktree can move safely before retiring the remote ref. |
-| `fix/pregame-snapshot-json-round-trip` | `e98ffe2` | Candidate for retirement after approval. The tip is contained in `main` and [#17](https://github.com/csells10/meow/pull/17) is merged. Retiring the branch has no effect on its commit history or the currently running Cloud Run job. |
-| `fix/nyj-ari-reconstruction-replay` | `5b878af` | Candidate for retirement after approval. The tip is contained in `main` via [#18](https://github.com/csells10/meow/pull/18) and [#19](https://github.com/csells10/meow/pull/19). |
+| `refs/heads/learning-lite` | `8d433f3bd649ff1515b2bef3d21141e707f2b712` | The full Git tree matched `main` at `d4ba6dde1d1ac3ebade61074e6bc6e15aafac7eb` (tree `589130215289062127289b4c678ee0b81b2b04be`). The one branch-only commit carried the same six Markdown patches as the docs sync on `main`. |
+| `refs/heads/fix/pregame-snapshot-json-round-trip` | `e98ffe2f56375b1460d0aa2ba04c693d43152ed2` | The tip is an ancestor of `main`. [PR #17](https://github.com/csells10/meow/pull/17) landed through [PR #16](https://github.com/csells10/meow/pull/16). |
+| `refs/heads/fix/nyj-ari-reconstruction-replay` | `5b878af509c80a680247ff2f8f829815938d6b9c` | The tip is an ancestor of `main`. [PR #18](https://github.com/csells10/meow/pull/18) landed through [PR #19](https://github.com/csells10/meow/pull/19). |
+
+The release and grader merge receipts are [`97ae57e`](https://github.com/csells10/meow/commit/97ae57ead9ce4d5886df5d01f0298e7231e2c9e3) and [`a79158c`](https://github.com/csells10/meow/commit/a79158cd090729b2bc3a2a64393a22ef06d301f2). The six-file docs sync [`d4ba6dd`](https://github.com/csells10/meow/commit/d4ba6dde1d1ac3ebade61074e6bc6e15aafac7eb) completed with `[skip ci]` and no corresponding Cloud Build entry. For recovery of the exact content at retirement, use the tree on that `main` commit.
+
+The GitHub branch list and API confirmed two surviving remote refs immediately after deletion. Open PRs remained at zero.
+
+| Surviving remote ref | Head after deletion, before this receipt | Cloud Build |
+| --- | --- | --- |
+| `refs/heads/main` | `d4ba6dde1d1ac3ebade61074e6bc6e15aafac7eb` | Enabled global trigger `0a4277ca-ca97-4184-9fe4-d3cfed83500d` for `^main$`, using `cloudbuild.yaml`. |
+| `refs/heads/dev` | `26287205f420f569d81ccfcb28a8e8e0656fc24b` | Enabled `us-central1` trigger `96a3ef0b-ff8b-4f8b-b80a-fbea1d0baede` for `^dev$`, using `cloudbuild-dev.yaml`. |
+
+The two legacy triggers were still disabled. Their branch patterns were `^dev$` and `^feature/matchup-lens-api$`. This checkpoint used read-only Cloud Build checks. Cloud Run, Scheduler, Cloud Tasks, IAM, Artifact Registry, and BigQuery changes are outside this approval.
 
 [GitHub branches](https://github.com/csells10/meow/branches) · [Open PRs](https://github.com/csells10/meow/pulls) · [Cloud Build triggers](https://console.cloud.google.com/cloud-build/triggers?project=nfl-stream-406420)
 
-### Local notes and read-only Git checks
+### Desktop checkout verification
 
-The desktop checkout was on `learning-lite` and showed these untracked files. Keep them in place and decide separately whether either belongs in GitHub. Back up the files before changing checkout layout. Avoid broad staging, hard resets, or untracked-file cleanup.
+The desktop checkout fast-forwarded to `main` at `d4ba6dd` before deletion. The second worktree stayed detached. Git for Windows reported two directory-removal prompts during the branch switch. Answering `n` let checkout and fast-forward complete. Both untracked notes stayed in place and matched their pre-switch SHA-256 checksums after remote deletion.
 
 - `GameLens-Context-Enhancement-Backlog.md`
 - `documentation/learning_lite/GameLens_Week15_Grading_Handoff_2026-12-17.md`
 
-```bash
-git status --short --branch
-git worktree list
-git ls-remote --heads origin
-git fetch origin
-git log --oneline origin/main..origin/learning-lite
-git merge-base --is-ancestor origin/fix/pregame-snapshot-json-round-trip origin/main
-git merge-base --is-ancestor origin/fix/nyj-ari-reconstruction-replay origin/main
-```
-
-A zero exit status from an ancestry check means the fix tip is contained in `main`. If a branch changed since the baseline, inspect its new commits before making a decision. When a remote branch is retired, prune local remote-tracking refs separately. If Windows or OneDrive reports an error pruning nested refs, keep the checkout intact and use `git ls-remote --heads origin` as the remote truth while the local issue is diagnosed.
+The local `learning-lite` branch and any cached tracking refs can remain as local history. If Windows or OneDrive interferes with pruning, use `git ls-remote --heads origin` to confirm actual remote heads.
 
 <a id="expected-cloud-run-inventory"></a>
 <a id="archive-and-remove-two-jobs"></a>

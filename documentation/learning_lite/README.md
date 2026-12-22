@@ -4,7 +4,7 @@
 
 **Created:** 2026-08-21  
 **Repository:** `csells10/meow`  
-**Planning and release preparation:** `learning-lite`  
+**Historical planning and release preparation:** `learning-lite` (remote retired December 22, 2026)  
 **Production authority:** `main` for the released code. Cloud Run job images, service revisions, and Scheduler configuration are independently pinned.
 **Historical Week 1 target:** 2026-09-09. Preserve the distinction between genuine pregame captures and later reconstruction.
 
@@ -33,7 +33,7 @@ The working principle is:
 
 1. **Thursday, December 24, 8 a.m. ET.** Verify the signed refresh queues both Texans–Eagles calendar tasks.
 2. **Thursday evening.** Verify the 7:30 and 8:00 p.m. ET task deliveries and corresponding job executions. Confirm exactly one canonical BigQuery snapshot saved before the 8:15 p.m. kickoff and the repeat's no-op. Keep the half-hour capture enabled while reviewing the result. [Verification and rollback](./GameLens_Pregame_Calendar_Plan.md#production-cutover)
-3. **After live proof.** Bring the fallback pause back for its own approval. Separately review the docs sync, branch retirement and Cloud Run cleanup in order. [Cleanup runbook](./GameLens_Cloud_Run_Cleanup.md)
+3. **After live proof.** Bring the fallback pause back for its own approval. Review Cloud Run and rehearsal resources separately against their live dependencies. [Cleanup runbook](./GameLens_Cloud_Run_Cleanup.md)
 
 **Quick navigation** · [Production handoff](./GameLens_Production_Rollout_Handoff_2026-12-22.md) · [Next-chat prompt](./GameLens_Production_Rollout_Handoff_2026-12-22.md#copy-ready-continuation-prompt) · [Cleanup](./GameLens_Cloud_Run_Cleanup.md) · [Sprint gates](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) · [Open snap-total finding](./GameLens_Learning_Lite_Findings_Log.md#ll-find-001--missing-snap-totals-ranked-as-real-zeroes)
 
@@ -42,9 +42,8 @@ The working principle is:
 ## Branch model
 
 - `main` carries the released Claim Health and capture code. `dev` continues to feed the active dev build and keeps its separate prototype history.
-- `learning-lite` holds this documentation checkpoint until the handoff is synced to `main` and production is verified. Review retirement after active work, worktrees, and local notes are accounted for.
-- The `fix/pregame-snapshot-json-round-trip` and `fix/nyj-ari-reconstruction-replay` tips are already in `main`. They are the two current merged-branch retirement candidates. Nine earlier merged feature and operations branches were retired.
-- See the [branch-by-branch inventory](./GameLens_Cloud_Run_Cleanup.md#github-branches) for the five verified remote refs, triggers, and safe sequencing.
+- The `learning-lite` handoff was synced to `main` at `d4ba6dd`. After approval, the remote `learning-lite` branch and both merged fix branches were retired on December 22. GitHub confirmed `main` and `dev` as the two surviving remote branches.
+- The desktop checkout moved to `main` and both untracked notes matched their original checksums after deletion. Enabled Cloud Build triggers still target `main` and `dev`. See the [branch retirement receipt](./GameLens_Cloud_Run_Cleanup.md#github-branches) for the exact SHAs, approval, and verification.
 
 ---
 
@@ -112,7 +111,7 @@ Learning Lite starts from the production-safe capabilities already on `main` and
 
 ## Current next-chat prompt — production rehearsal
 
-> Use the [December 22 continuation prompt](./GameLens_Production_Rollout_Handoff_2026-12-22.md#copy-ready-continuation-prompt) to verify Thursday's production calendar rehearsal, then review the GitHub and Cloud cleanup inventory. The Sunday development plan is [archived with its December 19 handoff](./GameLens_Week15_Closure_Handoff_2026-12-19.md#december-20-sunday-test-plan).
+> Use the [December 22 continuation prompt](./GameLens_Production_Rollout_Handoff_2026-12-22.md#copy-ready-continuation-prompt) for Thursday's production calendar rehearsal and the remaining Cloud cleanup review. The GitHub branch checkpoint is complete. The Sunday development plan is [archived with its December 19 handoff](./GameLens_Week15_Closure_Handoff_2026-12-19.md#december-20-sunday-test-plan).
 
 [Archived daily grader development prompt](./Learning-Lite-Claim-Health-Handoff-2026-12-14.md#copyable-next-chat-prompt)
 
