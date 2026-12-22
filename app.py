@@ -10,6 +10,7 @@ from routes.user_routes import user_routes
 from services.gamelens_metric_pipeline_conductor import (
     run_gamelens_metric_pipeline,
 )
+from services.gamelens_pregame_dispatch import plan_after_refresh
 from runtime_config import load_runtime_config
 from utils.logging_setup import setup_logging, log_event
 
@@ -61,7 +62,7 @@ def _normalize_api_result(api_name, result):
     return stage_summary
 
 
-def run_api_calls(load_date=None):
+def run_api_calls(load_date=None, *, scheduler_authorization=None):
     """
     Execute each configured ingestion API call in sequence.
 
@@ -85,6 +86,7 @@ def run_api_calls(load_date=None):
     """
     accepted_stats_games = 0
     ingestion = {}
+    pregame_capture = None
 
     for api_call in API_CALLS:
         api_name = api_call["name"]
@@ -155,6 +157,17 @@ def run_api_calls(load_date=None):
                 api_name=api_name,
                 error=str(exc),
             )
+
+        if scheduler_authorization is not None and load_date is None and api_name == "NFL Game Schedule API Call":
+            try:
+                pregame_capture = plan_after_refresh(
+                    RUNTIME_CONFIG, ingestion[api_name], authorization=scheduler_authorization,
+                )
+            except Exception as exc:
+                pregame_capture = {"status": "failed", "error": str(exc)}
+            if pregame_capture is not None:
+                level = "info" if pregame_capture["status"] == "complete" else "error"
+                log_event(level, "gamelens_pregame_dispatch", **pregame_capture)
 
     failed_ingestion = [
         api_name
@@ -248,10 +261,12 @@ def run_api_calls(load_date=None):
     }
     if status == "no_op":
         summary["no_op_reason"] = "no_accepted_stats_games"
+    if pregame_capture is not None:
+        summary["pregame_capture"] = pregame_capture
     return summary
 
 
-def setup_schedules(load_date=None):
+def setup_schedules(load_date=None, *, scheduler_authorization=None):
     """
     Initialize API cycle tracking and run the configured ingestion jobs.
 
@@ -269,7 +284,7 @@ def setup_schedules(load_date=None):
 
     global api_cycles
     api_cycles = {api["name"]: 0 for api in API_CALLS}
-    return run_api_calls(load_date=load_date)
+    return run_api_calls(load_date=load_date, scheduler_authorization=scheduler_authorization)
 
 
 @app.route("/", methods=["POST"])
@@ -290,7 +305,10 @@ def run_scheduled_job():
     load_date = request_data.get("load_date") if request_data else None
     log_event("info", "load_date_extracted", load_date=load_date)
 
-    summary = setup_schedules(load_date=load_date)
+    summary = setup_schedules(
+        load_date=load_date,
+        scheduler_authorization=request.headers.get("Authorization", "") if load_date is None else None,
+    )
     http_status = (
         200
         if summary.get("status") in {"success", "no_op"}

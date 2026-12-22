@@ -7,7 +7,7 @@ from typing import Any, Mapping, Optional
 
 from google.cloud import bigquery
 
-from runtime_config import RuntimeConfig
+from runtime_config import RuntimeConfig, gamelens_table
 from services.gamelens_pregame_contract import (
     canonical_payload_json,
     payload_sha256,
@@ -15,7 +15,6 @@ from services.gamelens_pregame_contract import (
 )
 
 
-GAMELENS_DEV_DATASET = "GameLens_dev"
 PREGAME_SNAPSHOTS_TABLE = "pregame_snapshots"
 
 SNAPSHOT_SCHEMA_SIGNATURE = (
@@ -72,6 +71,13 @@ def _canonical_evidence_json(value: Mapping[str, Any]) -> str:
         ensure_ascii=True,
         allow_nan=False,
     )
+
+
+def _encoded_snapshot_json(row: Mapping[str, Any]) -> dict[str, str]:
+    return {
+        "response_payload": canonical_payload_json(row["response_payload"]),
+        "evidence_context": _canonical_evidence_json(row["evidence_context"]),
+    }
 
 
 def _schema_signature(schema) -> tuple:
@@ -154,7 +160,7 @@ def _json_differences(candidate: Any, saved: Any, path: str = "$") -> list[dict]
 
 
 class BigQuerySnapshotStorage:
-    """Verify and reconcile one immutable row in the approved dev table."""
+    """Verify and reconcile one immutable row in the configured snapshot table."""
 
     def __init__(
         self,
@@ -162,13 +168,10 @@ class BigQuerySnapshotStorage:
         client: bigquery.Client,
         runtime_config: RuntimeConfig,
     ):
-        if not runtime_config.is_dev:
-            raise ValueError("LL-3 snapshot storage is dev-only")
         self.client = client
         self.runtime_config = runtime_config
-        self.table_id = (
-            f"{runtime_config.project_id}."
-            f"{GAMELENS_DEV_DATASET}.{PREGAME_SNAPSHOTS_TABLE}"
+        self.table_id = gamelens_table(
+            runtime_config.project_id, runtime_config.environment, PREGAME_SNAPSHOTS_TABLE
         )
 
     def verify_table_contract(self) -> dict:
@@ -281,6 +284,7 @@ class BigQuerySnapshotStorage:
         if existing_rows:
             return self._classify_existing(candidate, existing_rows[0])
 
+        self._verify_json_round_trip(candidate)
         job = self._submit_insert(candidate)
         job.result()
         affected = getattr(job, "num_dml_affected_rows", None)
@@ -303,6 +307,31 @@ class BigQuerySnapshotStorage:
             classification["status"] = "inserted"
             classification["material_change"] = True
         return classification
+
+    def _verify_json_round_trip(self, candidate: dict) -> None:
+        # BigQuery's exact parser can reject Python FLOAT64 values with a
+        # different decimal spelling. Check the parsed values before DML.
+        encoded = _encoded_snapshot_json(candidate)
+        config = bigquery.QueryJobConfig(
+            query_parameters=[
+                bigquery.ScalarQueryParameter(name, "STRING", value)
+                for name, value in encoded.items()
+            ]
+        )
+        query = """
+            SELECT
+                TO_JSON_STRING(PARSE_JSON(@response_payload, wide_number_mode => 'round'))
+                    AS response_payload,
+                TO_JSON_STRING(PARSE_JSON(@evidence_context, wide_number_mode => 'round'))
+                    AS evidence_context
+        """
+        parsed = next(iter(self.client.query(query, job_config=config).result()))
+        parsed_payload = canonical_payload_json(_json_value(parsed["response_payload"]))
+        if parsed_payload != encoded["response_payload"]:
+            raise SnapshotIntegrityError("response_payload_changed_by_bigquery_json_parse")
+        parsed_evidence = _json_value(parsed["evidence_context"])
+        if parsed_evidence != json.loads(encoded["evidence_context"]):
+            raise SnapshotIntegrityError("evidence_context_changed_by_bigquery_json_parse")
 
     def _submit_insert(self, candidate):
         return self.client.query(
@@ -360,8 +389,8 @@ class BigQuerySnapshotStorage:
             raise ValueError(
                 "snapshot row missing required fields: " + ",".join(missing)
             )
-        if candidate["environment"] != "dev":
-            raise ValueError("snapshot row environment must be dev")
+        if candidate["environment"] != self.runtime_config.environment:
+            raise ValueError("snapshot row environment must match the capture environment")
         if candidate["capture_status"] != "captured":
             raise ValueError("snapshot row capture_status must be captured")
         if not isinstance(candidate["response_payload"], Mapping):
@@ -424,14 +453,6 @@ class BigQuerySnapshotStorage:
             "captured_at": ("TIMESTAMP", row["captured_at"]),
             "capture_status": ("STRING", row["capture_status"]),
             "payload_sha256": ("STRING", row["payload_sha256"]),
-            "response_payload": (
-                "STRING",
-                canonical_payload_json(row["response_payload"]),
-            ),
-            "evidence_context": (
-                "STRING",
-                _canonical_evidence_json(row["evidence_context"]),
-            ),
             "ranking_context_available": (
                 "BOOL",
                 row.get("ranking_context_available"),
@@ -449,6 +470,10 @@ class BigQuerySnapshotStorage:
             "model_version": ("STRING", row.get("model_version")),
             "ruleset_version": ("STRING", row.get("ruleset_version")),
         }
+        values.update(
+            (name, ("STRING", value))
+            for name, value in _encoded_snapshot_json(row).items()
+        )
         parameters = [
             bigquery.ScalarQueryParameter(name, type_name, value)
             for name, (type_name, value) in values.items()
@@ -478,8 +503,8 @@ class BigQuerySnapshotStorage:
                 @captured_at,
                 @capture_status,
                 @payload_sha256,
-                PARSE_JSON(@response_payload),
-                PARSE_JSON(@evidence_context),
+                PARSE_JSON(@response_payload, wide_number_mode => 'round'),
+                PARSE_JSON(@evidence_context, wide_number_mode => 'round'),
                 @lens_tags,
                 @ranking_context_available,
                 @ranking_context_reason,

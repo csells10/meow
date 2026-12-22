@@ -153,6 +153,7 @@ class Client:
         self.rows = []
         self.insert_calls = 0
         self.query_calls = 0
+        self.json_preflight_overrides = {}
         self.table = Table()
 
     def get_table(self, table_id):
@@ -162,6 +163,11 @@ class Client:
     def query(self, query, job_config):
         self.query_calls += 1
         values = parameter_values(job_config)
+        if "TO_JSON_STRING" in query:
+            return Job(rows=[{
+                name: self.json_preflight_overrides.get(name, value)
+                for name, value in values.items()
+            }])
         capture_id = values["capture_id"]
         if query.lstrip().startswith("SELECT"):
             rows = [
@@ -191,12 +197,15 @@ class TestSnapshotStorage(unittest.TestCase):
             runtime_config=runtime_config(),
         )
 
-    def test_storage_is_fail_closed_outside_dev(self):
-        with self.assertRaisesRegex(ValueError, "dev-only"):
-            BigQuerySnapshotStorage(
-                client=Client(),
-                runtime_config=runtime_config("production"),
-            )
+    def test_storage_routes_to_the_configured_dataset(self):
+        production = BigQuerySnapshotStorage(
+            client=Client(),
+            runtime_config=runtime_config("production"),
+        )
+        self.assertEqual(self.storage.table_id, "nfl-stream-406420.GameLens_dev.pregame_snapshots")
+        self.assertEqual(production.table_id, "nfl-stream-406420.GameLens.pregame_snapshots")
+        with self.assertRaisesRegex(ValueError, "requires dev or production"):
+            BigQuerySnapshotStorage(client=Client(), runtime_config=runtime_config("staging"))
 
     def test_fake_client_reads_public_bigquery_parameter_attributes(self):
         scalar = type(
@@ -240,6 +249,46 @@ class TestSnapshotStorage(unittest.TestCase):
         )[0]
 
         self.assertIn("FROM (SELECT 1) AS source", sql_before_filter)
+
+    def test_bigquery_decimal_spelling_preserves_original_payload(self):
+        row = snapshot_row()
+        row["response_payload"]["matchup_lean"] = {"confidence": 0.020768}
+        row["evidence_context"]["metric_value"] = 0.020768
+        row["payload_sha256"] = payload_sha256(row["response_payload"])
+        for field in ("response_payload", "evidence_context"):
+            self.client.json_preflight_overrides[field] = json.dumps(row[field]).replace(
+                "0.020768", "0.020767999999999998"
+            )
+
+        result = self.storage.reconcile_snapshot(row)
+        saved = self.storage.read_snapshot(row["capture_id"])
+
+        self.assertEqual(result["status"], "inserted")
+        self.assertEqual(payload_sha256(saved["response_payload"]), row["payload_sha256"])
+        self.assertEqual(saved["evidence_context"], row["evidence_context"])
+        for field in ("response_payload", "evidence_context"):
+            self.assertIn(
+                f"PARSE_JSON(@{field}, wide_number_mode => 'round')",
+                self.storage._insert_if_absent_sql(),
+            )
+
+    def test_precision_loss_is_rejected_before_insert(self):
+        for field in ("response_payload", "evidence_context"):
+            with self.subTest(field=field):
+                self.client.json_preflight_overrides.clear()
+                row = snapshot_row()
+                row[field]["wide_value"] = 18446744073709551617
+                row["payload_sha256"] = payload_sha256(row["response_payload"])
+                rounded = {**row[field], "wide_value": 18446744073709551616}
+                self.client.json_preflight_overrides[field] = json.dumps(rounded)
+
+                with self.assertRaisesRegex(
+                    SnapshotIntegrityError, f"{field}_changed_by_bigquery_json_parse"
+                ):
+                    self.storage.reconcile_snapshot(row)
+
+        self.assertEqual(self.client.insert_calls, 0)
+        self.assertEqual(self.client.rows, [])
 
     def test_first_insert_is_readable_and_hash_verified(self):
         row = snapshot_row()

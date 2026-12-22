@@ -61,3 +61,6 @@ qa/upload_bundles/
 qa/*_runs/
 qa/*_export*/
 qa/*.zip
+
+# Generated aggregation diagnostics
+/debug_bad_rows.csv
