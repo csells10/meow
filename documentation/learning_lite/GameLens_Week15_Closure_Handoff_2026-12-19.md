@@ -2,7 +2,7 @@
 
 **As of Saturday, December 19, 2026, Eastern time.** Repository `csells10/meow`. Integration branch `learning-lite`. Google Cloud project `nfl-stream-406420`. Cloud Run and Cloud Tasks are in `us-central1`. BigQuery jobs are in `US`.
 
-Start with the [Learning Lite README](./README.md) for stage ownership. Use the [Sunday test plan](#december-20-sunday-test-plan) below for the next live checkpoint and the [copy-ready prompt](#copy-ready-prompt-for-the-next-chat) to resume in a new chat.
+**Historical checkpoint.** The December 20 tests and the subsequent production wiring are recorded in the [December 22 production handoff](./GameLens_Production_Rollout_Handoff_2026-12-22.md). The Sunday test plan and prompt below preserve what was known and planned at this checkpoint.
 
 ## What closed on December 19
 
