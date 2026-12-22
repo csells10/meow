@@ -27,6 +27,16 @@ from runtime_config import gamelens_table
 # Dec 7 is handled separately by ops.claim_health.one_off.backfill_dal_sea.
 START = date(2026, 12, 8)
 VERSION = "captured_v1"
+REVIEWED_RECONSTRUCTION_GAME = "20261220_NYJ@ARI"
+REVIEWED_RECONSTRUCTION_HASH = "ae1b5840ae8157211398bc34fb34c0aea98f16b5e3b850d2235ef03f2d94cc32"
+REVIEWED_RECONSTRUCTION_LINEAGE = {
+    "builder_source_sha256": "95464f59d6321ba7f0f6b39bca72dd075daed19acca511843764ba58ffcd28bf",
+    "metric_max_date": "2026-12-13",
+    "ranking_as_of": "2026-12-19",
+    "selection": "dated inputs before game day, read at replay time",
+    "teams_with_rankings": 2,
+    "window": "regular_season_to_date",
+}
 
 
 def schedule(client, start, through):
@@ -67,6 +77,28 @@ def prepare(game, facts, scores, captures):
 def stored_games(client, ids, *, table=TABLE):
     return select(client, f"SELECT * FROM `{table}` WHERE game_id IN UNNEST(@ids)",
                   [bq.ArrayQueryParameter("ids", "STRING", ids)])
+
+
+def replay_reconstructed_game(game, facts, scores, saved, schema):
+    gid = game["game_id"]
+    require(gid == REVIEWED_RECONSTRUCTION_GAME, f"{gid}: unreviewed reconstruction")
+    require(len(saved) == 1, f"{gid}: duplicate destination rows")
+    stored = saved[0]
+    require(
+        stored["evidence"] == "reconstructed"
+        and stored["status"] == "graded"
+        and stored["payload_sha256"] == REVIEWED_RECONSTRUCTION_HASH
+        and isinstance(stored["payload_json"], str)
+        and isinstance(stored["lineage_json"], str),
+        f"{gid}: reconstructed report disagrees with review",
+    )
+    lineage = json.loads(stored["lineage_json"])
+    require(lineage == REVIEWED_RECONSTRUCTION_LINEAGE, f"{gid}: reconstructed lineage changed")
+    payload = json.loads(stored["payload_json"])
+    row = game_row(game, payload, lineage, "reconstructed", facts, scores)
+    require(row["status"] == "graded", f"{gid}: reconstructed report is no longer gradable")
+    verify_rows([row], saved, schema)
+    return row
 
 
 def action(row, saved, schema):
@@ -172,7 +204,12 @@ def run(client, start, through, write, *, environment="dev"):
                     counts[status] += 1
                     print(gid, status)
                     continue
-                change = action(row, saved[gid], schema)
+                existing = saved[gid]
+                if status == "missing_snapshot" and existing and existing[0]["evidence"] == "reconstructed":
+                    row = replay_reconstructed_game(game, facts[gid], scores[gid], existing, schema)
+                    status, change = row["status"], "verified"
+                else:
+                    change = action(row, existing, schema)
                 counts[status] += 1
                 counts[change] += 1
                 if change != "verified":
