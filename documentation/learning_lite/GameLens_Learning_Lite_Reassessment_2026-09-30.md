@@ -1,5 +1,7 @@
 # Learning Lite: LL-4 through LL-10 reassessment
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. This document preserves its original checkpoint.
+
 > Historical September reassessment. The [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) tracks later proofs and the Sunday checkpoint.
 
 **Review date:** 2026-09-30  

@@ -1,5 +1,7 @@
 # GameLens Admin Claim Health — Metric Matrix Enhancement
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. This document preserves its original checkpoint.
+
 **Date:** 2026-12-20  
 **Status:** Data discovery completed; draft product/API specification for review. Not implemented.  
 **Scope:** 2026 season report, Claim Trends; regular season and postseason, same existing season/phase/week semantics.  

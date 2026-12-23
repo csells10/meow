@@ -1,5 +1,7 @@
 # GameLens Learning Lite production rollout handoff
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. The docs sync, branch retirement and post-retirement smoke check are complete. See the [cleanup receipt](./GameLens_Cloud_Run_Cleanup.md#github-branches) for those later results.
+
 **Checkpoint:** Tuesday, December 22, 2026, Eastern time. **Project:** `nfl-stream-406420`. **Cloud Run, Scheduler, and Cloud Tasks:** `us-central1`. **BigQuery:** `US`.
 
 The 2026 Claim Health report is live. The production calendar dispatcher is connected to the morning refresh. Live delivery and snapshot evidence are due Thursday, December 24. The half-hour capture remains enabled and the scheduling cutover is pending.

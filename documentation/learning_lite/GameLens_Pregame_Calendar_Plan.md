@@ -1,5 +1,7 @@
 # Calendar-driven pregame capture
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. Use this document for ongoing operations.
+
 **Status, December 22:** The 8 a.m. production refresh now targets a tagged dispatcher with the half-hour capture still active. Thursday's live calendar proof is pending. See [production verification](#production-cutover) and the [release handoff](./GameLens_Production_Rollout_Handoff_2026-12-22.md).
 
 ## Read-only planner

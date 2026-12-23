@@ -1,5 +1,7 @@
 # Learning Lite Claim Health handoff | December 12, 2026
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. This document preserves its original checkpoint.
+
 Recorded December 13 before the Sunday early slate. Times are Eastern. Start with the [Learning Lite index](./README.md) for current status and the [Sprint](./GameLens_Learning_Lite_Sprint.md#5-checkpoint-sequence) for the full gate definitions.
 
 ## December 12 release evidence

@@ -1,4 +1,6 @@
 # Learning Lite · PIT at CLE · Week 4
+
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. This document preserves its original checkpoint.
 December 6, 2026
 
 > This receipt records the December 4–6 bounded development proof. The [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) covers the later season report, integration and Sunday verification.

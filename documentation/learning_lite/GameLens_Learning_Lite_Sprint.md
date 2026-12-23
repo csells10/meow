@@ -1,5 +1,7 @@
 # GameLens Learning Lite Sprint
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. This document preserves its original checkpoint.
+
 **Document status:** Reconciled through the December 19 scheduled grader, dev calendar rehearsal, and evening read-back.
 **Created:** 2026-08-21
 **Owner:** GameLens product stewardship

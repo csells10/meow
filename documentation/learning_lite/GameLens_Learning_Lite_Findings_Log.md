@@ -1,5 +1,7 @@
 # GameLens Learning Lite Findings Log
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. Use this log for finding status and source evidence.
+
 **Created:** 2026-08-26  
 **Repository:** `csells10/meow`  
 **Authority branch:** `learning-lite`  

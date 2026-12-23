@@ -1,5 +1,7 @@
 # GameLens Learning Lite Salvage Matrix
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. This document preserves its original checkpoint.
+
 **Status:** Historical LL-1 salvage baseline. The [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) records the selected backend integration and bounded LL-4 proof.
 **Prepared:** 2026-08-22
 **Historical comparison baseline:** `main` at `b93c41c210288b9b4d450b4145e2d596e566aa67`

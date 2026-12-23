@@ -1,5 +1,7 @@
 # GameLens Week 15 closure handoff
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. This document preserves its original checkpoint.
+
 **As of Saturday, December 19, 2026, Eastern time.** Repository `csells10/meow`. Integration branch `learning-lite`. Google Cloud project `nfl-stream-406420`. Cloud Run and Cloud Tasks are in `us-central1`. BigQuery jobs are in `US`.
 
 **Historical checkpoint.** The December 20 tests and the subsequent production wiring are recorded in the [December 22 production handoff](./GameLens_Production_Rollout_Handoff_2026-12-22.md). The Sunday test plan and prompt below preserve what was known and planned at this checkpoint.

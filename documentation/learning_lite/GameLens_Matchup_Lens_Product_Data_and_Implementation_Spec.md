@@ -1,5 +1,7 @@
 # GameLens Matchup Lens — Product, Data, Query, and Implementation Specification
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. This document preserves its original checkpoint.
+
 > The [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md) covers the current Learning Lite release work. This Matchup Lens exploration remains a historical product specification.
 
 > Historical exploration — not an execution guide (clarified 2026-10-01). This specification predates the Matchup Lens backend release. For implemented behavior, use the [frozen contract](../New%20API/GameLens_Matchup_Lens_API_Contract_Decision_Record.md) and [release handoff](../New%20API/handoffs/Chunk_F_Release_Handoff.md). All “current,” proposed-authority, M1–M7, file-list, and implementation instructions below describe the August exploration only. They do not supersede shipped behavior or authorize new work.

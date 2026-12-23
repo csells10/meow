@@ -1,5 +1,7 @@
 # LL-FIND-001 — Box-score snap totals: evidence and bounded diagnostic handoff
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. This document preserves its original checkpoint.
+
 > Later Claim Health progress is recorded in the [December 12 Claim Health handoff](./Learning-Lite-Claim-Health-Handoff-2026-12-12.md). This October snap-total finding remains Open.
 
 **Date:** 2026-10-14  

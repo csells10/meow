@@ -1,5 +1,7 @@
 # GameLens Learning Lite Architecture
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. This document preserves its original checkpoint.
+
 **Document status:** Living architecture. The [December 19 handoff](./GameLens_Week15_Closure_Handoff_2026-12-19.md) records the signed dev calendar proof, first production grading and operational boundaries. The README owns current status, and the Sprint owns readiness gates.
 **Created:** 2026-08-21
 **Owner:** GameLens product stewardship

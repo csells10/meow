@@ -1,5 +1,7 @@
 # GameLens Learning Lite GitHub and Google Cloud cleanup
 
+> **Project closeout:** See the [Learning Lite closeout](./closeout/README.md) for delivered scope, lessons, remaining work, and ideas. Use this document for ongoing operations.
+
 **Inventory refreshed December 22, 2026 · `csells10/meow` · `nfl-stream-406420` · `us-central1`.** Use the [production handoff](./GameLens_Production_Rollout_Handoff_2026-12-22.md) for release evidence and Thursday's checkpoint.
 
 ## Cleanup order
