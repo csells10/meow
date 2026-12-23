@@ -1,0 +1,49 @@
+# Last Meeting data governance
+
+[Project README](./README.md) · [Implementation plan](./Implementation_Plan.md)
+
+## Sources and ownership
+
+| Source | Role |
+| --- | --- |
+| `League.schedule` | Game ID, both stable team IDs, date, phase, and final status. |
+| `Scores.scores` | Historical away and home final points. |
+| `GameLens.claim_health_games` | The prior game’s evidence type, stored pick and result, graded scores, and capture lineage. Used for the optional pick line. |
+| `GameLens.pregame_snapshots` | The canonical capture ID, payload hash, and timestamps that prove the recorded pick existed before kickoff. Used for the optional pick line. |
+
+Read schedule and score tables through the existing runtime configuration. Use the environment-specific Learning Lite tables for pick verification and verify the serving identity has the required read access before enabling that line. The existing game route keeps its Firebase and active-user access checks. Return only the compact display fields to the client. Keep capture lineage and payload hashes in the server-side evidence check. [Dataset resolution](../../runtime_config.py) · [Game route](../../routes/game_routes.py#L19-L30) · [Production evidence stores](../learning_lite/README.md#what-shipped)
+
+## Select and verify the prior final
+
+1. Resolve the requested game’s team IDs and date from its schedule header. Match the same pair in either home/away orientation across seasons.
+2. Consider only regular-season and postseason games with status `Final` or `Final/OT`. Use a strictly earlier schedule date for the first implementation. Exclude preseason and current or future games. Resolve duplicate schedule records by verified agreement. If equally recent distinct IDs cannot be ordered by a reliable kickoff or the identity conflicts, omit the row.
+3. Select the latest eligible game before joining scores by its exact game ID. Verify one distinct nonnegative integer total per team from the matching away and home rows. Zero and equal scores are valid. Duplicate score records that agree can collapse.
+4. If the selected game has missing or conflicting scores, omit the row. An older valid score cannot stand in for the most recent meeting. Keep the selected historical game’s own date and team order in the response.
+
+The grader demonstrates how to verify separate home and away totals and distinguish a true tie. The historical Last Meeting SQL sketch is useful background. The implementation should use the current schema and the rules above. [Score verification pattern](../../ops/claim_health/report.py#L81-L105) · [Historical query sketch](../learning_lite/GameLens_Matchup_Lens_Product_Data_and_Implementation_Spec.md#245-previous-meeting-query)
+
+## Verify an original pregame outcome
+
+Use one authoritative report for the selected prior game. It must have `evidence = 'observed'` and a terminal winner result. Match it to exactly one canonical capture with the same game ID, lineage capture ID and payload hash, capture status `captured`, and `captured_at < scheduled_kickoff`. Check the reported final totals against the current verified score. Validate the team and outcome together against the historical matchup and actual result.
+
+An observed report can support a winner result independently of whether individual claims can be graded. Use the winner outcome fields and capture integrity checks for this display. The existing season report shows the capture and provenance join. [Observed outcome logic](../../ops/claim_health/report.py#L109-L145) · [Admin capture join](../../services/admin_claim_health_season.py#L35-L67)
+
+When the original observed result is unavailable, show the verified final and link alone. Keep reconstructed outcomes labeled in Claim Health, where their provenance is already visible. Legacy `Analytics.game_model_outcomes` records can be inserted when someone opens a finished game. Their presence establishes a stored outcome but cannot establish that the pick was saved before kickoff. [Legacy outcome write path](../../services/game_service.py#L2003-L2034) · [Final-game write trigger](../../services/game_service.py#L2413-L2421)
+
+## Baseline and reconciliation
+
+The read-only production check used completed regular-season and playoff games through December 23, 2026. Counts describe games present in the schedule and the result of the joins. The score baseline covered 285 of 285 finals in each of 2023, 2024, and 2025, and 224 of 224 for the 2026 cohort to date. [Schedule and score scan](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_fF0FR5V_QN7cRKY-pik2ULEzwxhu!3sUS)
+
+| Measure | Count | Denominator |
+| --- | ---: | ---: |
+| Last Meeting score available | 181 | 224 completed 2026 games |
+| No earlier qualifying game in stored history | 43 | 224 completed 2026 games |
+| Original pregame outcome verified | 1 | 181 prior meetings with scores |
+| Reconstructed outcome | 17 | 181 prior meetings with scores |
+| Other meetings without a verified outcome | 163 | 181 prior meetings with scores |
+
+These counts refer to target matchups. A prior game can be referenced more than once. The sole verified outcome in the prior-meeting cohort was the October 1, 2026 Pittsburgh–Cleveland **No Pick**. The coverage query matched observed report rows to a pre-kickoff snapshot by game ID, capture ID and payload hash, and checked the report totals against the score. During implementation, also apply the explicit capture status and duplicate checks above. Reconcile any changed counts against the same dated cohort and keep score availability separate from verified prediction availability. [Coverage and observed example](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m6!1m5!1m3!1snfl-stream-406420!2sjob_MMI9B1B4_V7lHP8iGgfARUxEaM3R!3sUS!23sWELCOME_PAGE)
+
+## Reliability and freshness
+
+Keep lookups read-only. Log lookup duration and distinguish no prior game, score unavailable or conflicting, optional pick evidence unavailable, and dependency failure or timeout. Record BigQuery bytes where the existing runtime supports it. If optional data is slow or unavailable, continue serving the current matchup. If the score changes, prefer the current verified final and suppress the pick line until the stored report agrees. Establish the dev latency and access checks before wiring the analyzed outcome into the user-facing response.
