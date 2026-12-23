@@ -43,6 +43,13 @@ The desktop checkout fast-forwarded to `main` at `d4ba6dd` before deletion. The 
 
 The local `learning-lite` branch and any cached tracking refs can remain as local history. If Windows or OneDrive interferes with pruning, use `git ls-remote --heads origin` to confirm actual remote heads.
 
+### Post-retirement smoke check — December 22, 2026 ET
+
+- The signed-in production Matchups page and Patriots–Chiefs game detail loaded with a 23–20 final. The 2026 Claim Health report loaded with 208 of 224 finals graded. Week 15 showed NE–KC as **Saved pregame** and NYJ–ARI as **Reconstructed**. [Game detail](https://gamelens.io/matchup/20261221_NE%40KC?date=2026-12-21) · [Week 15 report](https://gamelens.io/admin/claim-health?report=2026&week=15)
+- The 7 p.m. production fallback ran after branch retirement. Execution `gamelens-pregame-capture-blhg6` was created at 7:00:22 p.m., finished at 7:01:50 p.m., and completed one task with zero retries. The log reported an empty `due_games` list, as expected on this slot. The 8:30 a.m. grader execution `gamelens-postgame-grader-dkrj8` succeeded earlier that day. The production calendar queue was Running with no pending tasks at spot check. [Capture receipt](https://console.cloud.google.com/run/jobs/executions/details/us-central1/gamelens-pregame-capture-blhg6?project=nfl-stream-406420) · [Grader receipt](https://console.cloud.google.com/run/jobs/executions/details/us-central1/gamelens-postgame-grader-dkrj8?project=nfl-stream-406420)
+- The dev service returned `{"status":"ok"}` at `/health`. The normal dev capture job still uses `sha256:8d752dfc8b65904aee581daa1ebef354db496faf884fbb83d9b0f19078f53467`. Keep the PR #17 one-off job and its proof until the normal dev capture path reproduces the fix. [Dev health](https://nfl-games-app-dev-362530996210.us-central1.run.app/health) · [Dev capture job](https://console.cloud.google.com/run/jobs/details/us-central1/gamelens-pregame-capture-dev/executions?project=nfl-stream-406420)
+- On the desktop release tree at `d4ba6dd`, 69 focused tests passed for the planner, dispatch, capture window, snapshot queries and storage, capture and recovery runners, payload contract, runtime configuration, and Claim Health season API. The retirement receipt `b93d82c` changes only Markdown on that tree. This smoke check used existing executions and read-only app and console views. The signed Thursday calendar enqueue, delivery, and snapshot write remain the upcoming rehearsal.
+
 <a id="expected-cloud-run-inventory"></a>
 <a id="archive-and-remove-two-jobs"></a>
 
