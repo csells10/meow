@@ -14,7 +14,7 @@ Render a compact **Last Meeting** row on the authenticated Matchup Details page.
 | Prior record unavailable | Omit the entire row and its spacing. |
 | Verified pick unavailable | Show the date, final score, and link. Reserve the second line for a verifiable pregame outcome. |
 
-Use the existing `/matchup/:id` route for **View game** and supply the prior game ID and date using the existing navigation convention. The link opens the original GameLens page, where the amount of analysis available depends on that game’s data. [Verified prior matchup](https://gamelens.io/matchup/20251207_NO@TB?date=2025-12-07)
+Use the existing `/matchup/:id` route for **View game** and supply the prior game ID and date using the existing navigation convention. The link opens the original GameLens Matchup Details page. Its final score must match the Last Meeting row. Available analysis depends on the historical game’s data. [Verified prior matchup](https://gamelens.io/matchup/20251207_NO@TB?date=2025-12-07)
 
 ## Proposed API shape
 
@@ -55,7 +55,20 @@ Use `correct`, `incorrect`, `no_pick`, and `tie` for the optional outcome. For a
 
 - Confirm the nullable response shape, mobile and desktop placement, and fallback rules.
 - Prepare fixtures for reversed venue, a postseason final, a prior season, no earlier meeting, tied or zero scores, duplicate rows that agree, and conflicting or absent scores. Include a newer eligible final with no usable score and confirm that the lookup declines to show an older meeting in its place.
-- **Exit.** Expected results are recorded for each fixture, and the read-only comparison can reproduce the historical coverage or explain differences from the dated baseline. [Evidence rules](./Data_Governance.md#select-and-verify-the-prior-final)
+- Spot-check a repeatable sample across seasons, including a playoff game and a reversed venue. For each destination, record the historical game ID, date, away and home teams, final score, and any grade shown. A **View game** link passes when it opens the intended matchup through the normal sign-in flow and the page shows the same final score and team order as the verified prior-game record. Record a wrong matchup, missing score, or mismatched score as a failure.
+- Record the grade shown on the historical page and whether Claim Health verifies the original pre-kickoff outcome. A missing or unverified grade can still pass the score-and-link check. Any Last Meeting copy about how the original pick did requires the saved pre-kickoff evidence in the governance rules. [Pick evidence rules](./Data_Governance.md#verify-an-original-pregame-outcome)
+- Keep this check read-only. The completed-game route can insert a legacy outcome when one is absent. Confirm an existing outcome before opening a completed production game. Use a verified read-only environment for the remaining page checks, and mark any untested destinations as pending. [Completed-game write path](../../services/game_service.py#L2413-L2421)
+- **Exit.** Record expected results for each fixture and reproduce or explain differences from the dated coverage baseline. Summarize which destinations passed, failed, or remain pending before starting implementation. [Score evidence rules](./Data_Governance.md#select-and-verify-the-prior-final)
+
+#### December 24, 2026 destination spot-check
+
+The BigQuery sample included five repeatably selected prior games and three controls. All eight had verified final scores. Three had existing legacy outcome records and were opened in signed-in GameLens. All three opened the intended matchup and displayed the matching score. The other five, including the playoff example and the Falcons–Browns verified-pick control, are pending live destination checks. [BigQuery sample](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_Q5gIPb3lF7u97Z3wo0om1aHc_-Ff!3sUS)
+
+| Game | GameLens final score | Grade shown | Verified original outcome |
+| --- | --- | --- | --- |
+| [Saints at Buccaneers, Dec. 7, 2025](https://gamelens.io/matchup/20251207_NO@TB?date=2025-12-07) | NO 24–20 TB | Incorrect, picked TB | Unverified. The legacy outcome says No Pick. |
+| [Cardinals at Seahawks, Nov. 9, 2025](https://gamelens.io/matchup/20251109_ARI@SEA?date=2025-11-09) | ARI 22–44 SEA | No Pick | Unverified |
+| [Steelers at Browns, Oct. 1, 2026](https://gamelens.io/matchup/20261001_PIT@CLE?date=2026-10-01) | PIT 24–27 CLE | No Pick | Verified No Pick |
 
 ### Checkpoint 2 — Wire the score into the existing API
 
@@ -68,7 +81,7 @@ Use `correct`, `incorrect`, `no_pick`, and `tie` for the optional outcome. For a
 
 - Render the row in Lovable’s Matchup Details component. Use the existing link route and verify placement on an upcoming page and a completed page.
 - Check keyboard navigation, mobile wrapping, the score display, and access through the normal sign-in gate. Verify the missing-history case has neither a row nor an empty slot.
-- **Exit.** The December 7, 2025 Saints–Buccaneers example opens the prior details page and shows the 24–20 final. The December 24, 2026 Texans–Eagles case shows no row. This is the first release-ready checkpoint. [Historical page](https://gamelens.io/matchup/20251207_NO@TB?date=2025-12-07) · [Missing-history proof](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_7PzM3HB9oWBHTH8wujwGWB8stp4d!3sUS)
+- **Exit.** Clicking **View game** from the rendered Last Meeting row opens the intended signed-in Matchup Details page and shows the same final score in the same team order. Use the Checkpoint 1 samples, including the December 7, 2025 Saints–Buccaneers 24–20 final. The December 24, 2026 Texans–Eagles case shows no row. This is the first release-ready checkpoint. [Historical page](https://gamelens.io/matchup/20251207_NO@TB?date=2025-12-07) · [Missing-history proof](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_7PzM3HB9oWBHTH8wujwGWB8stp4d!3sUS)
 
 ### Checkpoint 4 — Add the verified pregame outcome
 
