@@ -70,6 +70,39 @@ The BigQuery sample included five repeatably selected prior games and three cont
 | [Cardinals at Seahawks, Nov. 9, 2025](https://gamelens.io/matchup/20251109_ARI@SEA?date=2025-11-09) | ARI 22–44 SEA | No Pick | Unverified |
 | [Steelers at Browns, Oct. 1, 2026](https://gamelens.io/matchup/20261001_PIT@CLE?date=2026-10-01) | PIT 24–27 CLE | No Pick | Verified No Pick |
 
+#### December 29, 2026 checkpoint resumption
+
+The separate [historical enrichment](../historical_enrichment/README.md#december-29-execution-and-production-closeout) backfill is complete: 855 historical report rows, 807 reconstructed/graded, 48 unavailable, 24,274 claims, no duplicates, and unchanged 2026 aggregate baseline. It did not change the Last Meeting contract, legacy outcomes, observed capture evidence, or frontend. The December 23 score coverage remains 181/224 target games; the 43 without eligible prior games are not missing final scores. The prior-meeting prediction distribution is a dated baseline and has not yet been recomputed after enrichment.
+
+| Check | Expected result / status |
+| --- | --- |
+| Eight-game score sample | PASS — all eight verified in the December 29 read-only sample |
+| Three previously opened signed-in destinations | PASS — correct ID, final and order; displayed grades recorded above |
+| `20230924_IND@BAL` | PENDING — IND 22–19 BAL; reconstructed No Pick is not observed evidence |
+| `20240113_MIA@KC` | PENDING — MIA 7–26 KC; reconstructed Incorrect is not observed evidence; postseason control |
+| `20241201_TEN@WSH` | PENDING — TEN 19–42 WSH; reconstructed Correct is not observed evidence |
+| `20261213_ATL@CLE` | PENDING — ATL 13–27 CLE; saved pregame pick CLE is a positive control; verify original outcome and visible grade independently |
+| Other pending 2026 destination | PENDING — recover exact ID, date, order and score from refreshed sample before opening |
+| Destination failures | None observed; pending is not pass |
+| Safety | Recheck an existing legacy outcome immediately before opening each production destination, or use a verified read-only environment; Claim Health backfill is not a substitute |
+
+[Refreshed eight-game sample, Dec. 29](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m6!1m5!1m3!1snfl-stream-406420!2sjob_LOxNaLM81AbFFuNQ3P_mOtzWpm8O!3sUS!23sWS_URL_PARAM). The previous read-only spot-check found no legacy outcomes for the five pending destinations, so they cannot be assumed safe to open on production. The final row's exact identity must be recovered from that sample; do not invent it. Record actual grade shown separately from verified observation, and record an explicit blocker if a read-only destination cannot be established.
+
+**Fixture expectations for review (not implementation test results):**
+
+| Fixture | Expected behavior |
+| --- | --- |
+| Home/away reversal | Match unordered stable team-ID pair; present historical venue order and its scores |
+| Postseason / prior season | Qualifying earlier final can be the latest regardless of season or regular/postseason |
+| No qualifying prior meeting | Hide row and spacing |
+| Tie / zero final points | Valid when both totals are verified nonnegative integers |
+| Duplicate schedule/score rows that agree | Collapse; return one unambiguous prior game |
+| Conflicting schedule, score, or equally recent unordered candidates | Hide row |
+| Newest eligible game has absent/conflicting score; older final has good score | Hide row; never fall back to older meeting |
+| Missing/unverified or reconstructed pick | Score/link render if verified; omit original pick line |
+
+**Checkpoint 1 remains open:** complete or explicitly disposition the five destination checks with owner approval, review fixture expectations and reconcile the dated score coverage. Only then begin the Last Meeting API implementation. Week 1 modeling and historical accuracy analysis remain deferred.
+
 ### Checkpoint 2 — Wire the score into the existing API
 
 - Add one parameterized schedule-and-score lookup using the header’s team IDs and date. Resolve dataset names through the existing runtime configuration.
