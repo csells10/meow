@@ -1,6 +1,6 @@
 # GameLens Last Meeting
 
-**Draft for review · December 23, 2026 ET**
+**December 29, 2026 ET · Checkpoint 1 open; historical enrichment complete**
 
 Last Meeting answers a simple question on the Matchup Details page. When did these teams last play, what was the score, and where can I see the original game analysis?
 
@@ -24,6 +24,10 @@ The card is historical context. Changes to win–loss logic, confidence, or game
 The production schedule and scores check found verified scores for every stored regular-season and playoff final in 2023, 2024, and 2025, plus all 224 completed games in the 2026 cohort through December 23. In that 2026 cohort, **181 of 224** matchups had a prior qualifying meeting with a verified score. Of those 181, **1** had a verified pregame result, **17** had a reconstructed result, and **163** had no outcome that passed the verified-pregame check. The verified example was a **No Pick**. [Score and match coverage](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_OWyv9hH4FQ2tdtuuwGzotuE8nFgZ!3sUS) · [Prediction coverage](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m6!1m5!1m3!1snfl-stream-406420!2sjob_MMI9B1B4_V7lHP8iGgfARUxEaM3R!3sUS!23sWELCOME_PAGE)
 
 The Saints–Buccaneers game from December 7, 2025 opened successfully in GameLens with its **24–20** final and matchup analysis. The Texans–Eagles matchup from December 24, 2026 had no earlier qualifying game in the stored history and is a useful hidden-row example. [Verified historical page](https://gamelens.io/matchup/20251207_NO@TB?date=2025-12-07) · [Texans–Eagles lookup](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m5!1m4!1m3!1snfl-stream-406420!2sjob_7PzM3HB9oWBHTH8wujwGWB8stp4d!3sUS)
+
+## December 29 update
+
+The independently scoped [historical enrichment](../historical_enrichment/README.md) production backfill is complete: 855 historical finals recorded, 807 reconstructed/graded, 48 Week 1 unavailable and 24,274 claims. The original observed-pick requirement is unchanged. The 181/224 Last Meeting coverage is the dated score baseline, not the historical replay denominator. Three of eight sample destinations passed live checks; five remain pending, and must be tested without triggering legacy outcome writes.
 
 ## Where to pick up
 
