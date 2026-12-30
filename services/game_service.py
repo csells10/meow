@@ -5,6 +5,7 @@ from queries.game_queries import (
     get_team_rankings_for_game,
     metric_value,
 )
+from queries.previous_meeting import get_previous_meeting
 from services.model_trust_service import build_model_trust
 from services.core_area_analysis import build_core_area_comparison
 from services.claim_language_features import (
@@ -2482,4 +2483,5 @@ def get_pregame_game_contract(
 def get_game_details(game_id: str) -> dict:
     """Preserve the live route through the shared response builder."""
     evidence = load_game_details_evidence(game_id, include_final_score=True)
-    return build_game_details_from_evidence(evidence, pregame_only=False)
+    payload = build_game_details_from_evidence(evidence, pregame_only=False)
+    return {**payload, "previous_meeting": get_previous_meeting(evidence.header)}

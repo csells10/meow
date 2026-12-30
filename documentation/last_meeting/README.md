@@ -1,6 +1,6 @@
 # GameLens Last Meeting
 
-**December 29, 2026 ET · Checkpoint 1 open; historical enrichment complete**
+**December 29, 2026 ET · Checkpoint 1 closed by owner; Checkpoint 2 implementation under review; historical enrichment complete**
 
 Last Meeting answers a simple question on the Matchup Details page. When did these teams last play, what was the score, and where can I see the original game analysis?
 
@@ -27,8 +27,8 @@ The Saints–Buccaneers game from December 7, 2025 opened successfully in GameLe
 
 ## December 29 update
 
-The independently scoped [historical enrichment](../historical_enrichment/README.md) production backfill is complete: 855 historical finals recorded, 807 reconstructed/graded, 48 Week 1 unavailable and 24,274 claims. The original observed-pick requirement is unchanged. The 181/224 Last Meeting coverage is the dated score baseline, not the historical replay denominator. Three of eight sample destinations passed live checks; five remain pending, and must be tested without triggering legacy outcome writes.
+The independently scoped [historical enrichment](../historical_enrichment/README.md) production backfill is complete: 855 historical finals recorded, 807 reconstructed/graded, 48 Week 1 unavailable and 24,274 claims. The original observed-pick requirement is unchanged. The 181/224 Last Meeting coverage is the dated score baseline, not the historical replay denominator. Three of eight sample destinations passed live checks; the owner approved closing Checkpoint 1 and explicitly deferred the five blocked live destination validations to Checkpoint 3 in a verified write-protected environment. Pending is not pass.
 
 ## Where to pick up
 
-Start with **Checkpoint 1** in the implementation plan. The product manager review established the delivery order and acceptance checks. The data governance review established the score, provenance, and fallback rules. The historical Matchup Lens spec is the origin of the idea. This draft places it on the standard Matchup Details page. [Implementation plan](./Implementation_Plan.md#checkpoint-1--agree-on-the-contract-and-test-cases) · [Original proposal](../learning_lite/GameLens_Matchup_Lens_Product_Data_and_Implementation_Spec.md#19-previous-meeting)
+Continue with **Checkpoint 2** in the implementation plan. The branch contains the optional score-and-link API implementation; local fixture tests passed, but configured dev-runtime access, BigQuery execution, cold/warm measurements, and authenticated integration checks remain open before deployment. The product manager review established the delivery order and acceptance checks. The data governance review established the score, provenance, and fallback rules. The historical Matchup Lens spec is the origin of the idea. This draft places it on the standard Matchup Details page. [Implementation plan](./Implementation_Plan.md#checkpoint-2--wire-the-score-into-the-existing-api) · [Original proposal](../learning_lite/GameLens_Matchup_Lens_Product_Data_and_Implementation_Spec.md#19-previous-meeting)

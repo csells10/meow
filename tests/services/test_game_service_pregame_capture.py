@@ -83,6 +83,7 @@ class TestPregameResponseBuilder(unittest.TestCase):
             }
 
         with (
+            patch.object(game_service, "get_previous_meeting", return_value=None),
             patch.object(
                 game_service,
                 "load_game_details_evidence",
@@ -201,6 +202,7 @@ class TestPregameResponseBuilder(unittest.TestCase):
     def test_live_entry_uses_shared_builder_with_existing_defaults(self):
         fixed = evidence()
         with (
+            patch.object(game_service, "get_previous_meeting", return_value=None),
             patch.object(
                 game_service,
                 "load_game_details_evidence",
@@ -219,7 +221,7 @@ class TestPregameResponseBuilder(unittest.TestCase):
             include_final_score=True,
         )
         builder.assert_called_once_with(fixed, pregame_only=False)
-        self.assertEqual(response, {"same_builder": True})
+        self.assertEqual(response, {"same_builder": True, "previous_meeting": None})
 
 
 if __name__ == "__main__":
