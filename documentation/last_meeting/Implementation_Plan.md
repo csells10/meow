@@ -172,6 +172,37 @@ The Cloud Run revision list and selected revision configuration confirmed the tr
 
 **Remaining Checkpoint 2 gate:** run approved Firebase-authenticated baseline and candidate controls with identical read sources, verify positive and null behavior, compare existing fields and cold/warm full-route latency, and review failure fallback and logs. Dev 2026 coverage is incomplete. The unauthenticated smoke test does not prove authenticated integration or end-to-end data safety. Do not start Checkpoint 3 or open its five pending destinations until Checkpoint 2 is reviewed and closed.
 
+
+#### December 30, 2026 ET — fresh preflight safety receipt (Checkpoint 2 remains open)
+
+The December 29 handoff is the starting point; no historical enrichment was reopened. On December 30 the live Cloud Console was inspected read-only because the local gcloud credential database was inaccessible in the current execution environment. The GitHub branch was confirmed identical to handoff SHA `cc1313cca26debe88a2600ea8a2f3d7e15f19e1b` before recording this receipt.
+
+| Control | Fresh result |
+| --- | --- |
+| Candidate revision/tag | `nfl-games-app-dev-lm-cp2-ca5e73a` / `last-meeting-cp2`, 0% default traffic; image digest matches December 29 receipt |
+| Baseline | `nfl-games-app-dev-00160-gkt`, 100% default traffic; other existing tag unchanged at 0% |
+| Both revision identities | Same `gamelens-dev-replay@nfl-stream-406420.iam.gserviceaccount.com` |
+| Both runtime configurations | Same nine environment values: dev, controlled_replay, 2025, replay date 2025-09-18, project nfl-stream-406420, League_dev, Scores_dev, Analytics_dev, nfl-stream-406420-gamelens-dev-raw |
+| Dedicated build trigger | Disabled (console offers Enable); manual invocation, branch last-meeting |
+| `bigquery.tables.getData` on League_dev.schedule and Scores_dev.scores | Both granted by IAM Policy Troubleshooter |
+| `bigquery.jobs.create` on project | Granted |
+| `bigquery.tables.updateData` on Analytics.game_model_outcomes and Analytics.game_model_trust_details | Both **Cannot access**; no IAM allow policy grants access |
+
+[Revision evidence](https://console.cloud.google.com/run/detail/us-central1/nfl-games-app-dev/revisions?project=nfl-stream-406420) · [Disabled trigger](https://console.cloud.google.com/cloud-build/triggers;region=global/edit/6a6bd6dc-8b5b-47ec-abdd-19f563c345d6?project=nfl-stream-406420) · [IAM write evaluations](https://console.cloud.google.com/iam-admin/troubleshooter;principal=gamelens-dev-replay@nfl-stream-406420.iam.gserviceaccount.com;resources=%2F%2Fbigquery.googleapis.com%2Fprojects%2Fnfl-stream-406420%2Fdatasets%2FAnalytics%2Ftables%2Fgame_model_outcomes,%2F%2Fbigquery.googleapis.com%2Fprojects%2Fnfl-stream-406420%2Fdatasets%2FAnalytics%2Ftables%2Fgame_model_trust_details;permissions=bigquery.tables.updateData,bigquery.tables.updateData/result?project=nfl-stream-406420) · [IAM read evaluations](https://console.cloud.google.com/iam-admin/troubleshooter;principal=gamelens-dev-replay@nfl-stream-406420.iam.gserviceaccount.com;resources=%2F%2Fbigquery.googleapis.com%2Fprojects%2Fnfl-stream-406420%2Fdatasets%2FLeague_dev%2Ftables%2Fschedule,%2F%2Fbigquery.googleapis.com%2Fprojects%2Fnfl-stream-406420%2Fdatasets%2FScores_dev%2Ftables%2Fscores;permissions=bigquery.tables.getData,bigquery.tables.getData/result?project=nfl-stream-406420).
+
+These checks verify the two known legacy production write targets, not blanket proof for every possible permission or later revision. No IAM change, traffic change, deployment, authenticated game request, or production-data operation was performed. The earlier 37 tests, frozen fixture hash, unauthenticated smoke result and BigQuery controls are carried forward, not rerun.
+
+**Remaining integration procedure:** Use a current Firebase ID token for the owner's active allowlisted GameLens account (not a Google Cloud access/identity token). Keep it in the owner's local session; never paste it into chat, a repository, logs, or a URL. Compare only these two fixed dev endpoints:
+
+- Baseline: `https://nfl-games-app-dev-362530996210.us-central1.run.app`
+- Candidate: `https://last-meeting-cp2---nfl-games-app-dev-ids7lwjjta-uc.a.run.app`
+
+Run the positive control `GET /game/20251207_NO@TB` first: expected candidate prior ID `20251026_TB@NO`, date 2025-10-26, away TB 23, home NO 3; baseline has no previous_meeting field. Compare top-level keys and existing field values, investigating any differences (baseline is an older deployed build, not an otherwise identical source commit). Then test `GET /game/20261224_HOU@PHI`; expected explicit null if a valid header is returned. Dev 2026 scores are sparse: if the current matchup itself cannot be assembled, do not count that as a valid null-history pass; use a verified eligible dev target with no earlier meeting instead. Do not open any of the five deferred destination IDs.
+
+For each valid target, record HTTP status, field presence/value, added/removed fields, differing existing field names and full route wall time, with first observed request and at least three warm repetitions per endpoint. Alternate baseline/candidate order across repeats. Only classify an initial request as a true cold start if Cloud Run instance/startup logs corroborate it; otherwise call it first observed. Review candidate structured lookup result, duration, bytes billed/processed, errors and timeout/fallback evidence. Compare against the provisional 2-second lookup budget separately from full route time. Do not simulate a dependency failure via IAM edits or production data changes; existing mocked fallback tests remain offline evidence if no real failure is safely observed. Review the results with the owner before closing Checkpoint 2.
+
+**Disposition:** Fresh infrastructure/IAM preflight passed. Authenticated accuracy, response regression, route performance and correlated request/lookup logs remain pending; no Firebase-authenticated test result was available in this execution session. Checkpoint 2 is **open**; Checkpoint 3 and production are out of scope.
+
 ### Checkpoint 3 — Render and verify the score and link
 
 - Release gate carried forward from Checkpoint 1: validate all five pending destination IDs listed above in a verified write-protected environment. Record actual signed-in score, historical team order, intended ID, and displayed grade separately from original-pick evidence. Do not open them on production while the legacy write path is unguarded.
