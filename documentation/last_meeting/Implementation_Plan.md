@@ -203,6 +203,13 @@ For each valid target, record HTTP status, field presence/value, added/removed f
 
 **Disposition:** Fresh infrastructure/IAM preflight passed. Authenticated accuracy, response regression, route performance and correlated request/lookup logs remain pending; no Firebase-authenticated test result was available in this execution session. Checkpoint 2 is **open**; Checkpoint 3 and production are out of scope.
 
+
+#### December 30, 2026 ET — first authenticated baseline request blocked
+
+Owner ran the approved paired request script using a locally entered, hidden Firebase token. The first request was to the existing default dev revision, `nfl-games-app-dev-00160-gkt`, for `20251207_NO@TB`. It returned HTTP 500; the loop stopped before the candidate was called. Logs Explorer shows request at 15:08:05.362 ET, server latency 21.895 s, startup/autoscaling at 15:08:05.410 ET and successful TCP startup probe at 15:08:21.337 ET. The application traceback at 15:08:27.514 ET confirms Firebase wrapper passed control to the route; `get_game_details` called `save_model_results`, which attempted its existing production-table SELECT and got BigQuery 403 Access Denied on `Analytics.game_model_outcomes` (job `366b9a80-4c0e-4cb6-9294-c8c5e84131f2`, US). This is pre-existing baseline behavior, not evidence of a Last Meeting regression. The 21.895 s is a failed cold request, not a successful latency baseline. [Log window](https://console.cloud.google.com/logs/query;cursorTimestamp=2026-12-30T20:08:27.496177Z;duration=PT5M?project=nfl-stream-406420).
+
+Do not grant production permissions or retry completed-game requests blindly. Candidate source also invokes the shared legacy final-game persistence path before the new lookup. First select verified non-final dev targets via read-only schedule/score checks (one valid prior final, one no history); validate the normal authenticated route without triggering that legacy persistence path. If comparable completed-game coverage requires code changes, bring a dev-only isolation proposal for owner review. No candidate call or production deploy was performed; the failed legacy read did not reach its insert. Checkpoint 2 remains open.
+
 ### Checkpoint 3 — Render and verify the score and link
 
 - Release gate carried forward from Checkpoint 1: validate all five pending destination IDs listed above in a verified write-protected environment. Record actual signed-in score, historical team order, intended ID, and displayed grade separately from original-pick evidence. Do not open them on production while the legacy write path is unguarded.
