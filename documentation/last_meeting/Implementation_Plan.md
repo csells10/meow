@@ -130,8 +130,28 @@ Starting point: a27cd24. The authenticated route itself and shared response buil
 - Local validation: 37 focused tests passed (SQLite relational fixtures plus mocked BigQuery calls, live wrapper and existing pregame/runtime tests). Covers reversed venue, postseason and prior year, preseason/current/future/nonfinal exclusion, zero/tied scores, agreeing duplicates, conflicting schedule/score, missing score with older valid candidate, invalid score, no history, configured dev tables, timeout and dependency fallback.
 - Original vs candidate frozen pregame fixture contracts compared byte-for-byte in canonical identity and payload; identical SHA-256: c4a5307a2366a5fee895a3ba085a24970283d221f1419ad35b3d1dfdfabcc851. No optional lookup called by the frozen path.
 - One optional SELECT; no new persistence, no legacy outcome modifications, no historical enrichment rerun. Timeout is provisionally 2 seconds, attempted with query RPC timeout, remaining result timeout, disabled retries and BigQuery best-effort job timeout. Structured logs include duration, processed/billed bytes when available, and result/failure classification. The transport budget is not a measured end-to-end guarantee.
-- **Still open before checkpoint exit:** confirm configured dev serving identity has read access; execute/dry-run actual BigQuery SQL against dev and compare expected present/null cases; measure baseline versus candidate cold/warm route latency, bytes and timeout behavior; run authenticated route integration in a verified write-protected environment (especially for completed games). Adjust budget based on those measurements. Local tests do not validate BigQuery execution or live auth.
+- **Originally open at implementation:** verify dev read access, run positive/null SQL controls, measure baseline/candidate route performance, and run authenticated integration. The following validation receipt records progress and remaining gates.
 - No deployment or production/DEV data changes. Stop at code review until the remaining checks are approved/completed; do not start Checkpoint 3 yet.
+
+#### December 29, 2026 ET — read-only dev validation
+
+The Cloud Run console showed default dev traffic (100%) on `nfl-games-app-dev-00160-gkt` and the tagged `00162-nec` revision at 0%. The default revision uses controlled replay, active season 2025, replay date 2025-09-18, League_dev, Scores_dev, Analytics_dev, and serving identity `gamelens-dev-replay@nfl-stream-406420.iam.gserviceaccount.com`. Neither revision contains this new Last Meeting implementation. [Dev revisions](https://console.cloud.google.com/run/detail/us-central1/nfl-games-app-dev/revisions?project=nfl-stream-406420)
+
+**Accuracy and coverage:** The dev schedule/score coverage scan shows 285/285 games with score rows in 2023 and 2024, 332/332 in 2025 (including preseason), and only 2/322 in 2026. These are score-row presence counts, not verified final totals. 2026 dev does not mirror production; do not interpret stale dev 2026 records as production failures. [Coverage query](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m6!1m5!1m3!1snfl-stream-406420!2sjob_J8LqBzhlhZAt5kSDvztzaYcLyke2!3sUS)
+
+The actual candidate SQL was run in BigQuery Studio against the configured dev tables under the owner's identity, substituting verified target header literals for its four bound parameters. Two controls passed; returned rows were also passed through the actual Python verifier offline.
+
+| Control | Result | Job duration | Processed | Billed |
+| --- | --- | ---: | ---: | ---: |
+| `20251207_NO@TB` | `20251026_TB@NO`, TB 23–3 NO; reversed venue, both totals accepted | 887 ms | 149.04 KB | 20 MB |
+| `20261224_HOU@PHI` | No rows; verifier returns null | 800 ms | 149.04 KB | 20 MB |
+| Repeat positive | BigQuery cached result | 182 ms | 0 B | 0 B |
+
+[Positive query](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m6!1m5!1m3!1snfl-stream-406420!2sjob_-RMjkSmk3IZgkiiijItM7VihhdQi!3sUS) · [Null query](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m6!1m5!1m3!1snfl-stream-406420!2sjob_l-95la4O6t9ro1lZ8KAtCTwqKY1p!3sUS) · [Cached repeat](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m6!1m5!1m3!1snfl-stream-406420!2sjob_mnohf73_GS5wf1FzdqOUGbNhkvZr!3sUS)
+
+**Safety:** Google Cloud IAM Policy Troubleshooter evaluated the currently serving dev identity; `bigquery.tables.getData` granted on both dev schedule and scores, `bigquery.jobs.create` granted in the project, and `bigquery.tables.updateData` not granted on either production `Analytics.game_model_outcomes` or `Analytics.game_model_trust_details`. This is current IAM evidence, not a production write attempt or a blanket guarantee for arbitrary future revisions. No IAM changes, API calls, deployment, or persistent data writes occurred. Do not open the five deferred destination pages yet.
+
+**Remaining gate:** the owner-run SQL results establish query correctness on the selected controls and preliminary query cost/latency; job duration is not end-to-end application latency. Confirm an authenticated baseline and candidate with identical read sources, the same verified dev serving identity, and no production traffic. A separately approved no-traffic tagged dev candidate or equivalent verified write-protected runtime is needed; recheck identity/runtime configuration before use. Measure full route cold/warm latency, verify field present/null and auth behavior, confirm failure fallback and adjust the provisional timeout if needed. Checkpoint 2 remains open; do not start Checkpoint 3 or deploy to production.
 
 ### Checkpoint 3 — Render and verify the score and link
 
