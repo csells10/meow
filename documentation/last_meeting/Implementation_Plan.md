@@ -273,6 +273,26 @@ Owner ran the pinned local harness, supplied sanitized results for all 8 pairs (
 
 First observed authenticated request per revision was the positive fixture (4579 baseline / 6939 candidate ms, +2360 ms); round one also includes the subsequent null fixture, so is not a cold-start measurement. Previous 401 probes may have warmed instances. Paired overhead range +237 to +2360 ms, median +1565 ms overall. Client wall time includes more than the optional lookup and is not a direct measurement of BigQuery or the 2s lookup budget. All positive response bodies grew by 138 UTF-8 bytes (54444 to 54582); null bodies grew by 24 bytes (55892 to 55916). No wire compression claim. Small sample, alternating order, not a statistically robust global latency benchmark. Recommend investigating the roughly 1.1s repeat overhead and reviewing lookup outcomes/duration/billing and persistence-suppression logs before approval; verify instance startup correlation separately. CP2 remains open; production and CP3 untouched.
 
+#### December 30, 2026 ET — Cloud Run log correlation and performance disposition
+
+Owner supplied 46 log entries filtered to both isolated revisions from 15:30–15:56 ET. All 16 authenticated request logs matched client time windows, game IDs, revision and 200 status. Both earlier unauthenticated probes returned 401. There were 16 persistence suppression events (8 baseline, 8 candidate), 8 candidate-only lookup events (4 available, 4 no_prior_game), all with null error_type, no observed timeout/fallback, and no other error entries in the requested filter/window. No baseline lookup events. Logs substantiate bypass of the known production persistence call, not a comprehensive audit of every possible write. [Sanitized Cloud Run evidence](../../ops/last_meeting/cp2-cloud-log-results-2026-12-30.json) contains instance aliases in place of long IDs; all original logs were correlated to exactly one instance per revision.
+
+| Measurement | Result |
+|---|---:|
+| Cloud Run server latency, all 8 pairs | Baseline 3422.0 ms / candidate 4781.2 ms (+1359.2 ms) |
+| Cloud Run server latency, rounds 2–4 | Baseline 3155.3 ms / candidate 4312.6 ms (+1157.2 ms) |
+| Candidate lookup avg, all 8 | 848.6 ms |
+| Candidate lookup avg, first per fixture | 1609.1 ms |
+| Candidate lookup avg, repeats (6) | 595.1 ms |
+| Candidate lookup min/max | 385.6 / 1829.5 ms |
+| 2s lookup budget | 8/8 under budget; max has 170.5 ms headroom |
+| BigQuery bytes processed / billed | 305244 / 41943040 bytes (40 MiB billed total) |
+| Repeat query billing | 6/6 reported zero processed/billed bytes; consistent with result cache, not definitive cache-hit metadata |
+
+Deployment startup probes: baseline instance started 15:38:43.371 ET, Ready TCP probe 15:38:51.869 ET (~8.498s); candidate started 15:39:09.463 ET, probe 15:39:18.712 ET (~9.249s). These are single deployment-startup observations, not cold HTTP route benchmarks. Both 401 probes at 15:43 and all authenticated tests at 15:54–15:55 used those same already-started instances. Thus **all authenticated comparisons were instance-warm**; first lookup for each distinct game incurred billing and was slower than repeats. There is no verified cold authenticated end-to-end pair. The full-route added time cannot be attributed wholly to the optional lookup, especially with independent server variance and a small sample.
+
+**Review recommendation:** functional accuracy, null handling, existing response parity and explicit legacy persistence suppression pass; lookup met its provisional 2-second budget in this sample. Warm-route overhead is material (~1.11s client average); preserve measurement for future optimization, especially first lookup close to timeout. Complete one true cold authenticated pair on the existing zero-traffic endpoints after confirming idle scale-down and verify new-instance startup logs, or obtain explicit owner approval to accept the startup-only evidence and defer the cold HTTP comparison. Do not alter traffic, IAM or production to force a cold test. CP2 is ready for review of the remaining cold measurement decision, not approved/closed; CP3 stays blocked.
+
 ### Checkpoint 3 — Render and verify the score and link
 
 - Release gate carried forward from Checkpoint 1: validate all five pending destination IDs listed above in a verified write-protected environment. Record actual signed-in score, historical team order, intended ID, and displayed grade separately from original-pick evidence. Do not open them on production while the legacy write path is unguarded.

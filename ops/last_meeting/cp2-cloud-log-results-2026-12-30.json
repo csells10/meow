@@ -1,0 +1,564 @@
+{
+  "source": "Owner-run gcloud logging read, 2026-12-30T20:30:00Z through 20:56:00Z",
+  "entry_count": 46,
+  "events": [
+    {
+      "timestamp": "2026-12-30T20:38:43.371300Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "textPayload": "Starting new instance. Reason: DEPLOYMENT_ROLLOUT - Instance started due to traffic shifting between revisions due to deployment, traffic split adjustment, or deployment health check."
+    },
+    {
+      "timestamp": "2026-12-30T20:38:51.869295Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "textPayload": "Default STARTUP TCP probe succeeded after 1 attempt for container \"dev-1\" on port 8080."
+    },
+    {
+      "timestamp": "2026-12-30T20:39:09.462845Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "textPayload": "Starting new instance. Reason: DEPLOYMENT_ROLLOUT - Instance started due to traffic shifting between revisions due to deployment, traffic split adjustment, or deployment health check."
+    },
+    {
+      "timestamp": "2026-12-30T20:39:18.712181Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "textPayload": "Default STARTUP TCP probe succeeded after 1 attempt for container \"dev-1\" on port 8080."
+    },
+    {
+      "timestamp": "2026-12-30T20:43:13.629325Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "httpRequest": {
+        "latency": "0.008172326s",
+        "requestUrl": "https://last-meeting-cp2-baseline---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251207_NO@TB",
+        "status": 401
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:43:13.872921Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "httpRequest": {
+        "latency": "0.007704312s",
+        "requestUrl": "https://last-meeting-cp2-candidate---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251207_NO@TB",
+        "status": 401
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:13.775034Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "httpRequest": {
+        "latency": "4.177420972s",
+        "requestUrl": "https://last-meeting-cp2-baseline---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251207_NO@TB",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:17.957783Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251207_NO@TB",
+        "mode": "baseline"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:18.370111Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "httpRequest": {
+        "latency": "6.529074886s",
+        "requestUrl": "https://last-meeting-cp2-candidate---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251207_NO@TB",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:23.072623Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251207_NO@TB",
+        "mode": "candidate"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:24.902692Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "bytes_billed": 20971520,
+        "bytes_processed": 152622,
+        "duration_ms": 1829.5,
+        "error_type": null,
+        "event": "previous_meeting_lookup",
+        "game_id": "20251207_NO@TB",
+        "outcome": "available"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:25.305441Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "httpRequest": {
+        "latency": "4.266851955s",
+        "requestUrl": "https://last-meeting-cp2-baseline---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251005_DEN@PHI",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:29.569154Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251005_DEN@PHI",
+        "mode": "baseline"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:29.901081Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "httpRequest": {
+        "latency": "5.845204973s",
+        "requestUrl": "https://last-meeting-cp2-candidate---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251005_DEN@PHI",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:34.346163Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251005_DEN@PHI",
+        "mode": "candidate"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:35.735480Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "bytes_billed": 20971520,
+        "bytes_processed": 152622,
+        "duration_ms": 1388.6,
+        "error_type": null,
+        "event": "previous_meeting_lookup",
+        "game_id": "20251005_DEN@PHI",
+        "outcome": "no_prior_game"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:36.038675Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "httpRequest": {
+        "latency": "4.254879061s",
+        "requestUrl": "https://last-meeting-cp2-candidate---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251207_NO@TB",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:39.758188Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251207_NO@TB",
+        "mode": "candidate"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:40.293080Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "bytes_billed": 0,
+        "bytes_processed": 0,
+        "duration_ms": 531.3,
+        "error_type": null,
+        "event": "previous_meeting_lookup",
+        "game_id": "20251207_NO@TB",
+        "outcome": "available"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:40.589041Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "httpRequest": {
+        "latency": "3.748376915s",
+        "requestUrl": "https://last-meeting-cp2-baseline---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251207_NO@TB",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:44.336947Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251207_NO@TB",
+        "mode": "baseline"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:44.702077Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "httpRequest": {
+        "latency": "4.620738007s",
+        "requestUrl": "https://last-meeting-cp2-candidate---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251005_DEN@PHI",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:48.665184Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251005_DEN@PHI",
+        "mode": "candidate"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:49.322507Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "bytes_billed": 0,
+        "bytes_processed": 0,
+        "duration_ms": 656.9,
+        "error_type": null,
+        "event": "previous_meeting_lookup",
+        "game_id": "20251005_DEN@PHI",
+        "outcome": "no_prior_game"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:49.596917Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "httpRequest": {
+        "latency": "2.984926514s",
+        "requestUrl": "https://last-meeting-cp2-baseline---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251005_DEN@PHI",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:52.581552Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251005_DEN@PHI",
+        "mode": "baseline"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:52.887798Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "httpRequest": {
+        "latency": "3.233450815s",
+        "requestUrl": "https://last-meeting-cp2-baseline---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251207_NO@TB",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:56.120201Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251207_NO@TB",
+        "mode": "baseline"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:54:56.590612Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "httpRequest": {
+        "latency": "5.017193314s",
+        "requestUrl": "https://last-meeting-cp2-candidate---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251207_NO@TB",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:01.065834Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251207_NO@TB",
+        "mode": "candidate"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:01.607411Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "bytes_billed": 0,
+        "bytes_processed": 0,
+        "duration_ms": 541.1,
+        "error_type": null,
+        "event": "previous_meeting_lookup",
+        "game_id": "20251207_NO@TB",
+        "outcome": "available"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:01.911302Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "httpRequest": {
+        "latency": "2.770730481s",
+        "requestUrl": "https://last-meeting-cp2-baseline---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251005_DEN@PHI",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:04.681106Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251005_DEN@PHI",
+        "mode": "baseline"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:04.997423Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "httpRequest": {
+        "latency": "4.689550317s",
+        "requestUrl": "https://last-meeting-cp2-candidate---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251005_DEN@PHI",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:09.047281Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251005_DEN@PHI",
+        "mode": "candidate"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:09.687359Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "bytes_billed": 0,
+        "bytes_processed": 0,
+        "duration_ms": 640,
+        "error_type": null,
+        "event": "previous_meeting_lookup",
+        "game_id": "20251005_DEN@PHI",
+        "outcome": "no_prior_game"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:09.969828Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "httpRequest": {
+        "latency": "3.412558790s",
+        "requestUrl": "https://last-meeting-cp2-candidate---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251207_NO@TB",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:12.995934Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251207_NO@TB",
+        "mode": "candidate"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:13.381711Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "bytes_billed": 0,
+        "bytes_processed": 0,
+        "duration_ms": 385.6,
+        "error_type": null,
+        "event": "previous_meeting_lookup",
+        "game_id": "20251207_NO@TB",
+        "outcome": "available"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:13.684792Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "httpRequest": {
+        "latency": "3.191393050s",
+        "requestUrl": "https://last-meeting-cp2-baseline---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251207_NO@TB",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:16.874206Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251207_NO@TB",
+        "mode": "baseline"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:17.170040Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "httpRequest": {
+        "latency": "3.880560569s",
+        "requestUrl": "https://last-meeting-cp2-candidate---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251005_DEN@PHI",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:20.235679Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251005_DEN@PHI",
+        "mode": "candidate"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:21.051010Z",
+      "revision": "nfl-games-app-dev-lm-cp2-cand-ce2bba2",
+      "instance_alias": "candidate-B",
+      "jsonPayload": {
+        "bytes_billed": 0,
+        "bytes_processed": 0,
+        "duration_ms": 815.6,
+        "error_type": null,
+        "event": "previous_meeting_lookup",
+        "game_id": "20251005_DEN@PHI",
+        "outcome": "no_prior_game"
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:21.367949Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "httpRequest": {
+        "latency": "3.003175645s",
+        "requestUrl": "https://last-meeting-cp2-baseline---nfl-games-app-dev-ids7lwjjta-uc.a.run.app/game/20251005_DEN@PHI",
+        "status": 200
+      }
+    },
+    {
+      "timestamp": "2026-12-30T20:55:24.370342Z",
+      "revision": "nfl-games-app-dev-lm-cp2-base-ce2bba2",
+      "instance_alias": "baseline-A",
+      "jsonPayload": {
+        "event": "last_meeting_cp2_legacy_persistence_suppressed",
+        "game_id": "20251005_DEN@PHI",
+        "mode": "baseline"
+      }
+    }
+  ],
+  "matched_pairs": [
+    {
+      "round": 1,
+      "game": "20251207_NO@TB",
+      "baseMs": 4177.420972,
+      "candMs": 6529.074886,
+      "lookupMs": 1829.5,
+      "delta": 2360,
+      "billed": 20971520,
+      "processed": 152622
+    },
+    {
+      "round": 1,
+      "game": "20251005_DEN@PHI",
+      "baseMs": 4266.851955,
+      "candMs": 5845.204973000001,
+      "lookupMs": 1388.6,
+      "delta": 1519,
+      "billed": 20971520,
+      "processed": 152622
+    },
+    {
+      "round": 2,
+      "game": "20251207_NO@TB",
+      "baseMs": 3748.3769150000003,
+      "candMs": 4254.879061,
+      "lookupMs": 531.3,
+      "delta": 446,
+      "billed": 0,
+      "processed": 0
+    },
+    {
+      "round": 2,
+      "game": "20251005_DEN@PHI",
+      "baseMs": 2984.926514,
+      "candMs": 4620.738007,
+      "lookupMs": 656.9,
+      "delta": 1611,
+      "billed": 0,
+      "processed": 0
+    },
+    {
+      "round": 3,
+      "game": "20251207_NO@TB",
+      "baseMs": 3233.4508149999997,
+      "candMs": 5017.193314,
+      "lookupMs": 541.1,
+      "delta": 1613,
+      "billed": 0,
+      "processed": 0
+    },
+    {
+      "round": 3,
+      "game": "20251005_DEN@PHI",
+      "baseMs": 2770.730481,
+      "candMs": 4689.550317,
+      "lookupMs": 640,
+      "delta": 1877,
+      "billed": 0,
+      "processed": 0
+    },
+    {
+      "round": 4,
+      "game": "20251207_NO@TB",
+      "baseMs": 3191.3930499999997,
+      "candMs": 3412.55879,
+      "lookupMs": 385.6,
+      "delta": 237,
+      "billed": 0,
+      "processed": 0
+    },
+    {
+      "round": 4,
+      "game": "20251005_DEN@PHI",
+      "baseMs": 3003.175645,
+      "candMs": 3880.560569,
+      "lookupMs": 815.6,
+      "delta": 871,
+      "billed": 0,
+      "processed": 0
+    }
+  ]
+}
