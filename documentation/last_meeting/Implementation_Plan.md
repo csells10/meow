@@ -249,6 +249,10 @@ Owner executed the pinned recovery script from commit `fdf32489ee737173e02637743
 
 Next: owner runs read-only `ops/last_meeting/cp2-select-fixtures.sql` to verify a positive control and find up to five no-prior-game 2025 finals with current scores in the controlled replay datasets. The query is a fixture selector, not a replacement for backend validation. Recheck unauthenticated rejection and relevant IAM controls before authenticated requests. No authenticated test or CP3 action has occurred.
 
+#### December 30, 2026 ET — owner-run fixture query passed
+
+Owner ran `ops/last_meeting/cp2-select-fixtures.sql` against the dev datasets and supplied JSON: six rows, one positive and five null controls. The positive target `20251207_NO@TB` (2025-12-07) has exactly one latest qualifying prior row, `20251026_TB@NO` (2025-10-26), TB away 23, NO home 3, with one distinct score per side. Null targets `20251005_DEN@PHI`, `20251005_DET@CIN`, `20251005_MIN@CLE`, `20251005_TB@SEA`, and `20251005_TEN@ARI` each returned no prior ID/date/teams/scores. Select `20251005_DEN@PHI` as the primary null test; other rows remain alternatives. Null means no qualifying earlier game in the configured dataset, not proof the franchises have never met. This is independent BigQuery fixture evidence, not authenticated API proof. Next: preflight unauthenticated rejection at both new tagged routes and confirm the same restricted identity's relevant IAM permissions before signed-in requests. CP2 remains open.
+ 
 ### Checkpoint 3 — Render and verify the score and link
 
 - Release gate carried forward from Checkpoint 1: validate all five pending destination IDs listed above in a verified write-protected environment. Record actual signed-in score, historical team order, intended ID, and displayed grade separately from original-pick evidence. Do not open them on production while the legacy write path is unguarded.
