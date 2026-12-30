@@ -82,11 +82,23 @@ The separate [historical enrichment](../historical_enrichment/README.md#december
 | `20240113_MIA@KC` | PENDING — MIA 7–26 KC; reconstructed Incorrect is not observed evidence; postseason control |
 | `20241201_TEN@WSH` | PENDING — TEN 19–42 WSH; reconstructed Correct is not observed evidence |
 | `20261213_ATL@CLE` | PENDING — ATL 13–27 CLE; saved pregame pick CLE is a positive control; verify original outcome and visible grade independently |
-| Other pending 2026 destination | PENDING — recover exact ID, date, order and score from refreshed sample before opening |
+| `20261115_JAX@TEN` | PENDING — JAX 40–23 TEN; reconstructed JAX / Correct is not observed evidence |
 | Destination failures | None observed; pending is not pass |
 | Safety | Recheck an existing legacy outcome immediately before opening each production destination, or use a verified read-only environment; Claim Health backfill is not a substitute |
 
-[Refreshed eight-game sample, Dec. 29](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m6!1m5!1m3!1snfl-stream-406420!2sjob_LOxNaLM81AbFFuNQ3P_mOtzWpm8O!3sUS!23sWS_URL_PARAM). The previous read-only spot-check found no legacy outcomes for the five pending destinations, so they cannot be assumed safe to open on production. The final row's exact identity must be recovered from that sample; do not invent it. Record actual grade shown separately from verified observation, and record an explicit blocker if a read-only destination cannot be established.
+[Refreshed eight-game sample, Dec. 29](https://console.cloud.google.com/bigquery?project=nfl-stream-406420&ws=!1m6!1m5!1m3!1snfl-stream-406420!2sjob_LOxNaLM81AbFFuNQ3P_mOtzWpm8O!3sUS!23sWS_URL_PARAM). A fresh owner-executed read-only SELECT after production enrichment confirmed all five pending IDs have zero legacy rows and matching Claim Health final totals. All five live destination checks are blocked: the current completed-game builder calls `save_model_results`, which can insert to the hardcoded production `Analytics.game_model_outcomes` and `Analytics.game_model_trust_details` tables. A dev URL alone is not evidence of write isolation. No pending production destinations were opened. Record actual grade shown separately from verified observation when a write-protected environment is available.
+
+Fresh post-backfill destination evidence (owner-provided query output; December 29 ET):
+
+| Game ID | Away–home final | Claim Health evidence | Stored pick / result | Legacy rows | Live page grade |
+| --- | --- | --- | --- | ---: | --- |
+| 20230924_IND@BAL | 22–19 | reconstructed | No Pick | 0 | Not checked |
+| 20240113_MIA@KC | 7–26 | reconstructed | MIA / Incorrect | 0 | Not checked |
+| 20241201_TEN@WSH | 19–42 | reconstructed | WSH / Correct | 0 | Not checked |
+| 20261115_JAX@TEN | 40–23 | reconstructed | JAX / Correct | 0 | Not checked |
+| 20261213_ATL@CLE | 13–27 | observed | CLE / Correct | 0 | Not checked |
+
+The ATL–CLE observed row agrees with the previously documented pre-kickoff capture and graded result; it is the positive original-pick control. The fresh SELECT alone is not a full capture-hash/timestamp verification. The other four rows are reconstructed, not proof of original predictions. Production scores match the original sample in all five cases.
 
 **Fixture expectations for review (not implementation test results):**
 
@@ -101,7 +113,7 @@ The separate [historical enrichment](../historical_enrichment/README.md#december
 | Newest eligible game has absent/conflicting score; older final has good score | Hide row; never fall back to older meeting |
 | Missing/unverified or reconstructed pick | Score/link render if verified; omit original pick line |
 
-**Checkpoint 1 remains open:** complete or explicitly disposition the five destination checks with owner approval, review fixture expectations and reconcile the dated score coverage. Only then begin the Last Meeting API implementation. Week 1 modeling and historical accuracy analysis remain deferred.
+**Checkpoint 1 disposition:** all eight score checks pass; three live destinations passed and five are blocked/pending, zero observed destination failures. Earlier fixture expectations are recorded; implementation tests remain future work. The owner may approve closing the contract checkpoint with the five blocked live validations as explicit Checkpoint 3 release gates in a verified write-protected environment, or choose to establish that environment now. Do not mark these live destinations passed or reopen them in production without safe verification. Week 1 modeling and historical accuracy analysis remain deferred.
 
 ### Checkpoint 2 — Wire the score into the existing API
 
