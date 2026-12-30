@@ -259,6 +259,20 @@ Owner ran unauthenticated requests to both new tagged routes for `20251207_NO@TB
 
 Authenticated local test harness `ops/last_meeting/test-cp2-pair.ps1` accepts one hidden Firebase token locally, strips optional Bearer prefix, prints sanitized evidence only, alternates request order for four paired rounds per fixture, and stops on any non-200 or contract mismatch. It records UTC correlation times, full-route client latency, UTF-8 response body bytes (not compressed network transfer), nullable payload, field additions/removals and serialized existing-field value differences. Array order is intentionally preserved; object-key ordering differences, if seen, require review. PowerShell syntax checked; live execution has not occurred. Since the earlier unauthenticated probes may have initialized instances, first observed requests cannot be called true cold starts without confirming startup logs. Review the logs and safety evidence before CP2 sign-off.
  
+#### December 30, 2026 ET — authenticated paired replay passed; log review pending
+
+Owner ran the pinned local harness, supplied sanitized results for all 8 pairs (16 HTTP 200 responses), between 15:54:13 and 15:55:24 ET. Both controls passed 4/4 rounds: positive `20251207_NO@TB` returned exactly prior `20251026_TB@NO`, date 2025-10-26, TB 23 away, NO 3 home; null `20251005_DEN@PHI` returned explicit `previous_meeting: null`. Baseline omitted the field every time. Candidate added only `previous_meeting`; no fields removed or differing existing serialized top-level values in any pair. No full API payload or Firebase credential persisted. Sanitized per-pair results: [cp2-client-results-2026-12-30.json](../../ops/last_meeting/cp2-client-results-2026-12-30.json).
+
+| Client wall-clock group | Pairs | Baseline avg ms | Candidate avg ms | Added avg ms | Relative |
+|---|---:|---:|---:|---:|---:|
+| All | 8 | 3760.5 | 5077.25 | 1316.75 | +35.0% |
+| First round (not proven cold) | 2 | 4583 | 6522.5 | 1939.5 | +42.3% |
+| Rounds 2–4 (repeat; warm pending instance evidence) | 6 | 3486.3 | 4595.5 | 1109.2 | +31.8% |
+| Positive repeats | 3 | 3748 | 4513.3 | 765.3 | +20.4% |
+| Null repeats | 3 | 3224.7 | 4677.7 | 1453 | +45.1% |
+
+First observed authenticated request per revision was the positive fixture (4579 baseline / 6939 candidate ms, +2360 ms); round one also includes the subsequent null fixture, so is not a cold-start measurement. Previous 401 probes may have warmed instances. Paired overhead range +237 to +2360 ms, median +1565 ms overall. Client wall time includes more than the optional lookup and is not a direct measurement of BigQuery or the 2s lookup budget. All positive response bodies grew by 138 UTF-8 bytes (54444 to 54582); null bodies grew by 24 bytes (55892 to 55916). No wire compression claim. Small sample, alternating order, not a statistically robust global latency benchmark. Recommend investigating the roughly 1.1s repeat overhead and reviewing lookup outcomes/duration/billing and persistence-suppression logs before approval; verify instance startup correlation separately. CP2 remains open; production and CP3 untouched.
+
 ### Checkpoint 3 — Render and verify the score and link
 
 - Release gate carried forward from Checkpoint 1: validate all five pending destination IDs listed above in a verified write-protected environment. Record actual signed-in score, historical team order, intended ID, and displayed grade separately from original-pick evidence. Do not open them on production while the legacy write path is unguarded.
