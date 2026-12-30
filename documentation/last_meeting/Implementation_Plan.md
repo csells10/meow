@@ -117,6 +117,8 @@ The ATL–CLE observed row agrees with the previously documented pre-kickoff cap
 
 ### Checkpoint 2 — Wire the score into the existing API
 
+**Status: APPROVED AND CLOSED — December 30, 2026 ET.** Earlier dated receipts below preserve their original as-of status; the final owner disposition supersedes the open gates except for the explicitly deferred cold HTTP comparison and the previously deferred Checkpoint 3 destinations.
+
 - Add one parameterized schedule-and-score lookup using the header’s team IDs and date. Resolve dataset names through the existing runtime configuration.
 - Attach the optional result at the live `get_game_details()` boundary, after the existing response is built. The shared builder also feeds frozen pregame capture, so the live wrapper is the entry point for this display field.
 - Verify the configured dev runtime can read the source tables. Compare cold and warm game-detail latency and BigQuery bytes with the dev baseline. Set an optional-read time budget from that measurement. Record lookup timing and failure outcomes so a missing result or timeout can return a null field while the page still loads.
@@ -299,7 +301,17 @@ Owner attempted a targeted positive-control cold comparison. Initial secure entr
 
 Recommendation for owner review: accept the measured warm-route latency, lookup budget compliance and deployment-startup probe evidence for CP2, explicitly defer the unmeasured authenticated cold HTTP comparison as a performance follow-up, and proceed to CP3 planning only after owner approval. Alternatively, obtain fresh Firebase token after both isolated instances idle and repeat, confirming startup logs. No changes to IAM, traffic, or production; CP2 remains open pending owner review.
 
+#### December 30, 2026 ET — Checkpoint 2 owner approval and closure
+
+Owner explicitly approved Checkpoint 2 and accepted the exception to defer a true authenticated cold-start HTTP comparison as a non-blocking performance follow-up. This is a waiver of that remaining measurement, not a pass or a claimed cold end-to-end result. The attempted comparison stopped at expired/invalid Firebase authentication. Deployment startup probes are available separately; all successful authenticated requests used already-started instances.
+
+**Exit disposition: APPROVED AND CLOSED.** 40/40 focused automated tests, unchanged frozen pregame contract, verified positive/null BigQuery fixtures, matched 0%-traffic dev replay revisions, 2/2 unauthenticated HTTP 401 controls, 16/16 authenticated HTTP 200 calls across 8 paired comparisons, no removed or differing existing response fields, and 16/16 persistence-suppression events. All eight candidate lookups returned expected outcomes within the provisional 2s budget; no errors/timeouts. Actual dependency-failure fallback remains established by automated tests, not artificially induced in live testing. Warm repeat average client latency 3.49s baseline / 4.60s candidate (+1.11s); keep this overhead and true cold comparison in performance follow-up scope. No production deployment, production data mutation, or frozen-payload changes; existing dev traffic remains 100% on its existing default revision. See [client evidence](../../ops/last_meeting/cp2-client-results-2026-12-30.json) and [log evidence](../../ops/last_meeting/cp2-cloud-log-results-2026-12-30.json).
+
+The next checkpoint is frontend planning, not a production cutover. Five deferred destination validations still belong to Checkpoint 3 in a verified write-protected environment. Do not reopen Checkpoint 1 or the completed historical enrichment. Checkpoint 4 is the optional verified original-pregame outcome line. No changes to prediction logic or production are authorized by this closure.
+
 ### Checkpoint 3 — Render and verify the score and link
+
+**Status: READY FOR PLANNING; implementation and release review not yet complete.** Start by reviewing the existing frontend component and agreeing on the row design and dev validation plan; keep production and default dev traffic unchanged.
 
 - Release gate carried forward from Checkpoint 1: validate all five pending destination IDs listed above in a verified write-protected environment. Record actual signed-in score, historical team order, intended ID, and displayed grade separately from original-pick evidence. Do not open them on production while the legacy write path is unguarded.
 - Render the row in Lovable’s Matchup Details component. Use the existing link route and verify placement on an upcoming page and a completed page.
