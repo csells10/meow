@@ -1,3 +1,4 @@
+from queries import game_queries
 from queries.game_queries import (
     get_game_header,
     get_team_metrics,
@@ -2414,12 +2415,19 @@ def build_game_details_from_evidence(
     game_status = str(header.get("game_status") or "").lower()
 
     if not pregame_only and game_status in {"final", "final/ot"}:
-        save_model_results(
-            header=header,
-            matchup_lean=matchup_lean,
-            model_outcome=model_outcome,
-            model_trust=model_trust,
-        )
+        if game_queries.RUNTIME_CONFIG.is_last_meeting_cp2_replay:
+            log_event(
+                "info", "last_meeting_cp2_legacy_persistence_suppressed",
+                game_id=header.get("game_id"),
+                mode=game_queries.RUNTIME_CONFIG.last_meeting_cp2_mode,
+            )
+        else:
+            save_model_results(
+                header=header,
+                matchup_lean=matchup_lean,
+                model_outcome=model_outcome,
+                model_trust=model_trust,
+            )
 
     return {
         "header": header,
@@ -2484,4 +2492,7 @@ def get_game_details(game_id: str) -> dict:
     """Preserve the live route through the shared response builder."""
     evidence = load_game_details_evidence(game_id, include_final_score=True)
     payload = build_game_details_from_evidence(evidence, pregame_only=False)
+    config = game_queries.RUNTIME_CONFIG
+    if config.is_last_meeting_cp2_replay and config.last_meeting_cp2_mode == 'baseline':
+        return payload
     return {**payload, "previous_meeting": get_previous_meeting(evidence.header)}

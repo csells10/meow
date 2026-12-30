@@ -46,6 +46,7 @@ class RuntimeConfig:
     analytics_dataset: str
     raw_response_bucket: str
     replay_date: Optional[str] = None
+    last_meeting_cp2_mode: Optional[str] = None
 
     @property
     def is_dev(self) -> bool:
@@ -54,6 +55,13 @@ class RuntimeConfig:
     @property
     def is_controlled_replay(self) -> bool:
         return self.run_mode == "controlled_replay"
+
+    @property
+    def is_last_meeting_cp2_replay(self) -> bool:
+        return (
+            self.is_dev and self.is_controlled_replay
+            and self.last_meeting_cp2_mode in {'baseline', 'candidate'}
+        )
 
     def league_table(self, table_name: str) -> str:
         return self._table(self.league_dataset, table_name)
@@ -194,6 +202,13 @@ def load_runtime_config(
     if run_mode == "controlled_replay":
         replay_date = _validate_replay_date(replay_date)
 
+    cp2_mode = source.get('GAMELENS_LAST_MEETING_CP2_MODE')
+    if cp2_mode is not None:
+        if cp2_mode not in {'baseline', 'candidate'}:
+            raise ValueError('GAMELENS_LAST_MEETING_CP2_MODE must be baseline or candidate')
+        if environment != 'dev' or run_mode != 'controlled_replay':
+            raise ValueError('Last Meeting CP2 mode requires dev controlled_replay')
+
     config = RuntimeConfig(
         project_id=project_id,
         environment=environment,
@@ -204,6 +219,7 @@ def load_runtime_config(
         analytics_dataset=analytics_dataset,
         raw_response_bucket=raw_response_bucket,
         replay_date=replay_date,
+        last_meeting_cp2_mode=cp2_mode,
     )
 
     if config.is_dev:

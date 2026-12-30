@@ -94,6 +94,23 @@ class RuntimeConfigTests(unittest.TestCase):
                         self._dev_env(GAMELENS_REPLAY_DATE=replay_date)
                     )
 
+    def test_cp2_mode_requires_explicit_controlled_dev_replay(self):
+        for mode in ("baseline", "candidate"):
+            with self.subTest(mode=mode):
+                cfg = load_runtime_config(self._dev_env(GAMELENS_LAST_MEETING_CP2_MODE=mode))
+                self.assertTrue(cfg.is_last_meeting_cp2_replay)
+                self.assertEqual(cfg.last_meeting_cp2_mode, mode)
+                with self.assertRaisesRegex(ValueError, "requires dev controlled_replay"):
+                    load_runtime_config({"GAMELENS_LAST_MEETING_CP2_MODE": mode})
+                with self.assertRaisesRegex(ValueError, "requires dev controlled_replay"):
+                    load_runtime_config(self._dev_env(GAMELENS_RUN_MODE="daily", GAMELENS_LAST_MEETING_CP2_MODE=mode))
+        for mode in ("", "off", "invalid"):
+            with self.subTest(mode=mode):
+                with self.assertRaisesRegex(ValueError, "must be baseline or candidate"):
+                    load_runtime_config(self._dev_env(GAMELENS_LAST_MEETING_CP2_MODE=mode))
+        self.assertFalse(load_runtime_config(self._dev_env()).is_last_meeting_cp2_replay)
+        self.assertFalse(load_runtime_config({}).is_last_meeting_cp2_replay)
+
     def test_production_defaults_remain_unchanged(self):
         config = load_runtime_config({})
 

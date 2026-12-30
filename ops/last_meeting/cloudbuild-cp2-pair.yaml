@@ -1,0 +1,46 @@
+# Manual only. Invoke against an explicitly pinned repository commit.
+steps:
+  - name: 'gcr.io/cloud-builders/git'
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        test "$COMMIT_SHA" = "${_EXPECTED_SHA}"
+        test "${#COMMIT_SHA}" = "40"
+  - name: 'python:3.12'
+    entrypoint: python
+    args: ['-B', '-m', 'unittest', 'tests.test_runtime_config', 'tests.services.test_previous_meeting', 'tests.services.test_game_service_pregame_capture', 'tests.services.test_gamelens_pregame_contract', '-v']
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/meow-main/dev:$COMMIT_SHA', '.']
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/meow-main/dev:$COMMIT_SHA']
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        check_traffic() {
+          gcloud run services describe nfl-games-app-dev --project=nfl-stream-406420 --region=us-central1 --format=json > /tmp/cp2-traffic.json
+          python3 -c 'import json; t=json.load(open("/tmp/cp2-traffic.json"))["status"]["traffic"]; assert sum(x.get("percent",0) for x in t if x.get("revisionName")=="nfl-games-app-dev-00160-gkt")==100; assert sum(x.get("percent",0) for x in t)==100; assert any(x.get("tag")=="last-meeting-cp2" and x.get("revisionName")=="nfl-games-app-dev-lm-cp2-ca5e73a" for x in t); print(t)'
+        }
+        test "$PROJECT_ID" = "nfl-stream-406420"
+        check_traffic
+        for mode in baseline candidate; do
+          if [ "$$mode" = baseline ]; then suffix=base; else suffix=cand; fi
+          gcloud run deploy nfl-games-app-dev \
+            --project=nfl-stream-406420 --region=us-central1 \
+            --image="us-central1-docker.pkg.dev/$PROJECT_ID/meow-main/dev:$COMMIT_SHA" \
+            --revision-suffix="lm-cp2-$$suffix-$SHORT_SHA" \
+            --tag="last-meeting-cp2-$$mode" --no-traffic \
+            --service-account=gamelens-dev-replay@nfl-stream-406420.iam.gserviceaccount.com \
+            --cpu=1 --memory=4Gi --timeout=900s --concurrency=80 --min-instances=0 --max-instances=100 --cpu-boost \
+            --update-env-vars="GAMELENS_ENVIRONMENT=dev,GAMELENS_RUN_MODE=controlled_replay,GAMELENS_ACTIVE_SEASON=2025,GAMELENS_REPLAY_DATE=2025-09-18,GAMELENS_PROJECT_ID=nfl-stream-406420,GAMELENS_LEAGUE_DATASET=League_dev,GAMELENS_SCORES_DATASET=Scores_dev,GAMELENS_ANALYTICS_DATASET=Analytics_dev,GCS_BUCKET_NAME=nfl-stream-406420-gamelens-dev-raw,GAMELENS_LAST_MEETING_CP2_MODE=$$mode" \
+            --quiet
+          check_traffic
+        done
+timeout: '1200s'
+substitutions:
+  _EXPECTED_SHA: 'UNSET'
+options:
+  logging: CLOUD_LOGGING_ONLY
+serviceAccount: 'projects/$PROJECT_ID/serviceAccounts/362530996210-compute@developer.gserviceaccount.com'

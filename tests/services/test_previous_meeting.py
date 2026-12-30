@@ -195,5 +195,50 @@ class TestPreviousMeeting(unittest.TestCase):
             lookup.assert_called_once_with(fixed.header)
 
 
+    def test_isolated_replay_pair_omits_legacy_persistence_and_only_adds_lookup(self):
+        from tests.test_runtime_config import RuntimeConfigTests
+
+        fixed = evidence(header={**HEADER, "game_status": "Final"})
+        prior = {"game_id": "prior", "game_date": "2025-12-07", "away_team": "NE",
+                 "home_team": "SEA", "away_score": 24, "home_score": 20}
+        payloads = {}
+        for mode in ("baseline", "candidate"):
+            cfg = load_runtime_config(RuntimeConfigTests._dev_env(GAMELENS_LAST_MEETING_CP2_MODE=mode))
+            with patch.object(pm.game_queries, "RUNTIME_CONFIG", cfg), patch.object(
+                game_service, "load_game_details_evidence", return_value=fixed
+            ), patch.object(game_service, "save_model_results") as save, patch.object(
+                game_service, "get_previous_meeting", return_value=prior
+            ) as lookup, patch.object(game_service, "log_event") as log:
+                payloads[mode] = game_service.get_game_details(HEADER["game_id"])
+                save.assert_not_called()
+                self.assertTrue(any(call.args[1] == "last_meeting_cp2_legacy_persistence_suppressed"
+                                    for call in log.call_args_list if len(call.args) > 1))
+                if mode == "baseline":
+                    self.assertNotIn("previous_meeting", payloads[mode])
+                    lookup.assert_not_called()
+                else:
+                    self.assertEqual(payloads[mode].pop("previous_meeting"), prior)
+                    lookup.assert_called_once_with(fixed.header)
+                pregame = game_service.get_pregame_game_details(HEADER["game_id"], evidence=fixed)
+                self.assertNotIn("previous_meeting", pregame)
+                save.assert_not_called()
+        self.assertEqual(payloads["baseline"], payloads["candidate"])
+
+    def test_normal_final_route_keeps_legacy_persistence(self):
+        from tests.test_runtime_config import RuntimeConfigTests
+
+        fixed = evidence(header={**HEADER, "game_status": "Final"})
+        for cfg in (load_runtime_config({}), load_runtime_config(RuntimeConfigTests._dev_env())):
+            with self.subTest(environment=cfg.environment), patch.object(
+                pm.game_queries, "RUNTIME_CONFIG", cfg
+            ), patch.object(game_service, "load_game_details_evidence", return_value=fixed), patch.object(
+                game_service, "save_model_results"
+            ) as save, patch.object(game_service, "get_previous_meeting", return_value=None) as lookup:
+                payload = game_service.get_game_details(HEADER["game_id"])
+                save.assert_called_once()
+                lookup.assert_called_once_with(fixed.header)
+                self.assertIn("previous_meeting", payload)
+                self.assertIsNone(payload["previous_meeting"])
+
 if __name__ == "__main__":
     unittest.main()
