@@ -1,6 +1,6 @@
 # GameLens Last Meeting
 
-**December 29, 2026 ET · Checkpoint 1 closed by owner; Checkpoint 2 implementation under review; historical enrichment complete**
+**December 29, 2026 ET · Checkpoint 1 closed by owner; Checkpoint 2 isolated dev candidate deployed; integration checks open; historical enrichment complete**
 
 Last Meeting answers a simple question on the Matchup Details page. When did these teams last play, what was the score, and where can I see the original game analysis?
 
@@ -31,4 +31,4 @@ The independently scoped [historical enrichment](../historical_enrichment/README
 
 ## Where to pick up
 
-Continue with **Checkpoint 2** in the implementation plan. The branch contains the optional score-and-link API implementation; 37 local tests passed; dev IAM read permissions and read-only BigQuery positive/null controls are verified. Full cold/warm API latency and authenticated integration in a verified write-protected runtime remain open before deployment. The product manager review established the delivery order and acceptance checks. The data governance review established the score, provenance, and fallback rules. The historical Matchup Lens spec is the origin of the idea. This draft places it on the standard Matchup Details page. [Implementation plan](./Implementation_Plan.md#checkpoint-2--wire-the-score-into-the-existing-api) · [Original proposal](../learning_lite/GameLens_Matchup_Lens_Product_Data_and_Implementation_Spec.md#19-previous-meeting)
+Continue with **Checkpoint 2** in the implementation plan. The branch contains the optional score-and-link API implementation; 37 local tests passed; dev IAM read permissions and read-only BigQuery positive/null controls are verified. The approved isolated candidate is deployed at tag `last-meeting-cp2` with 0% default traffic, using the verified dev replay identity. The existing dev default still receives 100%; an unauthenticated request was rejected as expected. Full authenticated integration and baseline/candidate cold/warm API latency remain open before Checkpoint 2 closure or any production deployment. The product manager review established the delivery order and acceptance checks. The data governance review established the score, provenance, and fallback rules. The historical Matchup Lens spec is the origin of the idea. This draft places it on the standard Matchup Details page. [Implementation plan](./Implementation_Plan.md#checkpoint-2--wire-the-score-into-the-existing-api) · [Original proposal](../learning_lite/GameLens_Matchup_Lens_Product_Data_and_Implementation_Spec.md#19-previous-meeting)

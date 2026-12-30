@@ -153,6 +153,25 @@ The actual candidate SQL was run in BigQuery Studio against the configured dev t
 
 **Remaining gate:** the owner-run SQL results establish query correctness on the selected controls and preliminary query cost/latency; job duration is not end-to-end application latency. Confirm an authenticated baseline and candidate with identical read sources, the same verified dev serving identity, and no production traffic. A separately approved no-traffic tagged dev candidate or equivalent verified write-protected runtime is needed; recheck identity/runtime configuration before use. Measure full route cold/warm latency, verify field present/null and auth behavior, confirm failure fallback and adjust the provisional timeout if needed. Checkpoint 2 remains open; do not start Checkpoint 3 or deploy to production.
 
+#### December 29, 2026 ET — isolated candidate deployment
+
+Owner approved a tagged dev-only candidate for the remaining Checkpoint 2 integration gate. Built the exact reviewed commit `ca5e73a8530dbe6cc1df9065495cf7cd72fc4daa` using a dedicated manual-only trigger pinned to that SHA. Build `c5f316c7-e259-4b83-8a41-d18b2b25a2df` verified the SHA, built and pushed the image; Cloud Run showed the new revision and its tagged API responded. [Build receipt](https://console.cloud.google.com/cloud-build/builds;region=global/c5f316c7-e259-4b83-8a41-d18b2b25a2df?project=nfl-stream-406420).
+
+| Verified control | Result |
+| --- | --- |
+| Candidate revision | `nfl-games-app-dev-lm-cp2-ca5e73a`, 0% default traffic |
+| Tagged endpoint | https://last-meeting-cp2---nfl-games-app-dev-ids7lwjjta-uc.a.run.app |
+| Existing default dev | `nfl-games-app-dev-00160-gkt`, 100% traffic |
+| Existing tagged revision | `nfl-games-app-dev-00162-nec`, 0% traffic, existing tag unchanged |
+| Image digest | `sha256:c21d95efa67b90b3be5a6d6f4023dfc37c62f69899c332f477127966d82223a4` |
+| Serving identity | `gamelens-dev-replay@nfl-stream-406420.iam.gserviceaccount.com` |
+| Runtime settings | dev; controlled_replay; 2025; 2025-09-18; League_dev, Scores_dev, Analytics_dev; nfl-stream-406420-gamelens-dev-raw |
+| Unauthenticated candidate smoke test | `GET /game/20251207_NO@TB` returned `{"error":"unauthorized","message":"Missing Authorization Bearer token"}` |
+
+The Cloud Run revision list and selected revision configuration confirmed the traffic, identity, and nine environment variables. The prior IAM verification applies to this same identity; no IAM permissions were added or modified. The one-off manual Cloud Build trigger `last-meeting-cp2-isolated` (ID `6a6bd6dc-8b5b-47ec-abdd-19f563c345d6`) used the existing build service account, guarded the SHA, and passed `--no-traffic`. It was disabled after the candidate was created; existing dev and main triggers remain enabled and unchanged. No production deployment or historical enrichment rerun, no authenticated game request, and no intended production writes. The candidate is not a separate service or a production release.
+
+**Remaining Checkpoint 2 gate:** run approved Firebase-authenticated baseline and candidate controls with identical read sources, verify positive and null behavior, compare existing fields and cold/warm full-route latency, and review failure fallback and logs. Dev 2026 coverage is incomplete. The unauthenticated smoke test does not prove authenticated integration or end-to-end data safety. Do not start Checkpoint 3 or open its five pending destinations until Checkpoint 2 is reviewed and closed.
+
 ### Checkpoint 3 — Render and verify the score and link
 
 - Release gate carried forward from Checkpoint 1: validate all five pending destination IDs listed above in a verified write-protected environment. Record actual signed-in score, historical team order, intended ID, and displayed grade separately from original-pick evidence. Do not open them on production while the legacy write path is unguarded.
