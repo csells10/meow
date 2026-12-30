@@ -293,6 +293,12 @@ Deployment startup probes: baseline instance started 15:38:43.371 ET, Ready TCP 
 
 **Review recommendation:** functional accuracy, null handling, existing response parity and explicit legacy persistence suppression pass; lookup met its provisional 2-second budget in this sample. Warm-route overhead is material (~1.11s client average); preserve measurement for future optimization, especially first lookup close to timeout. Complete one true cold authenticated pair on the existing zero-traffic endpoints after confirming idle scale-down and verify new-instance startup logs, or obtain explicit owner approval to accept the startup-only evidence and defer the cold HTTP comparison. Do not alter traffic, IAM or production to force a cold test. CP2 is ready for review of the remaining cold measurement decision, not approved/closed; CP3 stays blocked.
 
+#### December 30, 2026 ET — targeted cold attempt blocked by authentication
+
+Owner attempted a targeted positive-control cold comparison. Initial secure entry contained only one masked character and the attempt was canceled. The second run stopped on the first (baseline) request with application response `unauthorized: Invalid or expired Firebase token`; candidate was not reached, no successful authenticated cold route latency captured. No token was disclosed. The rejected baseline request may itself have started/warmed the baseline instance, so immediate retry is not a valid way to guarantee an equivalent cold pair. This does not invalidate the prior 16 successful authenticated calls or 8 lookup results. No evidence of a Last Meeting failure from this attempt.
+
+Recommendation for owner review: accept the measured warm-route latency, lookup budget compliance and deployment-startup probe evidence for CP2, explicitly defer the unmeasured authenticated cold HTTP comparison as a performance follow-up, and proceed to CP3 planning only after owner approval. Alternatively, obtain fresh Firebase token after both isolated instances idle and repeat, confirming startup logs. No changes to IAM, traffic, or production; CP2 remains open pending owner review.
+
 ### Checkpoint 3 — Render and verify the score and link
 
 - Release gate carried forward from Checkpoint 1: validate all five pending destination IDs listed above in a verified write-protected environment. Record actual signed-in score, historical team order, intended ID, and displayed grade separately from original-pick evidence. Do not open them on production while the legacy write path is unguarded.
