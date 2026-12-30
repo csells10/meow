@@ -6,7 +6,7 @@ steps:
       - -ceu
       - |
         test "$COMMIT_SHA" = "${_EXPECTED_SHA}"
-        test "${#COMMIT_SHA}" = "40"
+        test "$(printf %s "$COMMIT_SHA" | wc -c)" = "40"
   - name: 'python:3.12'
     entrypoint: python
     args: ['-B', '-m', 'unittest', 'tests.test_runtime_config', 'tests.services.test_previous_meeting', 'tests.services.test_game_service_pregame_capture', 'tests.services.test_gamelens_pregame_contract', '-v']
