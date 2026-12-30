@@ -240,6 +240,15 @@ Build `a154f14b-0ee0-4ce8-aff0-169730febb4f` completed in 4m23s with pinned-sour
 
 The tested image is available at `us-central1-docker.pkg.dev/nfl-stream-406420/meow-main/dev@sha256:296dc0c9f24769a1bdf95dd334bb024e32e9520c84e95666834a983434d8c3b6`. To avoid rebuilding and repeating the failed SDK-container guard, use the owner-run Windows PowerShell recovery script `ops/last_meeting/deploy-cp2-pair.ps1`. It checks existing traffic and both existing tags before and after each deployment, uses the exact immutable digest and original replay identity/settings, deploys only zero-traffic tagged revisions, verifies image, environment, identity and Ready status, and returns sanitized URLs/evidence, with no Firebase token. Script syntax verified locally; live execution pending. Do not rerun the original Cloud Build recipe as-is. For subsequent BigQuery integration, provide read-only SQL for the owner to run and share exported results; no agent-run BigQuery queries unless specifically requested. CP2 remains open.
 
+#### December 30, 2026 ET — owner-run zero-traffic deployment passed
+
+Owner executed the pinned recovery script from commit `fdf32489ee737173e02637743081eab552c9291c` and returned the PowerShell output. Both deployments completed successfully, Ready=True; the script verified the replay service account, all declared replay environment settings, mode, source image digest and both existing tagged destinations before/after deployment. Default traffic remained 100% on the original dev revision; each new revision serves 0%. Both revisions use image `sha256:296dc0c9f24769a1bdf95dd334bb024e32e9520c84e95666834a983434d8c3b6` and `gamelens-dev-replay@nfl-stream-406420.iam.gserviceaccount.com`.
+
+- Baseline: `nfl-games-app-dev-lm-cp2-base-ce2bba2` — [tagged URL](https://last-meeting-cp2-baseline---nfl-games-app-dev-ids7lwjjta-uc.a.run.app).
+- Candidate: `nfl-games-app-dev-lm-cp2-cand-ce2bba2` — [tagged URL](https://last-meeting-cp2-candidate---nfl-games-app-dev-ids7lwjjta-uc.a.run.app).
+
+Next: owner runs read-only `ops/last_meeting/cp2-select-fixtures.sql` to verify a positive control and find up to five no-prior-game 2025 finals with current scores in the controlled replay datasets. The query is a fixture selector, not a replacement for backend validation. Recheck unauthenticated rejection and relevant IAM controls before authenticated requests. No authenticated test or CP3 action has occurred.
+
 ### Checkpoint 3 — Render and verify the score and link
 
 - Release gate carried forward from Checkpoint 1: validate all five pending destination IDs listed above in a verified write-protected environment. Record actual signed-in score, historical team order, intended ID, and displayed grade separately from original-pick evidence. Do not open them on production while the legacy write path is unguarded.
