@@ -31,6 +31,21 @@ Christian wants research data that an algorithm can parse and revisit. Prefer a 
 
 Dev namespace `GameLens_dev` first, production equivalent in `GameLens` only after approved contract, cost/access/retention/replay and isolated acceptance. Decide whether option 1 meets persistence needs, or which bounded physical artifact is justified, explicitly with Christian. No SQL DDL/DML in this document. Physical table/view names and schemas are proposals, not deployed assets.
 
+## Required linkage and version identity (owner requirement, December 31)
+
+Proposed key contract, to finalize after discovery:
+
+| Entity | Candidate identity and linkage |
+| --- | --- |
+| Canonical report / claim evidence | `game_id` + verified report identity; nested `claim_key` within that report. Retain capture_id where applicable, payload hash, source/evidence kind, grading version, and source lineage. Do not invent capture IDs for reconstructions. |
+| Research run | Immutable `research_run_id` (primary join key), cohort identity and input digest, purpose, parameters/query signature, evaluation timestamp, research contract and feature/registry/mapping versions; explicit original model/ruleset identity where known, reconstruction model and evaluation/grading identity when relevant. |
+| Research result | Unique `research_result_id` or deterministic composite key scoped to run ID + variant ID + dimension/cohort/metric group; `research_run_id` references exactly one run. Store baseline/candidate variant identities and matching model/ruleset/feature versions as appropriate; counts, coverage, uncertainty and review state. |
+| Optional membership/artifact | If exact replay requires it, link `research_run_id` to approved frozen evidence membership/digest (game/report/claim and capture lineage) or immutable source snapshot, and a versioned result input projection. No duplicate raw claim ledger by default. |
+
+Use opaque stable IDs, not a display label or date as a join key. Never update a prior run/result in place to represent a different model; new model/ruleset/feature/grade/query versions produce a new run or explicitly identified variant. A research-run ID identifies an experiment, not the existing Learning Lite learning_run_id; retain that source ID separately where available. Separate model that produced the original read, reconstruction method/model used later, evaluator/grading rules, and development/production deployment revision. Preserve exact available values; unknown versions cannot be treated as the latest model or silently pooled with known-version results. An intentional cross-version comparison must name both cohorts/variants and maintain traceability.
+
+During MM-1, verify which fields are present in reports versus capture records/lineage and which cohorts have trustworthy values. By MM-2 define normalized version keys (e.g., model/ruleset/feature bundle fingerprint) only from proven fields and explicit version definitions; settle composite keys and grain, cardinalities, immutable retries, duplicate/orphan checks, version mismatch checks, and migration/retention strategy. BigQuery primary/foreign key declarations, if later used, are not enforced; verify with queries and controlled tests. No DDL, schema, writes, or new tables authorized by this requirement.
+
 ## Additive API and frontend contract
 
 Existing GET Admin claim-health season/week/game routes retain auth and existing fields. Derive old area and new category/metric summaries consistently from canonical stored grades. Weekly integer counts can be summed across the user's selected disjoint periods; calculate rates only after summing. Do not expose full raw season text, issue N+1 requests or compute winner accuracy from claim counts. Specify actual field names, null handling, JSON number handling, payload budget and source precedence at MM-2. For selected game, include stored category/metric/type/path/grade and evidence as available. Registry metric label display only, unknown key fallback; no inferred historical category assignments.

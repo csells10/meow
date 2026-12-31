@@ -2,7 +2,7 @@
 
 **Started:** December 31, 2026 ET  
 **Working title:** Metric Mosaic (formerly Metric Matrix; Claim Compass was another suggested name).  
-**Status:** Planning only — MM-0. Next: owner approval of read-only discovery.  
+**Status:** MM-0 complete; Christian approved proceeding to MM-1 read-only discovery on December 31, 2026 ET. No discovery results yet.  
 **Branch:** `metric-mosaic` from `main@5f02b1fec64dbf9d189e04d9a68a7b6cca715408`.  
 **Owner:** Christian / GameLens.
 
@@ -36,10 +36,10 @@ See [Learning Lite closeout](../learning_lite/README.md), [Historical enrichment
 
 ## Scope and long-term direction
 
-V1: a verified category/metric breakdown, meaningful denominators and provenance, existing navigation with a bounded drilldown, and a reproducible database research interface. Decide explicitly whether a saved versioned view is sufficient or whether immutable derived results need one or more physical tables. Christian wants research outputs usable by algorithms; no requirement to duplicate canonical grade facts.
+V1: a verified category/metric breakdown, meaningful denominators and provenance, existing navigation with a bounded drilldown, and a reproducible database research interface. Decide explicitly whether a saved versioned view is sufficient or whether immutable derived results need one or more physical tables. Christian wants research outputs usable by algorithms; no requirement to duplicate canonical grade facts. **Required:** any future physical research objects use stable join keys and explicit model/ruleset/grading/feature version identity; a model change must never silently pool results with an older model. Unknown versions remain unknown, not today's model.
 
 Later: one additional cohort filter (e.g., Strong Profile within confidence), claim-surface comparisons, winner-pick calibration and uncertainty, documented pregame-only research signals, and eventually triggered experiments with human approval before any algorithm change. These are not acceptance requirements for V1. Weekly Movement is a separate user-facing opportunity. Do not reopen Learning Lite or Last Meeting.
 
 ## Work authorization
 
-This branch contains planning documentation only. No code, schema, table/view, IAM, job, schedule, build, deployment or Lovable changes are authorized by MM-0. All later checkpoints require Christian's explicit approval. Reassess current main and production state before implementation. Christian owns Lovable communications/publication.
+This branch contains planning documentation only. Christian authorized the MM-1 SELECT-only discovery scope; no code, schema, table/view, IAM, job, schedule, build, deployment or Lovable changes are authorized. MM-2 and later checkpoints require Christian's explicit approval. Reassess current main and production state before implementation. Christian owns Lovable communications/publication.
