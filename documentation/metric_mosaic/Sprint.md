@@ -1,6 +1,6 @@
 # Metric Mosaic — Sprint
 
-**Date:** December 31, 2026 ET. **Status:** MM-0 closed; MM-1 discovery completed December 31, 2026 ET, awaiting owner review; no MM-2 or implementation authorized.
+**Date:** December 31, 2026 ET. **Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET; revised scope Group → Identify → Investigate. No MM-2 design or implementation authorized yet.
 
 ## MM-0 — Scope and roadmap (closed)
 
@@ -9,7 +9,7 @@
 
 No source/data/build/frontend changes. Record approvals and receipts at each checkpoint; stop at the next decision rather than treating this document as blanket authorization.
 
-## MM-1 — Evidence and hierarchy discovery (read-only)
+## MM-1 — Evidence and hierarchy discovery (closed; read-only)
 
 Reproduce the documented December 20 study (2026 regular season Weeks 7–10 vs 11–14) and separately reconcile the current screenshot cohort (Weeks 8–11 vs 12–15) against existing Admin counts. Inventory full 2026 season and phase coverage, plus 2023–2025 reconstruction availability without pooling cohorts. Inspect exact stored `core_area`, `category`, `metric`, `claim_type`, `source_field_path`, `area_source`, grade and evidence fields; category blanks/unknowns, nested association conflicts, proxy/direct, multiple claims per game, unmapped registry keys. Compare Offensive Output and Scoring Efficiency (multi-metric) plus Defensive Control (narrow metric coverage). Check source access, duplicate identities, pending/unavailable, counts/rates, distinct games, capture provenance and label resolution. Inventory how stored model_version, ruleset_version, grading_version, capture_id, learning_run_id, payload_sha256 and lineage are populated and resolved across observed/reconstructed cohorts, seasons and model changes. Distinguish original predictor from reconstruction/evaluator version and current deployment; report missing/ambiguous version coverage, duplicates and key collisions. Review registry/feature and query versions as potential research identifiers. Trace at least one observed and one reconstructed game/claim to its source and propose linked run/result keys with explicit version separation. Use SELECT only; record query text, bytes, project/dataset, dates, scope and receipts; do not call historical /game routes casually because of legacy persistence behavior.
 
@@ -20,15 +20,30 @@ Reproduce the documented December 20 study (2026 regular season Weeks 7–10 vs 
 - [x] Read-only source inspection and nine successful production SELECT queries; [findings](MM1_Discovery.md) and [receipts](MM1_Query_Receipts.md).
 - [x] Reconcile December 20 and screenshot cohorts; full season/phase evidence coverage; taxonomy, direct/proxy, missing metadata and identity checks; two live lineage traces.
 - [x] Product and governance review; recommended versioned query/view plus immutable research runs/results only when justified.
-- [ ] Christian reviews results, limitations and open questions and explicitly approves MM-2. No new tables/views, code, Lovable or deployment.
+- [x] Christian reviews MM-1 results and approves the revised simpler direction (Group → Identify → Investigate). No new tables/views, code, Lovable or deployment.
+- [ ] Separate authorization to begin MM-2 planning; illustrative design was not approved.
+
+## Owner decision — MM-1 approved (December 31, 2026 ET)
+
+Christian approved MM-1 and the revised, deliberately smaller product direction: **Group → Identify → Investigate.** The purpose is a personal football-claim diagnostic inside existing Admin Claim Health, not a research platform, issue/service board or another application to maintain.
+
+- Group existing claims by Core Area, stored Category and stored Metric, including honest unassigned buckets.
+- Identify changes using comparison counts/rates and signed percentage-point deltas; preserve distinct games and evidence composition.
+- Investigate concrete contributing/missed claims and game links; distinguish direct metric claims, summary proxies and broader claims when meaningful. A decline is a descriptive signal, not proof of a model defect.
+- Reuse the current Claim Trends experience, existing navigation and canonical data. Start with reusable read-only SQL; no physical research tables, run/result infrastructure, new service, scheduled anomaly detection, tracker, automatic algorithm adjustment or separate dashboard in the initial scope. Retain provenance and version identity, including the distinction between technical build identifier and meaningful algorithm revision; equivalence of recorded identifiers remains unverified.
+- Christian explicitly does **not** want to manually maintain a findings file or journal. If an investigation yields a useful conclusion during collaborative work, the assistant can capture it in the existing documentation as part of that work. Lightweight automatic evidence/finding capture may be considered later if real use demonstrates value, but no manual owner-maintained Findings.md, service board, new persistence or automation is an acceptance requirement or authorized now.
+- The illustrative interface shown during review was not selected/approved. MM-2 must explore the compact grouped diagnostic within the existing page and obtain owner's approval before implementation. No MM-2 design work or implementation initiated by this approval record.
+
+This decision supersedes the earlier broad research-platform proposal for initial scope; historical query receipts and versioned research possibilities remain documented for later reference. Preserve Learning Lite, Last Meeting and existing calibration views. No cloud/database, code, Lovable or deployment changes authorized.
+
 
 ## MM-2 — Product, storage and API contract (planning)
 
 With actual discovery results, present two compact designs within the selected area: expandable category rows vs breadcrumb drilldown. Show validated/eligible, held/missed/mixed/unavailable, signed percentage-point changes, distinct games, provenance and direct vs proxy. Reuse weekly chart when exact subgroup counts exist; preserve a return to area and current game navigation. Agree on which interactions and detail fit V1; defer advanced filters. Keep current Calibration views.
 
-Decide documented data persistence strategy: canonical source + versioned reusable view/query vs a justified new versioned physical research-run/result table (or minimal combined table) and first dev experiment. Compare cost, freshness, replay, access and consumer requirements; if exact immutable experiment replay is needed, specify input membership/hash and outputs. No physical tables or scheduled builders by default, but design separately approved dev artifacts if justified. Select explicit run/result key cardinalities, version identity, uniqueness/referential-integrity checks (BigQuery key constraints alone are not enforcement), and a fail-closed policy for unknown versions. Set exact API fields, unknowns, grain, scope, evidence rules, compatibility and measured performance budget. No code or Lovable contact. 
+Plan reusable SELECT over canonical evidence, with a logical view only if justified by the small diagnostic. Preserve version identity and uniqueness/referential checks; unknowns never substitute for current model. Defer physical research tables, experiments, automated findings capture and scheduled builders until a demonstrated need and separate approval. Do not require Christian to manually maintain a findings log. Set exact API fields, unknowns, grain, scope, evidence rules, compatibility and measured performance budget. No code or Lovable contact. 
 
-**Exit:** Christian approves wireframe, hierarchy, minimum useful drilldown, database design and explicit backend boundaries. If storage is not yet determined, do not proceed.
+**Exit:** Christian approves wireframe, hierarchy, minimum useful drilldown, minimal read-only query/API design and explicit backend boundaries. No research-run schema is required for this scope.
 
 ## MM-3 — Backend/data implementation and isolated dev verification (separate approval)
 

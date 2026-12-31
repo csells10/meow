@@ -1,6 +1,6 @@
 # Metric Mosaic — Data governance
 
-**Status:** Draft for MM-1/2 review. No data changes authorized.
+**Status:** MM-1 approved, MM-2 planning pending. No data changes authorized.
 
 ## Ownership, identity and hierarchy
 
@@ -41,3 +41,17 @@ References: [Original Matrix spec](../learning_lite/GameLens_Admin_Metric_Matrix
 ## MM-1 evidence update — December 31, 2026
 
 [Discovery](MM1_Discovery.md) and [receipts](MM1_Query_Receipts.md) verify zero duplicate report and claim groups, missing claim keys/paths, blank category/metric, source area conflicts, duplicate capture IDs or stored report hash mismatches; 47 exact pre-kickoff observed joins; 984 reconstructed rows with unknown original model/ruleset. About 40% of claims have no category, and summary proxy association is common. Preserve all explicit null buckets and do not infer historical category assignments. The source claim key can contain ‘missing’ despite a named proxy metric: no parsing or version joins based on key alone. Warehouse coverage and dated UI reconciliation are verified; new API regression and canonical snapshot rehash are not. The proposed research view cannot by itself guarantee frozen-result replay. Owner review required before MM-2.
+
+
+## Owner decision — MM-1 approved (December 31, 2026 ET)
+
+Christian approved MM-1 and the revised, deliberately smaller product direction: **Group → Identify → Investigate.** The purpose is a personal football-claim diagnostic inside existing Admin Claim Health, not a research platform, issue/service board or another application to maintain.
+
+- Group existing claims by Core Area, stored Category and stored Metric, including honest unassigned buckets.
+- Identify changes using comparison counts/rates and signed percentage-point deltas; preserve distinct games and evidence composition.
+- Investigate concrete contributing/missed claims and game links; distinguish direct metric claims, summary proxies and broader claims when meaningful. A decline is a descriptive signal, not proof of a model defect.
+- Reuse the current Claim Trends experience, existing navigation and canonical data. Start with reusable read-only SQL; no physical research tables, run/result infrastructure, new service, scheduled anomaly detection, tracker, automatic algorithm adjustment or separate dashboard in the initial scope. Retain provenance and version identity, including the distinction between technical build identifier and meaningful algorithm revision; equivalence of recorded identifiers remains unverified.
+- Christian explicitly does **not** want to manually maintain a findings file or journal. If an investigation yields a useful conclusion during collaborative work, the assistant can capture it in the existing documentation as part of that work. Lightweight automatic evidence/finding capture may be considered later if real use demonstrates value, but no manual owner-maintained Findings.md, service board, new persistence or automation is an acceptance requirement or authorized now.
+- The illustrative interface shown during review was not selected/approved. MM-2 must explore the compact grouped diagnostic within the existing page and obtain owner's approval before implementation. No MM-2 design work or implementation initiated by this approval record.
+
+This decision supersedes the earlier broad research-platform proposal for initial scope; historical query receipts and versioned research possibilities remain documented for later reference. Preserve Learning Lite, Last Meeting and existing calibration views. No cloud/database, code, Lovable or deployment changes authorized.

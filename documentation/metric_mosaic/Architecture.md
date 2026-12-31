@@ -1,6 +1,6 @@
 # Metric Mosaic — Architecture proposal
 
-**Status:** Draft decision record; no schema or code changes approved. Review after MM-1.
+**Status:** MM-1 approved; narrow diagnostic scope, no schema or code changes approved. MM-2 planning not started.
 
 ## Reuse first
 
@@ -59,3 +59,17 @@ References: [Learning Lite architecture §6.4](../learning_lite/GameLens_Learnin
 ## MM-1 evidence update — December 31, 2026
 
 See [discovery](MM1_Discovery.md) and [SQL receipts](MM1_Query_Receipts.md). Four observed model-version IDs share the ruleset; 984 reconstructed rows have a builder hash but no original predictor ID. Exact snapshot linkage passed for all 47 observed records. Claim key omits model/grade/payload and summary proxy metric is applied after its creation; use report revision identity plus claim key, never bare claim key across model versions. Recommend hybrid view/query and immutable run/result/membership for approved research; no materialized aggregate unless measured need. Finalize keys, feature bundle identity, cost/freshness and replay policy in MM-2 after owner approval. No data object created.
+
+
+## Owner decision — MM-1 approved (December 31, 2026 ET)
+
+Christian approved MM-1 and the revised, deliberately smaller product direction: **Group → Identify → Investigate.** The purpose is a personal football-claim diagnostic inside existing Admin Claim Health, not a research platform, issue/service board or another application to maintain.
+
+- Group existing claims by Core Area, stored Category and stored Metric, including honest unassigned buckets.
+- Identify changes using comparison counts/rates and signed percentage-point deltas; preserve distinct games and evidence composition.
+- Investigate concrete contributing/missed claims and game links; distinguish direct metric claims, summary proxies and broader claims when meaningful. A decline is a descriptive signal, not proof of a model defect.
+- Reuse the current Claim Trends experience, existing navigation and canonical data. Start with reusable read-only SQL; no physical research tables, run/result infrastructure, new service, scheduled anomaly detection, tracker, automatic algorithm adjustment or separate dashboard in the initial scope. Retain provenance and version identity, including the distinction between technical build identifier and meaningful algorithm revision; equivalence of recorded identifiers remains unverified.
+- Christian explicitly does **not** want to manually maintain a findings file or journal. If an investigation yields a useful conclusion during collaborative work, the assistant can capture it in the existing documentation as part of that work. Lightweight automatic evidence/finding capture may be considered later if real use demonstrates value, but no manual owner-maintained Findings.md, service board, new persistence or automation is an acceptance requirement or authorized now.
+- The illustrative interface shown during review was not selected/approved. MM-2 must explore the compact grouped diagnostic within the existing page and obtain owner's approval before implementation. No MM-2 design work or implementation initiated by this approval record.
+
+This decision supersedes the earlier broad research-platform proposal for initial scope; historical query receipts and versioned research possibilities remain documented for later reference. Preserve Learning Lite, Last Meeting and existing calibration views. No cloud/database, code, Lovable or deployment changes authorized.

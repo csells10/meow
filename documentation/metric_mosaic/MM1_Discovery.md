@@ -1,6 +1,6 @@
 # MM-1 — Data discovery review (December 31, 2026 ET)
 
-**State:** discovery evidence collected; **awaiting Christian's review, not MM-2 authorization**. Pinned source commit `2972406f9c8da8487a96d8b85da2b0f83a4f90a0`. All live checks were GoogleSQL SELECTs in US, project `nfl-stream-406420`, between 6:25 and 6:29 PM ET. CLI metadata access failed because the local Cloud SDK could not create its credentials DB; used the existing signed-in BigQuery Studio instead. No permanent destination; no application, source, table/view, grading, schedule, deployment or Lovable changes. [Query receipts and SQL](MM1_Query_Receipts.md).
+**State:** discovery evidence collected; **Christian approved MM-1 with simplified scope December 31, 2026 ET; not MM-2 authorization**. Pinned source commit `2972406f9c8da8487a96d8b85da2b0f83a4f90a0`. All live checks were GoogleSQL SELECTs in US, project `nfl-stream-406420`, between 6:25 and 6:29 PM ET. CLI metadata access failed because the local Cloud SDK could not create its credentials DB; used the existing signed-in BigQuery Studio instead. No permanent destination; no application, source, table/view, grading, schedule, deployment or Lovable changes. [Query receipts and SQL](MM1_Query_Receipts.md).
 
 ## 1. Coverage and scope (fresh warehouse evidence, Q1/Q5)
 
@@ -136,4 +136,18 @@ Candidate identities must be validated before MM-3; BigQuery PK/FK declarations 
 - Verify full dependency/feature identity and retrospective source construction (historical builder hash is not full version proof); establish version definitions and grade/membership digest for future reuse.
 - No fresh UI API regression run, per-version effect study, full retrospective leakage audit, exact snapshot canonicalization rehash or performance benchmarking of proposed view. These are limitations, not failed data-integrity checks. Scope reconciliation used schedule and report fields, and dated screenshot, not a new UI request.
 
-Stop at owner review. No MM-2 work initiated.
+Owner review subsequently completed; MM-1 approved with revised scope below. No MM-2 work initiated.
+
+
+## Owner decision — MM-1 approved (December 31, 2026 ET)
+
+Christian approved MM-1 and the revised, deliberately smaller product direction: **Group → Identify → Investigate.** The purpose is a personal football-claim diagnostic inside existing Admin Claim Health, not a research platform, issue/service board or another application to maintain.
+
+- Group existing claims by Core Area, stored Category and stored Metric, including honest unassigned buckets.
+- Identify changes using comparison counts/rates and signed percentage-point deltas; preserve distinct games and evidence composition.
+- Investigate concrete contributing/missed claims and game links; distinguish direct metric claims, summary proxies and broader claims when meaningful. A decline is a descriptive signal, not proof of a model defect.
+- Reuse the current Claim Trends experience, existing navigation and canonical data. Start with reusable read-only SQL; no physical research tables, run/result infrastructure, new service, scheduled anomaly detection, tracker, automatic algorithm adjustment or separate dashboard in the initial scope. Retain provenance and version identity, including the distinction between technical build identifier and meaningful algorithm revision; equivalence of recorded identifiers remains unverified.
+- Christian explicitly does **not** want to manually maintain a findings file or journal. If an investigation yields a useful conclusion during collaborative work, the assistant can capture it in the existing documentation as part of that work. Lightweight automatic evidence/finding capture may be considered later if real use demonstrates value, but no manual owner-maintained Findings.md, service board, new persistence or automation is an acceptance requirement or authorized now.
+- The illustrative interface shown during review was not selected/approved. MM-2 must explore the compact grouped diagnostic within the existing page and obtain owner's approval before implementation. No MM-2 design work or implementation initiated by this approval record.
+
+This decision supersedes the earlier broad research-platform proposal for initial scope; historical query receipts and versioned research possibilities remain documented for later reference. Preserve Learning Lite, Last Meeting and existing calibration views. No cloud/database, code, Lovable or deployment changes authorized.

@@ -2,13 +2,13 @@
 
 **Started:** December 31, 2026 ET  
 **Working title:** Metric Mosaic (formerly Metric Matrix; Claim Compass was another suggested name).  
-**Status:** MM-0 complete; MM-1 live read-only discovery completed December 31, 2026 ET; awaiting Christian’s review. MM-2 not authorized.  
+**Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET. Revised scope: Group → Identify → Investigate. MM-2 design has not begun; separate authorization required.  
 **Branch:** `metric-mosaic` from `main@5f02b1fec64dbf9d189e04d9a68a7b6cca715408`.  
 **Owner:** Christian / GameLens.
 
 ## Product purpose
 
-Learning Lite gave GameLens an enduring record of what its football claims were and how they held up. Last Meeting made historical games accessible. Metric Mosaic unlocks the analytical value of that existing evidence, starting with the current Admin Claim Trends experience. It should answer: if a Core Area's claim validation changes, which categories and metrics account for the change, which games and claim surfaces should be inspected, and what hypothesis is worth testing?
+Learning Lite gave GameLens an enduring record of what its football claims were and how they held up. Last Meeting made historical games accessible. Metric Mosaic unlocks the analytical value of that existing evidence, starting with the current Admin Claim Trends experience. It should answer: if a Core Area's claim validation changes, which categories and metrics account for the change, which games and claim surfaces should be inspected?
 
 The first release is an incremental improvement to the existing Admin screen, not a new dashboard or prediction model. Preserve current Core Area comparisons, week/phase selectors, weekly timeline, season totals, game navigation, and both game-level calibration matrices. Replace or reorganize the redundant Grade Breakdown within the selected area to support **Core Area → Category → Metric**; preserve grade details in the drilldown. Let the discovered evidence determine whether a category is actually meaningful.
 
@@ -38,9 +38,22 @@ See [Learning Lite closeout](../learning_lite/README.md), [Historical enrichment
 
 ## Scope and long-term direction
 
-V1: a verified category/metric breakdown, meaningful denominators and provenance, existing navigation with a bounded drilldown, and a reproducible database research interface. Decide explicitly whether a saved versioned view is sufficient or whether immutable derived results need one or more physical tables. Christian wants research outputs usable by algorithms; no requirement to duplicate canonical grade facts. **Required:** any future physical research objects use stable join keys and explicit model/ruleset/grading/feature version identity; a model change must never silently pool results with an older model. Unknown versions remain unknown, not today's model.
+V1: a verified category/metric breakdown, meaningful denominators and provenance, existing navigation with a bounded drilldown, and reusable read-only SQL over existing canonical reports. Evaluate whether a logical read-only view is justified in MM-2. Defer physical research tables and experiments until a demonstrated need; no separate research platform. No requirement to duplicate canonical grade facts. **Required:** any future physical research objects use stable join keys and explicit model/ruleset/grading/feature version identity; a model change must never silently pool results with an older model. Unknown versions remain unknown, not today's model.
 
 Later: one additional cohort filter (e.g., Strong Profile within confidence), claim-surface comparisons, winner-pick calibration and uncertainty, documented pregame-only research signals, and eventually triggered experiments with human approval before any algorithm change. These are not acceptance requirements for V1. Weekly Movement is a separate user-facing opportunity. Do not reopen Learning Lite or Last Meeting.
+
+## Owner decision — MM-1 approved (December 31, 2026 ET)
+
+Christian approved MM-1 and the revised, deliberately smaller product direction: **Group → Identify → Investigate.** The purpose is a personal football-claim diagnostic inside existing Admin Claim Health, not a research platform, issue/service board or another application to maintain.
+
+- Group existing claims by Core Area, stored Category and stored Metric, including honest unassigned buckets.
+- Identify changes using comparison counts/rates and signed percentage-point deltas; preserve distinct games and evidence composition.
+- Investigate concrete contributing/missed claims and game links; distinguish direct metric claims, summary proxies and broader claims when meaningful. A decline is a descriptive signal, not proof of a model defect.
+- Reuse the current Claim Trends experience, existing navigation and canonical data. Start with reusable read-only SQL; no physical research tables, run/result infrastructure, new service, scheduled anomaly detection, tracker, automatic algorithm adjustment or separate dashboard in the initial scope. Retain provenance and version identity, including the distinction between technical build identifier and meaningful algorithm revision; equivalence of recorded identifiers remains unverified.
+- Christian explicitly does **not** want to manually maintain a findings file or journal. If an investigation yields a useful conclusion during collaborative work, the assistant can capture it in the existing documentation as part of that work. Lightweight automatic evidence/finding capture may be considered later if real use demonstrates value, but no manual owner-maintained Findings.md, service board, new persistence or automation is an acceptance requirement or authorized now.
+- The illustrative interface shown during review was not selected/approved. MM-2 must explore the compact grouped diagnostic within the existing page and obtain owner's approval before implementation. No MM-2 design work or implementation initiated by this approval record.
+
+This decision supersedes the earlier broad research-platform proposal for initial scope; historical query receipts and versioned research possibilities remain documented for later reference. Preserve Learning Lite, Last Meeting and existing calibration views. No cloud/database, code, Lovable or deployment changes authorized.
 
 ## Work authorization
 
