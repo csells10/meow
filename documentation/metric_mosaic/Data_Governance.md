@@ -1,0 +1,32 @@
+# Metric Mosaic — Data governance
+
+**Status:** Draft for MM-1/2 review. No data changes authorized.
+
+## Ownership, identity and hierarchy
+
+- Claim grain: stored report game_id plus stored claim_key within the accepted unique report; verify duplicate safeguards. Game-level metadata can attach to claims for grouping, not multiply independent game observations.
+- Preserve original stored core_area, category, metric, claim_type, source_field_path, area_source and evidence attribution. A category summary may be attributed to its primary driver metric; a Core Area summary may have a metric but no category. A metric can appear across correlated surfaces or inconsistent category groups. Do not silently remap historical records using the current registry or infer a claim from every registered metric.
+- Explicitly distinguish unassigned category, no assigned metric within a category, named metric with unknown mapping, unknown label and claimed metric assigned via a proxy. Registry labels are for presentation; retain keys for joins/research. If an approved derived mapping is necessary, version and label it separately.
+- Direct and proxy claims count using the existing denominator. Show claim surfaces and distinct games; they are not independent metric predictions. Distinct game counts across overlapping metric/category buckets are non-additive.
+- Observed = verified original saved pregame; reconstructed = retrospective analysis, not contemporaneous prediction; unavailable/pending/unknown remain visible as such where required. Verify observed capture lineage/hash/status and pre-kickoff time per existing contract. No data mutation, regrading, model promotion or rewriting original evidence.
+
+## Scope and denominators
+
+Use same existing season, phase, week, game status and selected periods. For graded claim analysis: eligible = validated + not_validated + actual_neutral_or_mixed. Validation rate = validated / eligible; unavailable counted in total but excluded from eligible. No eligible evidence returns null/dash, not 0%; true 0% requires positive eligible count. Invalid grades are a data-quality/contract error. Sum integer counts before dividing; never average rates. Show signed percentage-point differences only where both ranges have eligible evidence. Do not let pending/ungraded reports distort completed comparisons. Separate source-availability accounting and grade coverage.
+
+For future game-level analysis: one game is one observation; explicitly separate correct/incorrect, No Pick, tie/no decision and unavailable, with decided-pick denominator separate from claim count, coverage visible. An interval on observed historical accuracy is not a model win probability. Any future inference must account for sample sizes and within-game correlation. Do not treat changed claim mix/provenance as causal evidence.
+
+## Environment and safety
+
+- Project `nfl-stream-406420`. Read-only discovery can select approved production data; no writes or new tables/views at MM-0/1. No broad data exports.
+- For any approved dev artifact, resolve GameLens_dev and appropriate schedule/analytics/score bindings through runtime config; explicitly check fully qualified destinations, permissions, input sources and fixtures. If dev parity is missing, stop and obtain separate approval for a narrowly scoped fixture or read-only source. Do not assume dev hostname proves write isolation.
+- Do not touch pregame snapshots, canonical grades, production capture/grader/schedule, Live/legacy route persistence or existing calibration sources. Avoid historical production /game calls for testing where they may write. Existing Admin authorization stays in place.
+- Production equivalents require explicit promotion and verified rollback. Measure scan bytes, payload size, latency/cost vs baseline; review retention and consumers before physical materialization or deletion. Version research queries, mappings, cohort policy and result artifacts; preserve source identity and lineage. Keep immutable input membership/digest when exact research replay is required.
+
+## Discovery and acceptance receipts
+
+Record source commit, project/dataset/table, query, retrieval time, cohort/basis/exclusions, checks, scan bytes, and expected vs actual counts. Reconcile dated December 20 study (Defensive Control 167/246 → 151/254; named 130/192 → 122/201; unassigned 37/54 → 29/53), owner's screenshot cohort separately, full 2026 season phase, and a bounded observed/reconstructed cohort. Inventory category and metric coverage, nulls, duplicate and cross-category membership, labels, direct/proxy and distinct games. Earlier Defensive Control data all reconstructed, later 193 reconstructed + 61 saved; no live-only conclusion. Reconcile aggregate counts to current API, and verify old clients and existing auth. Automated fixtures should cover unknowns, invalid grades, empty/zero samples, duplicate rows, missing source, scope/evidence/surface differences and metric label fallback. If live access unavailable, mark blocked; synthetic fixtures are not live evidence.
+
+Research studies require a defined target, baseline, unit of analysis, selection/coverage, pregame-only inputs, later chronological test cohort, uncertainty, versioned results and explicit human review. No automated production adjustments in Metric Mosaic.
+
+References: [Original Matrix spec](../learning_lite/GameLens_Admin_Metric_Matrix_Spec.md), [Last Meeting governance](../last_meeting/Data_Governance.md), [Architecture](Architecture.md), [Sprint](Sprint.md).
