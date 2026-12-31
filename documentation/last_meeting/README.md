@@ -1,6 +1,6 @@
 # GameLens Last Meeting
 
-**December 30, 2026 ET · Checkpoints 1–3 approved and closed · Last Meeting score/link MVP released in production · Checkpoint 4 and temporary-resource cleanup deferred**
+**December 31, 2026 ET · Checkpoints 1–3 approved and closed · Score/link MVP live and owner-verified · Production closeout documented · Checkpoint 4 not authorized**
 
 Last Meeting answers a simple question on the Matchup Details page. When did these teams last play, what was the score, and where can I see the original game analysis?
 
@@ -39,8 +39,20 @@ Owner approved the backend checkpoint, including explicit deferral of a true aut
 
 Backend main was fast-forwarded to `859a017335d79c607ba54e01d389d3b11799a060`, Cloud Build `c4f3c7ec-67dc-4da6-bf5a-e8eebd7164f6` succeeded, and production revision `nfl-games-app-main-00166-kuw` was promoted to 100% public traffic after authenticated HTTP 200 candidate test on upcoming `20261231_BAL@CIN` (prior CIN 35–13 BAL, Oct 25 2026). Pregame-calendar remains pinned to `00165-med`; previous public revision `00162-qov` is the rollback target, subject to Ready/retention verification. Same game endpoint, optional field; no new permanent API or service. [Full release receipt and cleanup handoff](./Implementation_Plan.md#december-30-2026-et--production-release-and-checkpoint-3-closeout).
 
-## Where to pick up tomorrow
+## December 31 — Production verification and closeout
 
-Checkpoint 3 is done. Backend code is already merged to main and released. Release documentation is on last-meeting for tomorrow's docs-only merge review; confirm trigger impact before updating main. Check production logs and next scheduled health checks, remove temporary frontend draft API routing/cache branch via Lovable Plan mode (owner pastes prompts), review temporary Firebase preview-domain authorization, and inventory CP2 test revisions/tags/triggers/images with explicit deletion approval. Preserve production, scheduled pregame, rollback, existing dev traffic and historical evidence. The new dev analytical copies and two fixture games are point-in-time additions; keep or clean up only after review.
+- **Production health:** Morning review confirmed public revision `00166-kuw` at 100% and `pregame-calendar` still on `00165-med`. No error-severity entries in the reviewed post-release service logs; normal API requests succeeded. The 8 a.m. refresh and 8:30 a.m. grader succeeded, and both evening capture tasks were queued. Actual evening captures were not yet due at the time of review.
+- **Documentation:** The three release documents were consolidated into `main` at `14cba990426c2ef384d496ef7884b96e808898fd` using `[skip ci]`; no new build was observed in the subsequent check. Production trigger and traffic were unchanged.
+- **Frontend cleanup:** Lovable draft `10b6cc8` removed the temporary preview-only development API/cache selector. The production API, cache key/version, authentication and Last Meeting behavior were preserved. 151/151 focused tests passed; 345 full-suite tests passed with the same nine pre-existing continuity failures and 24 unhandled errors. Typecheck and build passed. Owner published and confirmed on gamelens.io that the Baltimore–Cincinnati matchup shows Oct 25, 2026, CIN 35–13 BAL, and View game opens the matching final.
+- **Cloud cleanup:** Seven of eight approved removals succeeded: three temporary tags, two isolated revisions, and two disabled triggers. The untagged candidate remains because Cloud Run prohibits direct deletion of the latest-created revision. Existing development routing is preserved.
+- **Development data:** Owner explicitly retained the six analytical tables and two 2026 game fixtures for future offseason testing. Do not delete these data or reopen enrichment.
 
-Checkpoint 4 (optional verified original-pregame outcome) is separate and requires owner approval. Do not reopen historical enrichment, conflate reconstruction with observed evidence, or change prediction logic. [Checkpoint 4](./Implementation_Plan.md#checkpoint-4--add-the-verified-pregame-outcome).
+[Detailed verification, cleanup inventory and remaining items](./Implementation_Plan.md#december-31-2026-et--production-verification-and-closeout) · [Data disposition](./Data_Governance.md#december-31--closeout-and-retention-decisions).
+
+## Remaining items
+
+- Observe the normal evening capture and subsequent grading health through existing operational checks; do not declare the evening capture successful before evidence exists.
+- Defer the last temporary revision until a normal development deployment supersedes it. Retain both associated images pending a fresh dependency check and separate deletion approval; the candidate image is still referenced. Firebase preview-domain presence and continued need are unverified; no removal was performed.
+- Preserve production rollback revision `00162-qov` (Ready/retention still to verify before any rollback), production and development traffic, scheduled jobs, and all test evidence.
+- The authenticated true cold HTTP comparison remains deferred. Retiring `last-meeting` is a separate owner decision after confirming no unmerged changes. The final documentation is intended for a documentation-only `[skip ci]` commit.
+- Checkpoint 4 (optional verified original-pregame outcome) **is not authorized**. Historical reconstruction must not be represented as observed pregame evidence. Last Meeting is context, not a predictive signal. [Checkpoint 4](./Implementation_Plan.md#checkpoint-4--add-the-verified-pregame-outcome).

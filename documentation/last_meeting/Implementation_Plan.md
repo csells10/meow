@@ -746,6 +746,50 @@ Owner signed-in screenshot of `20251005_DEN@PHI` in isolated draft showed DEN 21
 
 Checkpoint 3 is **done** for the requested score/link MVP. Stop tonight; no additional implementation, rollout, branch cleanup or production modifications.
 
+#### December 31, 2026 ET — production verification and closeout
+
+**Scope:** CP1–3 remain approved and closed. The production score/link MVP is released; historical enrichment (855 records, 807 reconstructed/graded games, 48 unavailable Week 1 games, 24,274 claims) remains closed. No CP4 implementation, production data change, or prediction-logic change was authorized.
+
+**A — Read-only production health review (morning observation):**
+
+| Check | Observed evidence and disposition |
+| --- | --- |
+| Default API traffic | `nfl-games-app-main-00166-kuw`, 100%; `pregame-calendar` tag unchanged on `00165-med`. Previous public revision `00162-qov` retained as rollback candidate; Ready/retention not independently verified. |
+| Logs and compatibility | 236 reviewed post-deployment service log entries had no error severity. Observed successful `/me`, `/games` and `/game/20261231_BAL@CIN` requests (HTTP 200). Scope is the sampled logs, not a guarantee of error-free operation. |
+| Lookup | Five observed available lookups: 533.6, 596.3, 627.2, 505.1, 559.4 ms; mean 564.32 ms, max 627.2 ms; zero processed/billed bytes reported for each. Small, potentially cached sample; not a true cold benchmark. |
+| 8 a.m. refresh | HTTP 200 on tagged `00165-med`, 34.239 seconds; three schedule inserts (one Dec 31, two Jan 2), no failed dates or score backlog, no stats to process. |
+| Pregame queue | Calendar dispatcher queued both 19:30 and 20:00 ET capture slots for `20261231_BAL@CIN`, zero failures/uncovered games. Actual evening captures were not yet due; completion unverified at review time. |
+| Grading | `gamelens-postgame-grader-lp67g` succeeded at 8:30 a.m.; 16/16 verified, no pending final inputs or writes. |
+| Scheduling | 8 a.m. and 8:30 schedules enabled; `gamelens-pregame-window` already paused consistent with Dec 26 cutover. No scheduler or traffic changes made during review. |
+
+Evidence reviewed through Cloud Console traffic, logs and execution receipts; no direct BigQuery queries or writes for this review. CP2 authenticated true cold comparison remains deferred, not passed.
+
+**B — Documentation-only consolidation:** Prior to merge, `last-meeting` at `66508a062ce1d9756e716b9be5d005cb8b3e95f9` was three commits ahead of `main` at `859a017335d79c607ba54e01d389d3b11799a060`; only the three Last Meeting Markdown files differed. The enabled main GitHub push trigger `git-commit-nfl-games-app-us-central1-csells10-meow` (global, `0a4277ca-ca97-4184-9fe4-d3cfed83500d`, `^main$`, `cloudbuild.yaml`) supports Cloud Build's one-commit `[skip ci]` mechanism. The explicit two-parent merge `14cba990426c2ef384d496ef7884b96e808898fd` used it; comparison confirmed exactly three docs, zero feature commits ahead. In the ensuing Cloud Console review the latest build remained `c4f3c7ec-67dc-4da6-bf5a-e8eebd7164f6` and public revision/traffic and tagged pregame route were unchanged. No trigger modifications or local working-tree changes. The final closeout documentation uses the same skip mechanism; verify actual build history separately after the new commit.
+
+**C — Temporary frontend routing removed (owner-operated Lovable):** In isolated draft `10b6cc8`, the host-specific candidate routing and `dev-last-meeting-cp3` cache buster were removed. All hosts now use the existing production origin `https://nfl-games-app-main-362530996210.us-central1.run.app` and fixed `v2-calibration` buster. `gamelens.query-cache`, lifetimes, persistence filter, request/auth policies and Last Meeting presentation were preserved. Runtime files changed: `src/lib/api-origin.ts`, `src/lib/nfl-api.ts`, `src/App.tsx`; tests: `src/test/api-origin.test.ts`, renamed `src/test/api-origin-draft-host.test.tsx` to `src/test/api-origin-requests.test.tsx`, new `src/test/query-cache-persistence.test.tsx`; plus `AGENTS.md` and `roadmap.md`. `Matchup.tsx` and independent Admin Claim Health configuration were not edited.
+
+Lovable's returned draft receipt: 151/151 focused tests across seven files passed, including unchanged 16 Last Meeting tests. Full-suite before 342 passed/9 failed/24 unhandled errors; after 345 passed/9 failed/24 unhandled errors. Same nine failing test names and error source in `matchup-lens-continuity.test.tsx`; no additional failure. `oj typecheck -b --noEmit` and production build succeeded (existing chunk-size warning); platform build OK. All automated network calls mocked. Real App startup test rejected dev-version contents before display and subsequently persisted production response; provider tests retained fresh valid production cache and stale background refresh; auth gating, 401/403 and no-fallback behavior verified. Most persistence tests copy the filter; the real App startup test exercises actual wiring. No draft visual or real signed-in checks were run because the preview targets production. Old open tabs require reload; no cross-tab eviction or detection of manually mislabeled dev cache.
+
+Owner published the cleanup Dec 31 and confirmed on the actual domain: current `20261231_BAL@CIN` shows prior Oct 25, 2026 `20261025_CIN@BAL`, CIN 35–13 BAL (Baltimore); View game opens the matching final score. This is owner-observed live verification, not an independently repeated historical production request or an independently inspected Lovable publication SHA. No Lovable connector used for the cleanup review.
+
+**D — Approved temporary infrastructure cleanup:** Owner ran the Cloud CLI and supplied receipts. Seven of eight approved removals succeeded.
+
+| Resource | Disposition |
+| --- | --- |
+| Dev tags `last-meeting-cp2-baseline`, `last-meeting-cp2`, `last-meeting-cp2-candidate` | Removed; final traffic describe no longer lists them. |
+| `nfl-games-app-dev-lm-cp2-base-ce2bba2`, `nfl-games-app-dev-lm-cp2-ca5e73a` | Deleted; CLI success receipts. |
+| `nfl-games-app-dev-lm-cp2-cand-ce2bba2` | Defer. Direct deletion returned FAILED_PRECONDITION because it is latest-created; final describe confirms this, no tag and no default traffic. Do not deploy solely to delete it. |
+| Disabled triggers `last-meeting-cp2-pair` (`0fc56add-ed8b-4406-b8b8-4a9440971e2d`), `last-meeting-cp2-isolated` (`6a6bd6dc-8b5b-47ec-abdd-19f563c345d6`) | Deleted; CLI success receipts (global). |
+| Dev default and existing Claim Health tag | Retain; final describe shows 100% `nfl-games-app-dev-00160-gkt`, `claim-health-2026-3f4f` on `nfl-games-app-dev-00162-nec`. |
+| Artifact Registry dev digest `sha256:296dc0c9f24769a1bdf95dd334bb024e32e9520c84e95666834a983434d8c3b6` (tag `ce2bba2dbc6b05823642f68ad6edb1cee5a68abc`) | Retain while lone candidate references it. |
+| Artifact Registry dev digest `sha256:c21d95efa67b90b3be5a6d6f4023dfc37c62f69899c332f477127966d82223a4` (tag `last-meeting-ca5e73a`) | Defer. Initial regional revision scan associated it only with the removed CP2 revision; Cloud Run jobs/other dependencies have not been checked. |
+| Firebase authorized temporary preview domain | Defer; presence and continued need unverified. No Firebase change made. |
+| Six Analytics_dev copies, two 2026 schedule fixes and four scores, existing 2025 tables | Retain with explicit owner approval for offseason testing and improvement; point-in-time copies, not synchronized replicas. |
+
+Image repository: `us-central1-docker.pkg.dev/nfl-stream-406420/meow-main/dev`. No image deletions, production changes, additional deployments, data deletions or Firebase adjustments performed. Recheck image references (including jobs) after the next normal dev deployment and seek approval before any removal. Preserve rollback and existing production/pre-game and development traffic, historical receipts and frozen captures.
+
+**E — Closeout:** Documentation consolidated on main; final closeout records the observed production health and owner-confirmed browser validation plus the above deferred work. Branch retirement requires separate owner approval and a fresh ancestry comparison. The prior merge demonstrated no unmerged feature commits; no branch deletion performed in this closeout. Keep normal production monitoring, especially tonight's actual pregame captures and following grader. CP4 not authorized; it is separate from this released historical context.
+
 ### Checkpoint 4 — Add the verified pregame outcome
 
 - Read a small projection from the prior game’s verified report and canonical capture. Use the same evidence checks as Claim Health and compare its graded final score to the score shown in the card.
