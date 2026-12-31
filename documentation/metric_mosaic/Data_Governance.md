@@ -37,3 +37,7 @@ Record source commit, project/dataset/table, query, retrieval time, cohort/basis
 Research studies require a defined target, baseline, unit of analysis, selection/coverage, pregame-only inputs, later chronological test cohort, uncertainty, versioned results and explicit human review. No automated production adjustments in Metric Mosaic.
 
 References: [Original Matrix spec](../learning_lite/GameLens_Admin_Metric_Matrix_Spec.md), [Last Meeting governance](../last_meeting/Data_Governance.md), [Architecture](Architecture.md), [Sprint](Sprint.md).
+
+## MM-1 evidence update — December 31, 2026
+
+[Discovery](MM1_Discovery.md) and [receipts](MM1_Query_Receipts.md) verify zero duplicate report and claim groups, missing claim keys/paths, blank category/metric, source area conflicts, duplicate capture IDs or stored report hash mismatches; 47 exact pre-kickoff observed joins; 984 reconstructed rows with unknown original model/ruleset. About 40% of claims have no category, and summary proxy association is common. Preserve all explicit null buckets and do not infer historical category assignments. The source claim key can contain ‘missing’ despite a named proxy metric: no parsing or version joins based on key alone. Warehouse coverage and dated UI reconciliation are verified; new API regression and canonical snapshot rehash are not. The proposed research view cannot by itself guarantee frozen-result replay. Owner review required before MM-2.

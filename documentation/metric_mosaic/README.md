@@ -2,7 +2,7 @@
 
 **Started:** December 31, 2026 ET  
 **Working title:** Metric Mosaic (formerly Metric Matrix; Claim Compass was another suggested name).  
-**Status:** MM-0 complete; Christian approved proceeding to MM-1 read-only discovery on December 31, 2026 ET. No discovery results yet.  
+**Status:** MM-0 complete; MM-1 live read-only discovery completed December 31, 2026 ET; awaiting Christian’s review. MM-2 not authorized.  
 **Branch:** `metric-mosaic` from `main@5f02b1fec64dbf9d189e04d9a68a7b6cca715408`.  
 **Owner:** Christian / GameLens.
 
@@ -12,12 +12,14 @@ Learning Lite gave GameLens an enduring record of what its football claims were 
 
 The first release is an incremental improvement to the existing Admin screen, not a new dashboard or prediction model. Preserve current Core Area comparisons, week/phase selectors, weekly timeline, season totals, game navigation, and both game-level calibration matrices. Replace or reorganize the redundant Grade Breakdown within the selected area to support **Core Area → Category → Metric**; preserve grade details in the drilldown. Let the discovered evidence determine whether a category is actually meaningful.
 
-Example user workflow: select Offensive Output where the existing screenshot showed 304/457 (66.5%) versus 233/475 (49.1%) in Weeks 8–11 and 12–15; inspect Passing Game, Rushing Game, Offensive Rhythm and Team Discipline as available; select an attributed metric; review grades, evidence basis, and contributing games. The screenshot describes the owner's observed UI, not fresh warehouse verification. Its decline is a finding to investigate, not an algorithm diagnosis.
+Example user workflow: select Offensive Output where the existing screenshot showed 304/457 (66.5%) versus 233/475 (49.1%) in Weeks 8–11 and 12–15; inspect Passing Game, Rushing Game, Offensive Rhythm and Team Discipline as available; select an attributed metric; review grades, evidence basis, and contributing games. MM-1 independently reproduced the screenshot counts in BigQuery. No Team Discipline category was represented in the inspected evidence. Its decline is a finding to investigate, not an algorithm diagnosis.
 
 ## Start here
 
 | Document | Purpose |
 | --- | --- |
+| [MM-1 discovery results](MM1_Discovery.md) | Live evidence, reconciliation, lineage, roadmap recommendation and open questions |
+| [MM-1 query receipts](MM1_Query_Receipts.md) | Nine SELECT jobs, timings, bytes and reproducible SQL |
 | [Sprint](Sprint.md) | Checkpoints, approvals, test and release gates |
 | [Architecture](Architecture.md) | Existing sources, proposed data/API seams, persistence decision |
 | [Data governance](Data_Governance.md) | Grain, denominators, provenance, environment isolation and research rules |
@@ -28,7 +30,7 @@ Example user workflow: select Offensive Output where the existing screenshot sho
 
 - `GameLens.claim_health_games` stores game-level report context and nested claim associations including area, category, metric key, claim type, source path and grade. `GameLens.pregame_snapshots` preserves frozen observed evidence.
 - The claim extractor emits `metric_label` but the report does not persist it as a dedicated field; metric registry labels can be resolved for display with honest fallbacks.
-- The December 20 study found 3,501 claims across four areas for Weeks 7–14; 10 unique named metric keys, 755 claims without named metrics; Scoring Efficiency and Offensive Output each had four named metrics. Category coverage is not yet proven.
+- The December 20 study found 3,501 claims across four areas for Weeks 7–14; 10 unique named metric keys, 755 claims without named metrics; Scoring Efficiency and Offensive Output each had four named metrics. MM-1 now confirms category coverage: 11 named categories and 10 named metrics across the stored cohorts, with substantial unassigned category coverage.
 - Existing Admin Claim Health API serves period, week and game summaries; metric/category aggregation is not currently returned by the season service.
 - Historical enrichment closed with 855 reports, 807 reconstructed graded games, 48 unavailable and 24,274 graded claims. Reconstruction is not an original capture.
 

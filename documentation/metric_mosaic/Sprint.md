@@ -1,8 +1,8 @@
 # Metric Mosaic — Sprint
 
-**Date:** December 31, 2026 ET. **Status:** MM-0 closed; MM-1 read-only discovery authorized December 31, 2026 ET; no implementation authorized.
+**Date:** December 31, 2026 ET. **Status:** MM-0 closed; MM-1 discovery completed December 31, 2026 ET, awaiting owner review; no MM-2 or implementation authorized.
 
-## MM-0 — Scope and roadmap (current)
+## MM-0 — Scope and roadmap (closed)
 
 - [x] Product goal, working name, branch baseline, roadmap and governance documented.
 - [x] Christian approves MM-1 read-only discovery scope (December 31, 2026 ET); no data writes or implementation.
@@ -14,6 +14,13 @@ No source/data/build/frontend changes. Record approvals and receipts at each che
 Reproduce the documented December 20 study (2026 regular season Weeks 7–10 vs 11–14) and separately reconcile the current screenshot cohort (Weeks 8–11 vs 12–15) against existing Admin counts. Inventory full 2026 season and phase coverage, plus 2023–2025 reconstruction availability without pooling cohorts. Inspect exact stored `core_area`, `category`, `metric`, `claim_type`, `source_field_path`, `area_source`, grade and evidence fields; category blanks/unknowns, nested association conflicts, proxy/direct, multiple claims per game, unmapped registry keys. Compare Offensive Output and Scoring Efficiency (multi-metric) plus Defensive Control (narrow metric coverage). Check source access, duplicate identities, pending/unavailable, counts/rates, distinct games, capture provenance and label resolution. Inventory how stored model_version, ruleset_version, grading_version, capture_id, learning_run_id, payload_sha256 and lineage are populated and resolved across observed/reconstructed cohorts, seasons and model changes. Distinguish original predictor from reconstruction/evaluator version and current deployment; report missing/ambiguous version coverage, duplicates and key collisions. Review registry/feature and query versions as potential research identifiers. Trace at least one observed and one reconstructed game/claim to its source and propose linked run/result keys with explicit version separation. Use SELECT only; record query text, bytes, project/dataset, dates, scope and receipts; do not call historical /game routes casually because of legacy persistence behavior.
 
 **Exit:** exact area reconciliation including unavailable; meaningful category→metric examples or documented insufficiency; taxonomy/coverage and version/lineage matrix, sample counts and evidence basis, proposed key relationships with verified source-key availability and open gaps. Do not invent hierarchy or assign categories from current registry. If blocked, report blocked rather than pass. Christian reviews.
+
+### MM-1 review gate (December 31, 2026)
+
+- [x] Read-only source inspection and nine successful production SELECT queries; [findings](MM1_Discovery.md) and [receipts](MM1_Query_Receipts.md).
+- [x] Reconcile December 20 and screenshot cohorts; full season/phase evidence coverage; taxonomy, direct/proxy, missing metadata and identity checks; two live lineage traces.
+- [x] Product and governance review; recommended versioned query/view plus immutable research runs/results only when justified.
+- [ ] Christian reviews results, limitations and open questions and explicitly approves MM-2. No new tables/views, code, Lovable or deployment.
 
 ## MM-2 — Product, storage and API contract (planning)
 
