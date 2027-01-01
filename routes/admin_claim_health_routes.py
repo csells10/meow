@@ -26,8 +26,19 @@ def admin_claim_health_season():
     if game_id is not None and not re.fullmatch(r"[0-9]{8}_[A-Z0-9]+@[A-Z0-9]+", game_id):
         return jsonify(error="invalid_game_id"), 400
 
+    options = {}
+    if request.args.get("include") == "mosaic":
+        options["include_mosaic"] = True
+        for key in ("mosaic_profile_strength", "mosaic_outcome_confidence"):
+            value = request.args.get(key)
+            if value is not None and (len(request.args.getlist(key)) != 1
+                                      or not 1 <= len(value) <= 80 or value != value.strip()
+                                      or any(ord(char) < 32 or ord(char) == 127 for char in value)):
+                return jsonify(error="invalid_mosaic_filter", field=key), 400
+            options[key] = value
+
     try:
-        report = build_season_report(season, phase=phase, week=week, game_id=game_id)
+        report = build_season_report(season, phase=phase, week=week, game_id=game_id, **options)
     except Exception:
         current_app.logger.exception("Could not read GameLens season claim health")
         return jsonify(error="claim_health_query_failed"), 500

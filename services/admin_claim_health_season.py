@@ -4,7 +4,7 @@ from collections import defaultdict
 
 from google.cloud import bigquery
 
-from runtime_config import DEFAULT_PROJECT_ID
+from runtime_config import DEFAULT_PROJECT_ID, load_runtime_config
 
 
 REPORTS = f"{DEFAULT_PROJECT_ID}.GameLens.claim_health_games"
@@ -70,13 +70,22 @@ ORDER BY g.game_date, g.game_id
 """
 
 
-def _read_rows(season, phase, week, game_id):
+def _read_rows(season, phase, week, game_id, *, runtime=None):
+    query, project = REPORT_QUERY, DEFAULT_PROJECT_ID
+    if runtime is not None:
+        from services.metric_mosaic import approved_tables
+        tables = approved_tables(runtime)
+        for current, target in ((REPORTS, tables['REPORTS']),
+                                (SNAPSHOTS, tables['SNAPSHOTS']),
+                                (SCHEDULE, tables['SCHEDULE'])):
+            query = query.replace(f"`{current}`", f"`{target}`")
+        project = runtime.project_id
     params = [bigquery.ScalarQueryParameter(name, "STRING", value) for name, value in (
         ("season", season), ("phase", phase), ("week", week), ("game_id", game_id),
     )]
     config = bigquery.QueryJobConfig(query_parameters=params)
-    client = bigquery.Client(project=DEFAULT_PROJECT_ID, location="US")
-    return [dict(row) for row in client.query(REPORT_QUERY, job_config=config).result()]
+    client = bigquery.Client(project=project, location="US")
+    return [dict(row) for row in client.query(query, job_config=config).result()]
 
 
 def _rate(numerator, denominator):
@@ -186,8 +195,7 @@ def _scope_summary(entries):
     }
 
 
-def build_season_report(season, *, phase=None, week=None, game_id=None):
-    rows = _read_rows(season, phase, week, game_id)
+def _build_report_from_rows(season, rows, *, phase=None, week=None, game_id=None):
     if len({row["game_id"] for row in rows}) != len(rows):
         raise ValueError("Multiple report records for one scheduled game")
     if not rows:
@@ -226,3 +234,23 @@ def build_season_report(season, *, phase=None, week=None, game_id=None):
         {"season_phase": season_phase, "week_label": week_label, "summary": _scope_summary(week_entries)}
         for (season_phase, week_label), week_entries in weeks.items()
     ])
+
+
+def build_season_report(season, *, phase=None, week=None, game_id=None,
+                        include_mosaic=False, mosaic_profile_strength=None,
+                        mosaic_outcome_confidence=None):
+    if not include_mosaic:
+        rows = _read_rows(season, phase, week, game_id)
+        return _build_report_from_rows(season, rows, phase=phase, week=week, game_id=game_id)
+    # The opt-in legacy baseline and new projection must resolve the same environment.
+    # Never call the historical hardcoded-production path from a dev Mosaic request.
+    from services.metric_mosaic import attach_mosaic, read_mosaic_rows
+    runtime = load_runtime_config()
+    rows = _read_rows(season, phase, week, game_id, runtime=runtime)
+    report = _build_report_from_rows(season, rows, phase=phase, week=week, game_id=game_id)
+    if report is None:
+        return None
+    mosaic_rows = read_mosaic_rows(season, phase, week, game_id, runtime)
+    return attach_mosaic(report, rows, mosaic_rows, runtime,
+                         profile=mosaic_profile_strength, confidence=mosaic_outcome_confidence,
+                         game_id=game_id)
