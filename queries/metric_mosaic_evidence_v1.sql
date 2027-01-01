@@ -1,0 +1,67 @@
+-- metric_mosaic_evidence_v1: graded report grain (draft).
+-- Resolve only the three approved environment-bound identifiers in the service.
+-- Scope values are typed STRING query parameters; never interpolate user inputs.
+WITH mosaic_evidence AS (
+  SELECT
+    r.season, r.game_id, CAST(s.gameDate AS DATE) AS game_date,
+    TRIM(s.gameWeek) AS week_label,
+    SAFE_CAST(REGEXP_EXTRACT(s.gameWeek, r'[0-9]+') AS INT64) AS week_number,
+    IF(LOWER(TRIM(s.seasonType)) = 'postseason', 'postseason', 'regular') AS season_phase,
+    LOWER(TRIM(s.gameStatus)) AS game_status,
+    r.evidence, r.status AS stored_status,
+    LOWER(TRIM(r.model_result)) AS model_result,
+    r.predicted_team, r.actual_winner, r.final_away_total, r.final_home_total,
+    r.profile_type, r.profile_strength, r.outcome_confidence,
+    JSON_VALUE(r.payload_json, '$.matchup_lean.matchup_label') AS matchup_label,
+    r.grading_version, r.payload_sha256,
+    JSON_VALUE(r.lineage_json, '$.capture_id') AS capture_id,
+    JSON_VALUE(r.lineage_json, '$.model_version') AS model_version,
+    JSON_VALUE(r.lineage_json, '$.ruleset_version') AS ruleset_version,
+    JSON_VALUE(r.lineage_json, '$.learning_run_id') AS learning_run_id,
+    JSON_VALUE(r.lineage_json, '$.builder_source_sha256') AS builder_source_sha256,
+    c.captured_at, c.scheduled_kickoff,
+    IF(r.evidence = 'observed', COALESCE(
+      c.capture_id IS NOT NULL
+      AND c.model_version = JSON_VALUE(r.lineage_json, '$.model_version')
+      AND c.ruleset_version = JSON_VALUE(r.lineage_json, '$.ruleset_version')
+      AND c.learning_run_id = JSON_VALUE(r.lineage_json, '$.learning_run_id'), FALSE),
+      TRUE) AS lineage_ok,
+    COUNT(*) OVER (PARTITION BY r.season, r.game_id) AS identity_count,
+    ARRAY(
+      SELECT AS STRUCT core_area,
+        IF(NULLIF(TRIM(category), '') IS NULL, NULL, category) AS category_key,
+        IF(NULLIF(TRIM(metric), '') IS NULL, NULL, metric) AS metric_key,
+        CASE
+          WHEN NULLIF(TRIM(metric), '') IS NULL THEN 'no_metric'
+          WHEN claim_type IN ('metric_highlight', 'team_comparison_metric') THEN 'direct_metric'
+          WHEN claim_type IN ('category_summary', 'core_area_summary') THEN 'summary_proxy'
+          ELSE 'other_metric_association'
+        END AS association,
+        validation_result, COUNT(*) AS claim_count
+      FROM UNNEST(r.claims)
+      GROUP BY core_area, category_key, metric_key, association, validation_result
+    ) AS grade_groups,
+    ARRAY(
+      SELECT AS STRUCT claim_key, claim_text, claim_type, core_area,
+        category, metric, source_field_path, area_source, source_core_area,
+        validation_result, actual_gap
+      FROM UNNEST(r.claims)
+      WHERE @game_id IS NOT NULL
+      ORDER BY core_area, claim_key
+    ) AS claim_details
+  FROM `{{REPORTS}}` r
+  JOIN `{{SCHEDULE}}` s
+    ON r.game_id = s.gameID AND r.season = CAST(s.season AS STRING)
+  LEFT JOIN `{{SNAPSHOTS}}` c
+    ON r.evidence = 'observed'
+    AND r.game_id = c.game_id
+    AND JSON_VALUE(r.lineage_json, '$.capture_id') = c.capture_id
+    AND r.payload_sha256 = c.payload_sha256
+    AND c.capture_status = 'captured'
+    AND c.captured_at < c.scheduled_kickoff
+  WHERE r.season = @season AND r.status = 'graded'
+    AND LOWER(TRIM(s.seasonType)) IN ('regular season', 'postseason')
+    AND (@phase IS NULL OR @phase = IF(LOWER(TRIM(s.seasonType)) = 'postseason', 'postseason', 'regular'))
+    AND (@week IS NULL OR LOWER(TRIM(s.gameWeek)) = LOWER(@week))
+    AND (@game_id IS NULL OR r.game_id = @game_id)
+)
