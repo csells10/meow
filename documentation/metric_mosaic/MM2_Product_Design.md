@@ -1,0 +1,110 @@
+# MM-2 — Product, design and read-only contract review
+
+**Date:** December 31, 2026 ET  
+**Status:** Planning authorized by Christian; completed draft for owner review. **MM-2 not approved/closed; MM-3 not authorized.**  
+**Baseline:** `metric-mosaic@8c13115f6777b1870220ccdedcb3e9ccfae5248b` (verified branch head at start).  
+**Scope:** documentation only. No source changes, cloud queries or objects, Lovable contact, deployment, or change to existing production workflows.
+
+## Decision summary
+
+The product and data governance agents independently reviewed the six pinned Metric Mosaic documents, the existing Matrix spec, and relevant season API/source contracts. Our recommendation is **A — Grouped comparison table**, an incremental replacement of the redundant selected-area Grade Breakdown. The owner has not chosen a design. The previous MM-1 illustration is explicitly not approved.
+
+Keep the mission **Group → Identify → Investigate**. Use a reusable, versioned SELECT/query module (not a database view or table) on canonical stored reports, with an opt-in additive contract on the existing admin endpoint. Drill through the existing timeline to a contributing week and then game. Defer all physical research infrastructure, findings journal, automatic capture and algorithm changes. This proposal supersedes older broader research architecture for V1, not the historical evidence.
+
+## 1. Existing experience and protected seams
+
+The [original Matrix spec](../learning_lite/GameLens_Admin_Metric_Matrix_Spec.md) documented the current Grade Breakdown repeating the existing area comparison and weekly trend, identifying a decline without showing its football composition. MM-1 Q2/Q6 reproduced its dated screenshot counts exactly. The original December 20 WEBP screenshots were requested from Library but pixels/text were unavailable; the December 31 illustrative designs are proposals, not the live UI. Review is grounded in the documented UX and pinned API, not a fresh authenticated visual/API regression. No Lovable access.
+
+- Retain season totals, regular/postseason and comparison selectors, four Core Area comparison rows as selection, current weekly timeline and week/game navigation, calibration matrices, and existing admin access.
+- Replace the selected-area Grade Breakdown, not the whole page; maintain grade counts in detail. No separate dashboard or navigation entry.
+- Existing GET `/admin/gamelens/claim-health/season` uses `require_admin_auth`; defaults to 2026, currently rejects seasons earlier than 2026; phase + week together or game_id, not both. Season returns summaries and weeks; week returns summaries and games; game returns claims. Legacy run_id-based route untouched. Warehouse coverage back to 2023 does not authorize widening this route or UI.
+- No public matchup endpoint for investigation; use existing Admin game detail and its established game navigation, especially avoiding legacy read routes with potential writes.
+
+## 2. Verified design dataset
+
+2026 regular season; compare Weeks 8–11 vs 12–15. Source [MM-1 discovery §2](MM1_Discovery.md), Q2/Q6 [receipts](MM1_Query_Receipts.md). Rates from exact counts, rounded one decimal; delta calculated from unrounded rates. Claims are not independent picks.
+
+| Stored path | Earlier held / eligible (games) | Later held / eligible (games) | Earlier → later | Delta pp |
+| --- | ---: | ---: | ---: | ---: |
+| Offensive Output | 304/457 (56) | 233/475 (61) | 66.5% → 49.1% | -17.5 |
+| Offensive Rhythm | 112/151 (56) | 68/154 (61) | 74.2% → 44.2% | -30.0 |
+| ↳ First Down Rate | 57/79 (52) | 31/83 (55) | 72.2% → 37.3% | -34.8 |
+| ↳ Yards Per Play | 55/72 (50) | 37/71 (49) | 76.4% → 52.1% | -24.3 |
+| Rushing Game / Yards Per Rush | 58/91 (53) | 45/100 (55) | 63.7% → 45.0% | -18.7 |
+| Passing Game / Yards Per Pass | 70/103 (55) | 57/103 (56) | 68.0% → 55.3% | -12.6 |
+| No assigned category | 64/112 (56) | 63/118 (59) | 57.1% → 53.4% | -3.8 |
+
+Area grade totals: earlier 304 held, 134 missed, 19 mixed, 0 unavailable; later 233 held, 200 missed, 42 mixed, 0 unavailable. Evidence: earlier 457 reconstructed/0 saved pregame; later 240 reconstructed/235 saved pregame. This is a descriptive mixed-evidence comparison, not proof of a predictor or algorithm regression. Exact parent totals reconcile; distinct games are non-additive across siblings. Neither Team Discipline nor arbitrary registry metrics can be fabricated. Approximately 40% of all stored claims lack category; that bucket can contain named direct/proxy metrics and no-metric claims, and must remain expandable. The Q6 receipt supplies nested groups; no invented weekly time series, game rows, or Offensive Rhythm direct/proxy counts.
+
+## 3. Three compact concepts (unapproved wireframes)
+
+All concepts keep the same page shell, period selection, area comparison and one timeline. They use the same verified dataset; differences are presentation and navigation only.
+
+### A — Grouped comparison table (recommended)
+
+Replace Grade Breakdown with one compact table. Default category rows collapsed, named categories ordered by signed worsening change, null category last. Expand one category inline; reveal exact child metrics; select metric to focus details and existing timeline (with return to area). Example expanded state:
+
+| Category / Metric | W8–11 | W12–15 | Change |
+| --- | ---: | ---: | ---: |
+| ▾ Offensive Rhythm | 74.2% · 112/151 | 44.2% · 68/154 | -30.0 pp |
+|    First Down Rate | 72.2% · 57/79 | 37.3% · 31/83 | -34.8 pp |
+|    Yards Per Play | 76.4% · 55/72 | 52.1% · 37/71 | -24.3 pp |
+| ▸ Rushing Game | 63.7% · 58/91 | 45.0% · 45/100 | -18.7 pp |
+| ▸ Passing Game | 68.0% · 70/103 | 55.3% · 57/103 | -12.6 pp |
+| ▸ No assigned category | 57.1% · 64/112 | 53.4% · 63/118 | -3.8 pp |
+
+Best at preserving context and comparing siblings. Least new UI; compact initial state. Highlight with restrained red/green and explicit signed text, never color only. Selected child detail contains grade counts, distinct games, evidence and attribution; no duplicated chart or cards. Sort by delta, not causal contribution; unknown delta goes last among named rows.
+
+### B — Breadcrumb explorer
+
+`Offensive Output › Offensive Rhythm › First Down Rate` with a visible Back/area control. At area level, show four paired earlier/later horizontal bars labeled with rates **and held/eligible**. Clicking Offensive Rhythm replaces the panel with only First Down Rate (72.2→37.3%, 57/79→31/83) and Yards Per Play (76.4→52.1%, 55/72→37/71); retained timeline follows selection. Clean narrow-screen focus, but earlier sibling context requires a back action.
+
+### C — Side-by-side focus
+
+Left: category list with compact divergent delta bars on a common scale (Offensive Rhythm -30.0; Rushing -18.7; Passing -12.6; No assigned category -3.8 pp). Explicit selected category. Right: rate/count table for selected category's First Down Rate and Yards Per Play. One shared detail region below; timeline remains current. Fast desktop scanning but takes more horizontal space; stack on narrow screens. Adds layout complexity compared with A.
+
+## 4. Investigation behavior (same across concepts)
+
+1. Select period and area using existing controls. Category and metric selection are scoped stored keys, not guessed categories. Show comparisons with counts. The UI should preserve the selected range while drilling back/up.
+2. Selected group shows grade totals and distinct games for each period; compact evidence mix (Saved pregame, Reconstructed, Unavailable/Unknown if appropriate); direct metric / summary association / broader claims / unknown surface as appropriate. Detail can expose exact version mix without technical noise in primary rows.
+3. Existing weekly timeline temporarily focuses chosen path using verified weekly subgroup counts, with explicit label and Back to area; no second timeline. Pick a week to see existing game rows filtered to contributing games for that path; prioritize missed counts, then date/game ID deterministically. Display matching eligible/held/missed/mixed/unavailable counts and evidence marker. Optional local Missed-only toggle, not a new backend filter. V1 requires choosing a week, not a season-wide game search or text export.
+4. Open existing Admin game detail with exact selected path and optional missed-only filter. Show claim text, stored grade, type/attribution and actual direction/gap **if available**, not fabricated absolute postgame metric values. An expandable Evidence details area exposes exact stored lineage and source identifiers. Provide a return link preserving scope and scroll. A category/metric absent after season/phase/range changes resets to a valid parent with clear state.
+
+**Real claim trace example, separate from Offensive Rhythm:** Scoring Efficiency / Drive Conversion / Third Down %: 58/103 vs 51/105 (56.3% → 48.6%, -7.7 pp) in the same periods. MM-1 Q9 verified `20261213_CHI@MIA`: category_summary, validated, Saved pregame, source `matchup_breakdown.category_summaries[0]`, capture `capture_ee4063f6f15a142c81f6dbc0` at 17:02:01.412986 UTC before 18:00 UTC kickoff, captured_v1, matching source hash and exact model/ruleset. It is a named summary association, not direct. Separate retrospective control `20230924_IND@BAL` same category/metric, mixed, reconstructed, no original model/capture, historical_v1; outside current comparison and 2026+ Admin scope. The stored claim keys have a 'missing' metric token despite attributed metric, so never parse a key for category/metric. The actual chosen game list and exact subgroup evidence/attribution figures will come from MM-3 contract verification, not these examples.
+
+Accessibility: keyboard-operable rows and disclosure controls; explicit expand/collapse and selection, signed arrow/text plus color, no hover-only meaning. On mobile stack rate/count groups and preserve hierarchy. No invented rate when one period has no eligible evidence: use dash, not 0%. True zero is positive eligible and zero validated. No rank/significance assertions on sparse cohorts; display sample sizes. Legacy payload without mosaic leaves current Grade Breakdown intact; isolated loading/error states cannot break calibration or navigation.
+
+## 5. Minimal API proposal (not implemented)
+
+Use existing season/week/game GET with opt-in `include=mosaic` (proposed). Without the flag retain current fields, behavior and response semantics. Same admin authorization, season/phase/week/game validation and scope; no new service, route, view, table or scheduler. One reusable read-only SQL projection, versioned alongside service logic, unnests stored graded claims, groups by stored hierarchy and relevant surface/evidence/version, then derives parent counts without multiplication. Use current schedule/status logic and existing report/snapshot contract; enforce exact lineage join before describing observed as Saved pregame, no write. Existing code hardcodes production datasets; new opt-in path must explicitly bind matching runtime datasets and schedule and fail closed rather than silently read production through dev. Confirm dev parity before testing; no broadened data sources without owner approval. Legacy behavior unchanged outside gated opt-in.
+
+**Proposed placement and fields:**
+
+- Season response: top-level `mosaic.contract_version = "metric_mosaic_v1"`, version dictionary (if needed for compactness), and new `weeks[].mosaic.areas[]` hierarchy keyed to each existing week. Each area contains categories, each category metrics, including explicit null buckets. Period aggregates calculated from exact integer counts across disjoint selected weeks; no extra custom-range endpoint.
+- Week response: top-level `mosaic` contract metadata, `mosaic.areas[]` hierarchy for that week; each existing `games[].mosaic.areas[]` compact nested per-game grade counts/association where needed to filter and sort contributors. Return only one selected week, no one-request-per-game fan-out.
+- Game response: `game.mosaic.evidence_identity` for report/source versions and lineage; extend existing `game.claims[]` with nullable stored `category_key`, `metric_key`, `metric_label`, `claim_type`, `association_kind`, `source_field_path`, `source_core_area`, `area_source`, and available claimed_team/side, actual_team/side, actual_gap, actual_gap_bucket. Preserve existing claim_id, core_area, claim_text, grade; details on demand only.
+- A hierarchy node has `area` (stored core_area) or `category_key` / `metric_key` (null or exact stored string), `label`, `counts`, independently counted `distinct_games`, `evidence_counts`, `association_counts`, and compact `version_counts` keyed by exact lineage tuple/ref. Counts everywhere are JSON integers, not formatted strings. `counts = {validated, not_validated, neutral_mixed, unavailable, total, eligible, validation_rate}`; rates decimal 0–1 or null. Breakdown counts are claim counts (not game/pick counts); preserve grade splits per evidence/association where needed for investigation. Each version entry reports claim count, exact record IDs/tuple (directly or dictionary reference), and distinct games if provided; never add games across overlapping versions/siblings.
+- Stored null category → No assigned category; stored null metric → No assigned metric; unknown stored strings remain exact keys with raw-label fallback. Distinguish explicit null bucket from absent/wildcard selection, and missing row in one comparison period from true 0%. Registry label is display only, not historical reclassification.
+- Association: `direct_metric` if named metric and metric_highlight/team_comparison_metric; `summary_proxy` if named metric and category_summary/core_area_summary; `broader_claim` for known group/profile/no-metric surfaces; unexpected named/type combination `unknown` (visible, not silently recoded). A named team_comparison_metric remains under null category if stored that way. Count each claim once per path, no duplicated proxy facts.
+- Lineage tuple: evidence, original model_version, ruleset_version, grading_version, reconstruction builder_source_sha256, and source learning_run_id where present. Exact values or null; distinguish recorded technical identifiers from algorithm revision, unknown != current. Detail identity: environment and season/game_id plus stored claim_key (existing claim_id), payload_sha256, source path, evidence, exact grading and version lineage, capture_id/time/kickoff if verified. Original observed capture strict match game+capture+payload hash, captured status, pre-kickoff, consistent original model/ruleset/learning run. Reconstructed has no original capture/model; builder hash is not full feature/dependency identity. An observed source can be historical_v1. Current unique report key (environment, season, game_id) identifies the accepted report, not an immutable version across regrading; payload hash alone is NOT grade revision identity. For future exact replay, separately approve immutable report/grade/lineage fingerprint and membership. No research run/result schema in V1.
+- **Denominator:** eligible = validated + not_validated + neutral_mixed; total = eligible + unavailable. Invalid grade is error. Graded reports only as current area contract; preserve pending/unavailable game coverage separately. Sum integers before computing ratios/delta pp; no mean of percentages. Each group counts distinct games independently; only sum counts for the same path across disjoint weeks after schedule uniqueness. Claim validation is not winning-pick accuracy. Default all-evidence as today with conspicuous composition; no causal inference or same-version model evaluation.
+
+## 6. MM-3 acceptance planning (not executed or authorized)
+
+- Reuse existing row query and aggregate projection where feasible: one bounded query per requested scope, no N+1 or full season text. Existing season route must remain compatible; legacy pilot unchanged. Test auth before reads, invalid scope & 2026+ guard, schedule/phase identity, existing area/calibration/navigation fields and old-client fallback.
+- Fixtures: exact MM1 Q2/Q6 Offensive Output and Defensive Control, 11 categories/10 metrics inventory context, absent/unknown nulls, one-window-only metric, zero eligible vs true zero, invalid grades, duplicate game/claim/snapshot linkage, no category named direct metrics, proxy with 'missing' claim key token, mixed evidence/version, observed historical_v1 vs captured_v1, unknown original version, pending/unavailable, nonadditive distinct games; verify children independently sum to parent grade totals.
+- Dev parity and fully qualified table binding must be confirmed first; don't modify canonical reports, frozen snapshots, grading, schedule, pregame or Last Meeting. No changes to normal production route without approved release.
+- Proposed practical budget (not measured): aim for one read query per opted-in scope, never more than two bounded SELECTs, no N+1 or season claim text. Incremental JSON <= 512 KiB season / 128 KiB week / 32 KiB game, incremental query bytes <= 50 MB processed and <= 60 MB displayed billed; compare actual bytes/cost and warm p50/p95 latency to paired unchanged endpoint; seek review if warm p95 adds >2 seconds. Q6 processed 1.86 MB, displayed 20 MB billed, 1s; Q4 443.58 KB/20 MB/204 ms. Measure actual with 5–10 representative warm dev season/week/game requests and record cold separately; adjust only with evidence and owner consent. No materialization until a demonstrated need.
+- MM-1 did not run fresh authenticated API regressions, exact snapshot canonicalization rehash, complete feature/dependency version or leakage audit. These remain limitations; no claims of new tests passing in MM-2.
+
+## 7. Owner review — STOP
+
+Requested decisions:
+1. **Visual direction:** A (recommended; expandable table), B (breadcrumb), C (split focus) or revision. No design has been approved.
+2. **Investigation:** Keep selected subgroup → existing weekly timeline → week → contributing games → claims? This is the smallest useful drilldown; no custom range game list in V1.
+3. **Default evidence:** all evidence (as current) with visible mix and version details, no default observed-only filtering. No extra filter requested for V1.
+4. Confirm minimal opt-in GET/query contract and proposed performance guardrail. Exact contract field names proposed above; no changes until approval.
+
+Defer broad research experiments, physical objects, automatic findings or new features. If the owner prefers different visual details (spacing, accents, selection, ordering), revise this checkpoint rather than start MM-3. The approval and authorization to begin MM-3 must be explicit.
+
+**Agents:** Product design recommended A to preserve parent context and simplify mobile; governance recommended opt-in additive query-only contract and scope-based drilldown, exact identity and independent denominators. Both reviews are advisory; no source, data, Lovable, operational or implementation actions performed.

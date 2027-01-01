@@ -1,6 +1,6 @@
 # Metric Mosaic — Data governance
 
-**Status:** MM-1 approved, MM-2 planning pending. No data changes authorized.
+**Status:** MM-1 approved, MM-2 contract planning drafted; pending owner review. No data changes authorized.
 
 ## Ownership, identity and hierarchy
 
@@ -55,3 +55,8 @@ Christian approved MM-1 and the revised, deliberately smaller product direction:
 - The illustrative interface shown during review was not selected/approved. MM-2 must explore the compact grouped diagnostic within the existing page and obtain owner's approval before implementation. No MM-2 design work or implementation initiated by this approval record.
 
 This decision supersedes the earlier broad research-platform proposal for initial scope; historical query receipts and versioned research possibilities remain documented for later reference. Preserve Learning Lite, Last Meeting and existing calibration views. No cloud/database, code, Lovable or deployment changes authorized.
+
+
+## MM-2 governance review — December 31, 2026
+
+See [MM-2 product/design review](MM2_Product_Design.md#5-minimal-api-proposal-not-implemented) for the proposed query-only field contract, strict observed lineage match, exact version tuples, nonadditive distinct-game counts, claim association rules and explicit null buckets. Current accepted report locator is environment + season + game_id, with claim_key scoped within it; retain available exact capture, grade, version, hash and path. No immutable replay or research-run storage promised. Default comparison remains descriptive mixed evidence with composition visible; never claim same-model effect. Existing Admin scope and protected workflows stay unchanged. Owner review required before MM-3; no data objects or code changes authorized.

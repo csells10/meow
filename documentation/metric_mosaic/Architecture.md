@@ -1,6 +1,6 @@
 # Metric Mosaic — Architecture proposal
 
-**Status:** MM-1 approved; narrow diagnostic scope, no schema or code changes approved. MM-2 planning not started.
+**Status:** MM-1 approved; narrow diagnostic scope, no schema or code changes approved. MM-2 planning drafted; pending owner review.
 
 ## Reuse first
 
@@ -73,3 +73,8 @@ Christian approved MM-1 and the revised, deliberately smaller product direction:
 - The illustrative interface shown during review was not selected/approved. MM-2 must explore the compact grouped diagnostic within the existing page and obtain owner's approval before implementation. No MM-2 design work or implementation initiated by this approval record.
 
 This decision supersedes the earlier broad research-platform proposal for initial scope; historical query receipts and versioned research possibilities remain documented for later reference. Preserve Learning Lite, Last Meeting and existing calibration views. No cloud/database, code, Lovable or deployment changes authorized.
+
+
+## MM-2 proposed narrow contract — December 31, 2026
+
+See [MM-2 product/design review](MM2_Product_Design.md#5-minimal-api-proposal-not-implemented) for proposed exact field placement, scope, identity and performance acceptance. Prefer a reusable versioned SELECT in existing Admin service, opt-in `include=mosaic` on the current season/week/game GET, weekly hierarchy and week-scoped contributors, no new physical/logical objects, no research-run infrastructure. Legacy contracts and production workflows remain unchanged. This is a planning recommendation, not an approved implementation. Owner review required before MM-3.

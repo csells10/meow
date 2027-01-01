@@ -2,7 +2,7 @@
 
 **Started:** December 31, 2026 ET  
 **Working title:** Metric Mosaic (formerly Metric Matrix; Claim Compass was another suggested name).  
-**Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET. Revised scope: Group → Identify → Investigate. MM-2 design has not begun; separate authorization required.  
+**Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET. Revised scope: Group → Identify → Investigate. MM-2 product/design/contract planning authorized and drafted for owner review; no visual direction approved and MM-3 not authorized.  
 **Branch:** `metric-mosaic` from `main@5f02b1fec64dbf9d189e04d9a68a7b6cca715408`.  
 **Owner:** Christian / GameLens.
 
@@ -18,6 +18,7 @@ Example user workflow: select Offensive Output where the existing screenshot sho
 
 | Document | Purpose |
 | --- | --- |
+| [MM-2 product & contract review](MM2_Product_Design.md) | Three grounded design concepts, recommended grouped table, opt-in read-only contract, approval questions |
 | [MM-1 discovery results](MM1_Discovery.md) | Live evidence, reconciliation, lineage, roadmap recommendation and open questions |
 | [MM-1 query receipts](MM1_Query_Receipts.md) | Nine SELECT jobs, timings, bytes and reproducible SQL |
 | [Sprint](Sprint.md) | Checkpoints, approvals, test and release gates |
@@ -57,4 +58,4 @@ This decision supersedes the earlier broad research-platform proposal for initia
 
 ## Work authorization
 
-This branch contains planning documentation only. Christian authorized the MM-1 SELECT-only discovery scope; no code, schema, table/view, IAM, job, schedule, build, deployment or Lovable changes are authorized. MM-2 and later checkpoints require Christian's explicit approval. Reassess current main and production state before implementation. Christian owns Lovable communications/publication.
+This branch contains planning documentation only. MM-1 SELECT-only discovery is closed. Christian authorized MM-2 product, design and contract planning on December 31, 2026; the [review](MM2_Product_Design.md) is pending his explicit approval. No code, schema, table/view, IAM, job, schedule, build, deployment or Lovable changes are authorized. MM-3 and later require separate explicit approval. Reassess current main and production state before implementation. Christian owns Lovable communications/publication.

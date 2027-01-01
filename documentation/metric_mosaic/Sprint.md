@@ -1,6 +1,6 @@
 # Metric Mosaic — Sprint
 
-**Date:** December 31, 2026 ET. **Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET; revised scope Group → Identify → Investigate. No MM-2 design or implementation authorized yet.
+**Date:** December 31, 2026 ET. **Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET; revised scope Group → Identify → Investigate. MM-2 product/design/contract planning authorized and drafted; owner review pending. No implementation authorized.
 
 ## MM-0 — Scope and roadmap (closed)
 
@@ -21,7 +21,7 @@ Reproduce the documented December 20 study (2026 regular season Weeks 7–10 vs 
 - [x] Reconcile December 20 and screenshot cohorts; full season/phase evidence coverage; taxonomy, direct/proxy, missing metadata and identity checks; two live lineage traces.
 - [x] Product and governance review; recommended versioned query/view plus immutable research runs/results only when justified.
 - [x] Christian reviews MM-1 results and approves the revised simpler direction (Group → Identify → Investigate). No new tables/views, code, Lovable or deployment.
-- [ ] Separate authorization to begin MM-2 planning; illustrative design was not approved.
+- [x] Christian separately authorized MM-2 planning December 31, 2026; illustrative design was not approved.
 
 ## Owner decision — MM-1 approved (December 31, 2026 ET)
 
@@ -43,7 +43,15 @@ With actual discovery results, present two compact designs within the selected a
 
 Plan reusable SELECT over canonical evidence, with a logical view only if justified by the small diagnostic. Preserve version identity and uniqueness/referential checks; unknowns never substitute for current model. Defer physical research tables, experiments, automated findings capture and scheduled builders until a demonstrated need and separate approval. Do not require Christian to manually maintain a findings log. Set exact API fields, unknowns, grain, scope, evidence rules, compatibility and measured performance budget. No code or Lovable contact. 
 
-**Exit:** Christian approves wireframe, hierarchy, minimum useful drilldown, minimal read-only query/API design and explicit backend boundaries. No research-run schema is required for this scope.
+**Review checkpoint (December 31, 2026):** [MM-2 design and contract review](MM2_Product_Design.md). Product and governance agents recommend grouped expandable table and existing week/game drilldown with opt-in query-only contract. B breadcrumb and C split focus remain alternatives; no owner selection yet.
+
+- [x] Review pinned six documents, existing documented UX and API/source constraints; no repeated live discovery.
+- [x] Present three grounded visual directions; preserve existing core comparisons, timeline, navigation and calibration.
+- [x] Draft minimal query-only additive contract, provenance and identity rules, acceptance tests and provisional budgets.
+- [ ] Christian selects/revises visual direction, confirms drilldown/default evidence and approves contract.
+- [ ] Explicit owner approval to close MM-2 and authorize MM-3.
+
+**Exit:** Christian approves wireframe, hierarchy, minimum useful drilldown, minimal read-only query/API design and explicit backend boundaries. No research-run schema is required for this scope. Stop here until approved.
 
 ## MM-3 — Backend/data implementation and isolated dev verification (separate approval)
 
