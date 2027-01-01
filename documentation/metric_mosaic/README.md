@@ -2,7 +2,7 @@
 
 **Started:** December 31, 2026 ET  
 **Working title:** Metric Mosaic (formerly Metric Matrix; Claim Compass was another suggested name).  
-**Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET. Revised scope: Group → Identify → Investigate. MM-2 approved/closed January 1, 2027 ET after documentation completion; refined responsive hybrid, category/metric map, profile/confidence and Matchup Read performance. MM-3 preflight and approved dev evidence refresh completed January 1, 2027 ET; graded report coverage aligned, residual schedule-only differences under review; no backend implementation begun.  
+**Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET. Revised scope: Group → Identify → Investigate. MM-2 approved/closed January 1, 2027 ET after documentation completion; refined responsive hybrid, category/metric map, profile/confidence and Matchup Read performance. MM-3 preflight and approved dev evidence refresh completed January 1, 2027 ET; graded report coverage aligned, residual schedule-only differences under review. MM-3.2 graded projection A–D verified; MM-3.3 approved dev-only research view created and actual-view checks (E1–E6/F) passed. MM-3.4 additive direct-query backend integration next; no deployment or production view.  
 **Branch:** `metric-mosaic` from `main@5f02b1fec64dbf9d189e04d9a68a7b6cca715408`.  
 **Owner:** Christian / GameLens.
 
@@ -19,6 +19,8 @@ Example user workflow: select Offensive Output where the existing screenshot sho
 | Document | Purpose |
 | --- | --- |
 | [MM-3 Preflight](MM3_Preflight.md) | Schema/coverage receipts, approved dev-only refresh and remaining schedule review |
+| [MM-3 query reconciliation](MM3_Query_Reconciliation.md) | A–D graded evidence projection, hierarchy, cohorts, detail/provenance and receipts |
+| [MM-3 view evaluation](MM3_View_Evaluation.md) | E1–E6 exact scope comparison, approved dev view creation, F actual-view verification and decision |
 | [Future Uses & Research Wishlist](Future_Uses.md) | Potential diagnostic research, automation, model/calibration studies and optional future persistence; not V1 gates |
 | [MM-2 Matchup Read verification](MM2_Matchup_Read_Verification.md) | Owner-run focused SELECTs; 1,032 complete graded rows, exact label reconciliation and weekly/season outcomes |
 | [MM-2 product & contract review](MM2_Product_Design.md) | Three grounded design concepts, recommended grouped table, opt-in read-only contract, approval questions |
