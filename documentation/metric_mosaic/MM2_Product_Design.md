@@ -120,3 +120,29 @@ Christian prefers the expandable hierarchy from A and compact paired comparison 
 - Explain/rename “No assigned category”: it is the stored null category bucket, **not a football fundamental and not a missing metric**. Source surfaces such as team_comparison_metric may store area + metric without category; core_area_summary may have a named proxy without category, and broader group claims can have neither. Recommend a separated row labeled “Uncategorized claims” with short explanation, still expandable to stored named metrics and “No assigned metric”. Do not move the uncategorized First Down Rate rows into Offensive Rhythm or double count them. Verified W8–11→W12–15 group is 64/112→63/118, with First Down Rate 13/22→7/17, Yards Per Pass 9/13→8/14, Yards Per Play 5/8→4/7, Yards Per Rush 4/13→10/21, and no metric 33/56→34/59. This is expected stored attribution, not evidence of corrupt data; preserve exact rollup.
 
 **Review still open:** visual hybrid refined, denominator intent and final evidentiary cue are discussion items. No code, data objects, Lovable contact, deployment or MM-3 authorization. The prior concept alternatives remain historical planning evidence.
+
+
+## 9. Metric map and matchup-profile refinement — January 1, 2027 ET (review only)
+
+Christian wants a visible metric map across available stored associations, not a hidden uncategorized message, and wants to count uncategorized metric-associated claims. Preserve category/metric drilldown and introduce a compact **By category | By metric** toggle within the same selected-area diagnostic; no new dashboard. The metric map groups by area + exact stored metric across all category buckets including null, with a final explicit No assigned metric row. Selecting a metric shows its contributing category/uncategorized associations (plus direct vs summary attribution on demand) and the same week → game → claim path. Distinguish this from a full registry inventory: absence of a stored claim is not zero performance; an unrepresented registry metric may be shown as no eligible claim only after an explicit coverage design decision. No category remapping or duplication; category and metric views are alternative projections of the same canonical claims, not additive totals across views.
+
+### Reconciled illustrative metric map from MM-1 Q6
+
+2026 regular season, Offensive Output, W8–11 vs W12–15. Combined named-category and uncategorized stored associations; all counts are summed from verified disjoint category buckets. Rates and pp changes calculated from raw counts; no newly executed warehouse queries.
+
+| Stored metric | Earlier held/eligible | Later held/eligible | Change pp |
+| --- | ---: | ---: | ---: |
+| First Down Rate | 70/101 (69.3%) | 38/100 (38.0%) | -31.3 |
+| Yards Per Play | 60/80 (75.0%) | 41/78 (52.6%) | -22.4 |
+| Yards Per Rush | 62/104 (59.6%) | 55/121 (45.5%) | -14.2 |
+| Yards Per Pass | 79/116 (68.1%) | 65/117 (55.6%) | -12.5 |
+| No assigned metric | 33/56 (58.9%) | 34/59 (57.6%) | -1.3 |
+| **Area total** | **304/457 (66.5%)** | **233/475 (49.1%)** | **-17.5** |
+
+First Down Rate drilldown: Offensive Rhythm association 57/79 (72.2%) → 31/83 (37.3%), -34.8 pp; uncategorized association 13/22 (59.1%) → 7/17 (41.2%), -17.9 pp. Owner correctly noticed the uncategorized association had a higher later rate and a smaller decline; it had a lower earlier rate and materially fewer claims. This is descriptive, with differing surfaces, sample sizes and evidence mix; not proof that uncategorized claims are intrinsically or statistically better. Count all stored associations and investigate differences, not infer category membership from the metric name. Distinct games across category buckets overlap; they cannot be derived by summing the existing distinct-game counts. Proposed contract refinement: for the metric-first view derive exact area+metric integer counts (can roll up the disjoint category counts) and independently deduplicated distinct game counts at that grain from the same per-game canonical projection; retain evidence, attribution and exact version counts. No extra service, materialization or duplicate ledger.
+
+### Matchup profile analysis — explicit open product decision
+
+Christian specifically wants Strong Profile and other matchup profile contexts not forgotten. Preserve it as a named next analytical dimension: **By category / By metric × selected matchup profile cohort**. Stored report profile_type/profile_strength fields exist; exact label semantics, coverage, reconstructed/observed comparability and minimum sample sizes must be verified before promising profile filters. Recommend all profiles default, and an optional profile-strength cohort selector (e.g., Strong Profile only if verified) as the next bounded extension after the core diagnostic; apply the same cohort to both periods and all hierarchy/metric/game summaries, show counts/null bucket, and avoid recomputing winner-pick accuracy from claim rates. No combinatorial filter builder. Owner may choose to include this explicitly in the V1 scope after a focused feasibility review; do not silently omit it or expand MM-3 without approval. No additional infrastructure is proposed. No sample profile rates or labels invented.
+
+MM-2 remains open; no implementation or release authorization. The new map proposal and profile cohort decision are recorded for owner review.
