@@ -2,7 +2,7 @@
 
 **Started:** December 31, 2026 ET  
 **Working title:** Metric Mosaic (formerly Metric Matrix; Claim Compass was another suggested name).  
-**Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET. Revised scope: Group → Identify → Investigate. MM-2 product/design/contract planning authorized and drafted for owner review; no visual direction approved and MM-3 not authorized.  
+**Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET. Revised scope: Group → Identify → Investigate. MM-2 approved/closed January 1, 2027 ET after documentation completion; refined responsive hybrid, category/metric map, profile/confidence and Matchup Read performance. MM-3 backend checkpoint next; no implementation has begun.  
 **Branch:** `metric-mosaic` from `main@5f02b1fec64dbf9d189e04d9a68a7b6cca715408`.  
 **Owner:** Christian / GameLens.
 
@@ -18,6 +18,7 @@ Example user workflow: select Offensive Output where the existing screenshot sho
 
 | Document | Purpose |
 | --- | --- |
+| [Future Uses & Research Wishlist](Future_Uses.md) | Potential diagnostic research, automation, model/calibration studies and optional future persistence; not V1 gates |
 | [MM-2 Matchup Read verification](MM2_Matchup_Read_Verification.md) | Owner-run focused SELECTs; 1,032 complete graded rows, exact label reconciliation and weekly/season outcomes |
 | [MM-2 product & contract review](MM2_Product_Design.md) | Three grounded design concepts, recommended grouped table, opt-in read-only contract, approval questions |
 | [MM-1 discovery results](MM1_Discovery.md) | Live evidence, reconciliation, lineage, roadmap recommendation and open questions |
@@ -40,7 +41,7 @@ See [Learning Lite closeout](../learning_lite/README.md), [Historical enrichment
 
 ## Scope and long-term direction
 
-V1: a verified category/metric breakdown (including the proposed metric map), meaningful denominators and provenance, existing navigation with a bounded drilldown, and reusable read-only SQL over existing canonical reports. Owner explicitly prioritizes matchup profile and Matchup Read (profile strength × outcome confidence) as analytical dimensions; preserve exact source fields and verify cohort coverage, semantics and UI/filter breadth before MM-3 approval. Weekly Matchup Read winner-outcome performance (correct / decided, exact paired labels, evidence and sample counts) is an owner-prioritized initial-product requirement for review, separate from claim validation. See [MM-2 profile/read refinement](MM2_Product_Design.md#10-profile-and-matchup-read-as-explicit-analytical-dimensions--january-1-2027-et-owner-requested-refinement). Evaluate whether a logical read-only view is justified in MM-2. Defer physical research tables and experiments until a demonstrated need; no separate research platform. No requirement to duplicate canonical grade facts. **Required:** any future physical research objects use stable join keys and explicit model/ruleset/grading/feature version identity; a model change must never silently pool results with an older model. Unknown versions remain unknown, not today's model.
+V1: a verified category/metric breakdown (including the proposed metric map), meaningful denominators and provenance, existing navigation with a bounded drilldown, and reusable read-only SQL over existing canonical reports. Owner explicitly prioritizes matchup profile and Matchup Read (profile strength × outcome confidence) as analytical dimensions; preserve exact source fields and verify cohort coverage, semantics and UI/filter breadth before MM-3 approval. Weekly Matchup Read winner-outcome performance (correct / decided, exact paired labels, evidence and sample counts) is an owner-prioritized initial-product requirement for review, separate from claim validation. See [MM-2 profile/read refinement](MM2_Product_Design.md#10-profile-and-matchup-read-as-explicit-analytical-dimensions--january-1-2027-et-owner-requested-refinement). MM-2 approved query-only architecture over three existing tables (see Architecture); no new physical or logical database objects required. Defer physical research tables and experiments until a demonstrated need; no separate research platform. No requirement to duplicate canonical grade facts. **Required:** any future physical research objects use stable join keys and explicit model/ruleset/grading/feature version identity; a model change must never silently pool results with an older model. Unknown versions remain unknown, not today's model.
 
 Later: one additional cohort filter (e.g., Strong Profile within confidence), claim-surface comparisons, winner-pick calibration and uncertainty, documented pregame-only research signals, and eventually triggered experiments with human approval before any algorithm change. These are not acceptance requirements for V1. Weekly Movement is a separate user-facing opportunity. Do not reopen Learning Lite or Last Meeting.
 
@@ -59,4 +60,4 @@ This decision supersedes the earlier broad research-platform proposal for initia
 
 ## Work authorization
 
-This branch contains planning documentation only. MM-1 SELECT-only discovery is closed. Christian authorized MM-2 product, design and contract planning on December 31, 2026; the [review](MM2_Product_Design.md) is pending his explicit approval. No code, schema, table/view, IAM, job, schedule, build, deployment or Lovable changes are authorized. MM-3 and later require separate explicit approval. Reassess current main and production state before implementation. Christian owns Lovable communications/publication.
+This branch contains planning documentation only. MM-1 SELECT-only discovery is closed. Christian authorized MM-2 product, design and contract planning on December 31, 2026; the [review](MM2_Product_Design.md) and verified scope are approved January 1, 2027 ET, contingent on documentation completion now satisfied. No code, schema, table/view, IAM, job, schedule, build, deployment or Lovable changes are authorized. MM-3 is the next controlled backend checkpoint; only approved read-only scope may be implemented in that checkpoint. Dev deployment, frontend, production and future research require their own approval. Reassess current main and production state before implementation. Christian owns Lovable communications/publication.

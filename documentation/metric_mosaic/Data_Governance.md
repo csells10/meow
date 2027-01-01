@@ -1,6 +1,6 @@
 # Metric Mosaic — Data governance
 
-**Status:** MM-1 approved, MM-2 contract planning drafted; pending owner review. No data changes authorized.
+**Status:** MM-0/1/2 planning approved January 1, 2027 ET subject to completed documentation. No data changes authorized. MM-3 not begun.
 
 ## Ownership, identity and hierarchy
 
@@ -60,3 +60,8 @@ This decision supersedes the earlier broad research-platform proposal for initia
 ## MM-2 governance review — December 31, 2026
 
 See [MM-2 product/design review](MM2_Product_Design.md#5-minimal-api-proposal-not-implemented) for the proposed query-only field contract, strict observed lineage match, exact version tuples, nonadditive distinct-game counts, claim association rules and explicit null buckets. Current accepted report locator is environment + season + game_id, with claim_key scoped within it; retain available exact capture, grade, version, hash and path. No immutable replay or research-run storage promised. Default comparison remains descriptive mixed evidence with composition visible; never claim same-model effect. Existing Admin scope and protected workflows stay unchanged. Owner review required before MM-3; no data objects or code changes authorized.
+
+
+## Final MM-2 governance refinements — January 1, 2027 ET
+
+Refer to the approved architecture source table and environment matrix, versioned query contract and [Matchup Read verification](MM2_Matchup_Read_Verification.md). Required sources are existing claim_health_games, pregame_snapshots and schedule in matching dev/production bindings; no new table/object. Profile/Matchup Read, category and metric map are orthogonal views, not additive facts. Source label and raw/calibrated confidence distinctions remain explicit. For profile/read outcome performance, accepted game is one observation, decided = correct + incorrect, No Pick/tie/undecided/pending/unavailable/unknown are separate. Distinct games cannot be summed across overlapping metric/category buckets. No mapping historical uncategorized claims into named category buckets. Cohort filters select exact recorded profile strength and confidence across both windows, timeline and contributing games, with unknown/empty semantics; baseline existing calibration remains unchanged. Observed outcome cohorts require exact capture provenance and separate from reconstruction; Q4 verified matching capture/model for 48, not full ruleset/run or rehash of newly observed row. Strict checks and API regression remain MM-3. Prior historic research-run schemas are future candidates only; any immutable experiments require separate written approval, stable IDs and digest of graded evidence, version/membership and chronological evaluation. No automatic model updates.

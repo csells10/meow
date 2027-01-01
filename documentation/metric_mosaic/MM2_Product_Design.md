@@ -1,9 +1,9 @@
 # MM-2 — Product, design and read-only contract review
 
 **Date:** December 31, 2026 ET  
-**Status:** Planning authorized by Christian; completed draft for owner review. **MM-2 not approved/closed; MM-3 not authorized.**  
+**Status:** MM-2 approved/closed January 1, 2027 ET, conditional on documentation completion now satisfied. MM-3 is next; implementation not begun. Earlier sections retain historical proposals and outstanding questions as they existed at each review; the final decision below supersedes them.  
 **Baseline:** `metric-mosaic@8c13115f6777b1870220ccdedcb3e9ccfae5248b` (verified branch head at start).  
-**Scope:** documentation only. No source changes, cloud queries or objects, Lovable contact, deployment, or change to existing production workflows.
+**Scope:** product/design/contract documentation and four focused owner-run SELECTs only. No application/source changes, database objects, data mutations, Lovable contact, deployment, or production workflow changes.
 
 ## Decision summary
 
@@ -196,3 +196,8 @@ MM-2 remains open; Christian's example clarifies display and analytical requirem
 ## 12. Focused Matchup Read evidence — January 1, 2027 ET
 
 [MM2_Matchup_Read_Verification.md](MM2_Matchup_Read_Verification.md) records all four owner-run SELECTs and actual results: 1,032 graded reports, zero null queried profile/read fields, zero label mismatches, 48 observed graded games with zero Q4 capture/model-match errors, 2026 Week 15 and season-to-date outcome counts with separate evidence cohorts. The design is feasible from existing stored fields. Recommend including profile/Matchup Read and weekly game-outcome performance with the initial metric map/categories, using existing calibration/navigation and a query-only additive contract. No new database column or objects necessary; retain version/provenance. Full historical per-week/version calibration regression and final placement/contract testing are later approved work. Explicit owner approval to close MM-2 and authorize MM-3 remains outstanding.
+
+
+## 13. Final owner approval — January 1, 2027 ET
+
+Christian stated he is comfortable moving forward provided the documentation includes needed tables, updated architecture and future uses. These conditions are satisfied by the final [Architecture](Architecture.md) (three existing production/dev tables, identity, query/data contract, budget and scope), [Data Governance](Data_Governance.md), [Future Uses & Research Wishlist](Future_Uses.md), [verified Matchup Read evidence](MM2_Matchup_Read_Verification.md), and updated Sprint/README. **MM-2 approved and closed.** Adopt responsive A+B hybrid with desktop right-side detail/mobile inline, category hierarchy and metric map, relative sibling-level red/green change intensity and exact counts, explicit uncategorized bucket, profile strength and outcome confidence cohorts and weekly/season-to-date Matchup Read winner-outcome performance. Existing comparisons, timeline, navigation and calibration intact. Claim validation and game-level outcomes independent; exact version/provenance kept, evidence strip omitted from primary layout but available when needed; original saved-pregame outcome cohorts separate from reconstructed. No new table, view, schema column, service, automation, scheduler or persistence in initial release. Future automated analysis/model research and optional result tables are wishlist items with separate approval, not sprint gates. MM-3 is the next bounded backend checkpoint; no implementation, dev deployment, frontend, Lovable, data writes or production actions in this documentation closeout. Recheck source and environment, validate contract/tests and stop for review before frontend/deployment.

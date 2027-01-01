@@ -1,6 +1,6 @@
 # Metric Mosaic — Sprint
 
-**Date:** December 31, 2026 ET. **Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET; revised scope Group → Identify → Investigate. MM-2 product/design/contract planning authorized and drafted; owner review pending. No implementation authorized.
+**Date:** January 1, 2027 ET. **Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET; revised scope Group → Identify → Investigate. MM-2 refined design and query-only architecture approved/closed January 1, 2027 ET after documentation completion. MM-3 next; not begun.
 
 ## MM-0 — Scope and roadmap (closed)
 
@@ -37,29 +37,29 @@ Christian approved MM-1 and the revised, deliberately smaller product direction:
 This decision supersedes the earlier broad research-platform proposal for initial scope; historical query receipts and versioned research possibilities remain documented for later reference. Preserve Learning Lite, Last Meeting and existing calibration views. No cloud/database, code, Lovable or deployment changes authorized.
 
 
-## MM-2 — Product, storage and API contract (planning)
+## MM-2 — Product, storage and API contract (closed)
 
 With actual discovery results, present two compact designs within the selected area: expandable category rows vs breadcrumb drilldown. Show validated/eligible, held/missed/mixed/unavailable, signed percentage-point changes, distinct games, provenance and direct vs proxy. Reuse weekly chart when exact subgroup counts exist; preserve a return to area and current game navigation. Agree on which interactions and detail fit V1; defer advanced filters. Keep current Calibration views.
 
 Plan reusable SELECT over canonical evidence, with a logical view only if justified by the small diagnostic. Preserve version identity and uniqueness/referential checks; unknowns never substitute for current model. Defer physical research tables, experiments, automated findings capture and scheduled builders until a demonstrated need and separate approval. Do not require Christian to manually maintain a findings log. Set exact API fields, unknowns, grain, scope, evidence rules, compatibility and measured performance budget. No code or Lovable contact. 
 
-**Review checkpoint (December 31, 2026):** [MM-2 design and contract review](MM2_Product_Design.md). Product and governance agents recommend grouped expandable table and existing week/game drilldown with opt-in query-only contract. B breadcrumb and C split focus remain alternatives; no owner selection yet.
+**Historical review checkpoint (December 31, 2026):** [MM-2 design and contract review](MM2_Product_Design.md). Product and governance agents recommend grouped expandable table and existing week/game drilldown with opt-in query-only contract. B breadcrumb and C split focus remain alternatives; no owner selection yet.
 
 - [x] Review pinned six documents, existing documented UX and API/source constraints; no repeated live discovery.
 - [x] Present three grounded visual directions; preserve existing core comparisons, timeline, navigation and calibration.
 - [x] Draft minimal query-only additive contract, provenance and identity rules, acceptance tests and provisional budgets.
-- [ ] Christian selects/revises visual direction, confirms drilldown/default evidence and approves contract.
+- [x] Christian selects responsive A+B hybrid (desktop adjacent pane/mobile inline), category/metric map, hierarchical signed colors, exact comparable-denominator counts, existing navigation, provenance on demand; confirms refined product direction with documentation complete January 1, 2027.
 - [x] Focused Matchup Read evidence: owner-run four SELECTs verified 1,032 graded reports, non-null queried metadata, exact label consistency, Week 15 and 2026 season outcomes, 48 observed capture/model matches. [Verification receipts](MM2_Matchup_Read_Verification.md). Full current API/calibration regression and historical per-week/version fidelity remain later acceptance tests.
-- [ ] Owner confirms initial-release profile/Matchup Read filter and weekly outcome scope, placement and read-only contract before MM-3.
-- [ ] Explicit owner approval to close MM-2 and authorize MM-3.
+- [x] Owner confirms initial-release profile strength/confidence and weekly/season Matchup Read outcome performance with query-only contract, existing calibration preserved. Detailed final backend shape in [Architecture](Architecture.md); exact placement to verify in later frontend checkpoint.
+- [x] Owner approved moving forward conditional on documentation (January 1, 2027); required existing table inventory, architecture, governance and [future wishlist](Future_Uses.md) documented. MM-2 closed; MM-3 is next bounded checkpoint, not started in this turn.
 
-**Exit:** Christian approves wireframe, hierarchy, minimum useful drilldown, minimal read-only query/API design and explicit backend boundaries. No research-run schema is required for this scope. Stop here until approved.
+**Exit achieved:** owner-approved direction, query-only architecture and explicit table/key/lineage boundaries. No research-run schema required. Stop before MM-3 execution until next checkpoint; no deployment authorization.
 
 ## MM-3 — Backend/data implementation and isolated dev verification (separate approval)
 
-Add only the approved read-only research serving/query layer, additive Admin contract and tests. New data objects, if approved, first in `GameLens_dev` with explicitly resolved source/destination datasets, identity and read/write protections. Keep existing season/week/game fields, existing auth, legacy pilot and current production route unchanged outside approved additive scope. No change to capture, grading, predictions, confidence, schedules, tables holding canonical evidence, or normal workflows. Derive existing totals and breakdowns consistently from same rows. No bulk season text or per-game N+1 requests.
+Add only the approved read-only serving/query layer, additive Admin contract and tests: category hierarchy, metric map, profile strength / outcome confidence cohort filters and Matchup Read weekly/season outcomes. **No new data objects approved.** Bind existing GameLens_dev claim_health_games/pregame_snapshots and League_dev.schedule explicitly, verify parity, identity and read isolation before tests. Keep existing season/week/game fields, existing auth, legacy pilot and current production route unchanged outside approved additive scope. No change to capture, grading, predictions, confidence, schedules, tables holding canonical evidence, or normal workflows. Derive existing totals and breakdowns consistently from same rows. No bulk season text or per-game N+1 requests.
 
-Test weighted rollups, category/metric null/unknown, proxy/direct association, duplicate protection, missing/invalid grades, ungraded games, sparse/zero eligible, phase/week/game identity, observed/reconstructed, distinct-game counting, labels, old client compatibility. Check actual MM-1 counts and provenance, inspect response bytes, query bytes, latency vs baseline. Only if separately approved, deploy isolated dev endpoint and validate authenticated request; do not redirect default dev or production traffic.
+Test weighted rollups, category/metric null/unknown, metric map across category buckets, proxy/direct association, duplicate protection, missing/invalid grades, ungraded games, sparse/zero eligible, phase/week/game identity, observed/reconstructed, distinct-game counting, exact paired profile/read labels/filters and game-level outcome denominators separately from claims, old client compatibility. Check actual MM-1 counts and provenance, inspect response bytes, query bytes, latency vs baseline. Only if separately approved, deploy isolated dev endpoint and validate authenticated request; do not redirect default dev or production traffic.
 
 **Exit:** fixtures and real dev reconciliation pass, versioned data interface reproducible, cost within reviewed budget, no protected changes; owner approval before frontend.
 
@@ -76,6 +76,8 @@ Recheck main ancestry, deployment/traffic and protected jobs. Record tested revi
 **Exit:** product works at approved scope, reconciliation passes, research interface exists, production safeguards intact, receipts recorded, Christian closes project.
 
 ## Later research (not sprint gates)
+
+See [Future Uses & Research Wishlist](Future_Uses.md) for owner-requested model tuning, automated analysis, evidence and future persistence opportunities. No new infrastructure required now.
 
 Optional single cohort filter by stored game-level profile/confidence/Matchup Read (verify actual taxonomy); game-level correct/incorrect, No Pick/tie, counts and interval separate from claim validation; legacy reconstructed and observed strata separate. Study chronological later observed games with baseline and fixed comparable coverage; no automatic tuning, test hypotheses before recommending changes. Weekly Movement and Last Meeting CP4 remain separate.
 
