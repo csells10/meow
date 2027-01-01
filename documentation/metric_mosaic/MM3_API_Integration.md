@@ -1,6 +1,6 @@
 # MM-3.4 — Additive Admin Claim Health integration
 
-**Date:** January 1, 2027 ET. **Status:** backend source implemented; 14 owner-run fixtures and compacted live Week 14 and season dev responses passed correctness and payload gates; game and performance review pending, not deployed. MM-3.3 verified the approved development research view; no production view. The API uses direct, version-controlled SQL, not the research view. The owner confirmed no additional API routes.
+**Date:** January 1, 2027 ET. **Status:** backend source implemented; 14 owner-run fixtures and all three live dev scopes passed correctness and payload gates; protected regression and performance review pending, not deployed. MM-3.3 verified the approved development research view; no production view. The API uses direct, version-controlled SQL, not the research view. The owner confirmed no additional API routes.
 
 ## Existing endpoint only
 
@@ -100,3 +100,30 @@ Owner ran `python -m tests.metric_mosaic_live_receipt --scope season` at impleme
 | JSON size | 76,203 B | 396,096 B increment (472,299 B total) |
 
 Both jobs DONE, cache_hit=false. Seasonal increment within 524,288 B payload budget (128,192 B headroom). Incremental scan and billing are identical to Week 14; processed exceeds 50,000,000 B target, billed within 60,000,000 B target. Local request 12,790.79 ms, legacy read 5,903.88 ms, baseline assembly 12.58 ms; not deployed latency or warm p95. No code changes or production access. Next owner-run test: `python -m tests.metric_mosaic_live_receipt --scope game`; then review protected regression coverage and scan/latency tradeoffs before explicit MM-3 acceptance. No deployment or MM-4.
+
+### Individual game owner receipt — January 1, 2027 ET
+
+Owner ran `python -m tests.metric_mosaic_live_receipt --scope game` at `180b6f9604796534f648764f7cdd14f2d25cae88`. HTTP 200, all eight correctness checks passed. CHI@MIA (20261213_CHI@MIA), 32 claims; capture `capture_ee4063f6f15a142c81f6dbc0`, grading `captured_v1`, model `sha256:8d752dfc8b65904aee581daa1ebef354db496faf884fbb83d9b0f19078f53467`, ruleset `learning_lite_ll3_v1`. Raw High vs calibrated Medium preserved independently. Traced stored claim `20261213_chi@mia|category_summary|supporting|drive_conversion|missing|chi|1|e5882d29ff` is validated, summary_proxy, source path `matchup_breakdown.category_summaries[0]`. Matches MM-3.2 D. Legacy fields unchanged.
+
+| Measurement | Legacy | Mosaic increment |
+| --- | ---: | ---: |
+| BigQuery job (US) | 2f26aa94-d446-4e5d-a98d-bf72138688fb | 2600a1c0-81ed-4b5b-ac61-8c062da7ef6f |
+| Processed bytes | 5,015,486 | 54,912,107 |
+| Billed bytes | 31,457,280 | 55,574,528 |
+| Job duration | 1,358 ms | 993 ms |
+| Slot-ms | 4,828 | 3,598 |
+| JSON size | 8,443 B | 15,210 B increment (23,653 B total) |
+
+Both jobs DONE, cache_hit=false. Two dev-only bounded reads. Incremental payload within 32,768 B limit (17,558 B headroom); processed exceeds 50,000,000 B, billed within 60,000,000 B. Local request 9,633.22 ms, legacy read 5,188.04 ms, baseline assembly 0.23 ms.
+
+### Cross-scope performance review (owner decision pending)
+
+| Scope | Incremental JSON / budget (B) | Incremental processed (B) | Incremental billed (B) | Mosaic job (ms) | Local request (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Week 14 | 73,835 / 131,072 | 59,365,013 | 59,768,832 | 1,086 | 10,050.19 |
+| Season 2026 | 396,096 / 524,288 | 59,365,013 | 59,768,832 | 1,233 | 12,790.79 |
+| CHI@MIA | 15,210 / 32,768 | 54,912,107 | 55,574,528 | 993 | 9,633.22 |
+
+All three live scope correctness and payload checks passed (23 checks in total); two-read and billed-byte budgets passed in all three. Processed increments exceed the provisional 50 MB target by 18.73% (week/season) and 9.82% (game). Same week/season scan suggests column scans dominate; exact payload JSON source labels remain required, but per-column scan attribution has not been measured. Recommend owner review of a bounded 60,000,000 B processed-byte planning guardrail, rather than introducing tables, caching or infrastructure; no budget change authorized yet. Actual wall time after subtracting the legacy read is 4,782.20 / 6,886.91 / 4,445.18 ms respectively; this includes local auth/client/polling/response assembly, not an isolated incremental API latency test. Warm p95 overhead <=2s remains unverified and must be reviewed/explicitly deferred to separately approved isolated deployment; one observation per scope cannot establish p95. No new physical objects or production activity.
+
+Next: run focused existing offline regression fixtures for calibration/report parity, runtime isolation, Last Meeting and frozen pregame builders. Then review MM-3 exit conditions with owner. No further paid BigQuery query needed for these fixtures; no deployment or MM-4.
