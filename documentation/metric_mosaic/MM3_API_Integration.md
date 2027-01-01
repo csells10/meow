@@ -1,6 +1,6 @@
 # MM-3.4 — Additive Admin Claim Health integration
 
-**Date:** January 1, 2027 ET. **Status:** backend source implemented; 14 owner-run fixtures and all three live dev scopes passed correctness and payload gates; protected regression and performance review pending, not deployed. MM-3.3 verified the approved development research view; no production view. The API uses direct, version-controlled SQL, not the research view. The owner confirmed no additional API routes.
+**Date:** January 1, 2027 ET. **Status:** backend source implemented; 14 owner-run fixtures and all three live dev scopes passed correctness and payload gates; protected offline regression passed; MM-3 owner performance decision pending, not deployed. MM-3.3 verified the approved development research view; no production view. The API uses direct, version-controlled SQL, not the research view. The owner confirmed no additional API routes.
 
 ## Existing endpoint only
 
@@ -127,3 +127,28 @@ Both jobs DONE, cache_hit=false. Two dev-only bounded reads. Incremental payload
 All three live scope correctness and payload checks passed (23 checks in total); two-read and billed-byte budgets passed in all three. Processed increments exceed the provisional 50 MB target by 18.73% (week/season) and 9.82% (game). Same week/season scan suggests column scans dominate; exact payload JSON source labels remain required, but per-column scan attribution has not been measured. Recommend owner review of a bounded 60,000,000 B processed-byte planning guardrail, rather than introducing tables, caching or infrastructure; no budget change authorized yet. Actual wall time after subtracting the legacy read is 4,782.20 / 6,886.91 / 4,445.18 ms respectively; this includes local auth/client/polling/response assembly, not an isolated incremental API latency test. Warm p95 overhead <=2s remains unverified and must be reviewed/explicitly deferred to separately approved isolated deployment; one observation per scope cannot establish p95. No new physical objects or production activity.
 
 Next: run focused existing offline regression fixtures for calibration/report parity, runtime isolation, Last Meeting and frozen pregame builders. Then review MM-3 exit conditions with owner. No further paid BigQuery query needed for these fixtures; no deployment or MM-4.
+
+## Protected regression receipt — January 1, 2027 ET
+
+Christian ran the following modules from the isolated worktree at `180b6f9604796534f648764f7cdd14f2d25cae88`, using the active local Python environment:
+
+```bash
+python -m unittest -v tests.test_confidence_calibration tests.test_qa_calibrated_matchup_lean_parity tests.test_runtime_config &&
+python -m unittest -v tests.services.test_previous_meeting tests.services.test_game_service_pregame_capture
+```
+
+Both returned OK. First group 13 tests in 0.013 s (2 confidence calibration, 2 calibrated Matchup Read parity, 9 runtime environment guards); second group 22 tests in 0.078 s (16 Last Meeting and 6 pregame response/capture contracts). **35/35 additional offline tests passed; combined with the 14 MM-3/legacy Admin tests at the same implementation SHA, 49/49 unique selected offline tests passed.** No new live reads in this regression run. These are fixtures, not a full production end-to-end check.
+
+Read-only Git comparison of MM-3 starting SHA `d463ddad715b062353795775c1b9c4b762ef936e` to receipt head `e5b528ec58ba8172a20d8b99927b091637c767a1`: 20 commits ahead, zero behind; 26 changed files comprise Metric Mosaic documentation/SQL, one new query template, existing Admin Claim Health route and season service, additive Mosaic service and two receipt/test modules. No files in calibration, Last Meeting, capture/grading jobs, frontend, deployment or production workflow implementation changed in this comparison.
+
+## MM-3 review checkpoint — ready for explicit owner decision (not closed)
+
+- [x] Dev-only schema/graded coverage parity after approved targeted refresh (1,032 graded, 31,071 claims; 48 observed). Residual 286 gameStatusCode differences and three dev-only Scheduled keys were outside approved refresh and do not affect the verified graded scopes; not claiming complete schedule table parity.
+- [x] Reusable version-controlled SQL; A–D exact reconciliation; view equivalence and owner-approved dev-only logical view creation/actual contents verified. Direct-query API remains independently usable without a view. No production equivalent.
+- [x] Existing Admin endpoint opt-in, no new endpoint; full approved hierarchy, Metric Map, cohort dimensions and separate weekly/season winner-outcomes, compact contributor and exact detail provenance.
+- [x] Selected offline fixtures 49/49; actual local dev season/week/game requests HTTP 200 with 23/23 correctness assertions; unchanged existing fields; all incremental JSON, billed-byte and query-count targets passed.
+- [ ] Owner decision on provisional incremental processed target: observed maximum 59,365,013 B exceeds 50,000,000 B planning guardrail by 18.73%. Recommend accepting measured result with a revised 60,000,000 B processed-byte planning guardrail for this dataset/test baseline, retaining 60,000,000 B billed, two reads and response-size limits. Revisit if seasonal growth or usage warrants; don't create physical objects or remove exact source metadata merely to meet the old threshold.
+- [ ] Owner decision on timing: measured Mosaic job durations 993–1,233 ms, but single uncached local request observations 9.63–12.79 s. Deployed incremental warm p95 <=2s not established. Recommend deferring representative warm/cold authenticated latency measurements to a separately authorized isolated dev deployment, retaining the 2s target as provisional. No actual production latency claim or deployment authorization.
+- [ ] Explicit Christian approval to close MM-3 under these reviewed conditions. Until then no MM-4, frontend/Lovable contact or deployment, no additional data writes.
+
+No new paid BigQuery checks recommended as a prerequisite for the owner review; follow-up measurement belongs to a separately approved isolated testing step. Recommend closing backend implementation after explicit acceptance of both performance dispositions, not claiming every original target passed.
