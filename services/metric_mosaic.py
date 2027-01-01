@@ -224,15 +224,13 @@ def _add(node, ctx, group):
         node["versions"][ctx["version_ref"]] += n
 
 
-def _render(node, compact):
-    result = dict(counts=_counts(node["grades"]), distinct_games=len(node["games"]),
-                  association_counts=dict(node["association"]))
-    if not compact:
-        result.update(evidence_counts=dict(node["evidence"]), version_counts=dict(node["versions"]))
-    return result
+def _render(node):
+    return dict(counts=_counts(node["grades"]), distinct_games=len(node["games"]),
+                association_counts=dict(node["association"]),
+                evidence_counts=dict(node["evidence"]), version_counts=dict(node["versions"]))
 
 
-def _hierarchies(contexts, *, compact=False):
+def _hierarchies(contexts):
     areas, categories, leaves, maps = {}, {}, {}, {}
     for ctx in contexts:
         for group in ctx["groups"]:
@@ -244,7 +242,7 @@ def _hierarchies(contexts, *, compact=False):
 
     def metric_node(key, node):
         kind = dict(metric_key=key, label=_metric_label(key))
-        return dict(kind, **_render(node, compact))
+        return dict(kind, **_render(node))
 
     output, metric_map = [], []
     for area in sorted(areas, key=_key_sort):
@@ -253,14 +251,42 @@ def _hierarchies(contexts, *, compact=False):
             metrics = [metric_node(k[2], leaves[k]) for k in sorted(
                 (k for k in leaves if k[:2] == (area, cat)), key=lambda k: _key_sort(k[2]))]
             category_nodes.append(dict(category_key=cat, label=cat or "No assigned category",
-                                       metrics=metrics, **_render(categories[area, cat], compact)))
+                                       metrics=metrics, **_render(categories[area, cat])))
         output.append(dict(area=area, label=area, categories=category_nodes,
-                           **_render(areas[area], compact)))
+                           **_render(areas[area])))
         metric_map.append(dict(area=area, label=area, metrics=[
             metric_node(k[1], maps[k]) for k in sorted(
                 (k for k in maps if k[0] == area), key=lambda k: _key_sort(k[1]))],
-            **_render(areas[area], compact)))
+            **_render(areas[area])))
     return dict(areas=output, metric_map=metric_map)
+
+
+def _game_contributions(ctx):
+    """One sparse grade/association leaf per stored path, only for a single game.
+
+    Area/category totals and the alternative map are exact sums of these leaves.
+    Omit redundant labels, ratios, distinct game counts and repeated parent/map
+    facts; the week hierarchy supplies display labels, and game identity/evidence
+    and version are at the enclosing game node. Missing grade keys mean zero.
+    """
+    areas = defaultdict(lambda: defaultdict(lambda: defaultdict(
+        lambda: {"counts": Counter(), "association_counts": Counter()})))
+    for group in ctx["groups"]:
+        leaf = areas[group["core_area"]][group["category_key"]][group["metric_key"]]
+        n = group["claim_count"]
+        leaf["counts"][GRADES[group["validation_result"]]] += n
+        leaf["association_counts"][ASSOCIATIONS[group["association"]]] += n
+    return [
+        {"area": area, "categories": [
+            {"category_key": category, "metrics": [
+                {"metric_key": metric, "counts": dict(leaf["counts"]),
+                 "association_counts": dict(leaf["association_counts"])}
+                for metric, leaf in sorted(metrics.items(), key=lambda item: _key_sort(item[0]))
+            ]}
+            for category, metrics in sorted(categories.items(), key=lambda item: _key_sort(item[0]))
+        ]}
+        for area, categories in sorted(areas.items(), key=lambda item: _key_sort(item[0]))
+    ]
 
 
 def _pick_counts(counts):
@@ -297,8 +323,8 @@ def _available_cohorts(contexts):
             for k in sorted(groups, key=lambda k: tuple(_key_sort(v) for v in k))]
 
 
-def _scope(contexts, *, compact=False):
-    return dict(_hierarchies(contexts, compact=compact), matchup_reads=_matchup_reads(contexts))
+def _scope(contexts):
+    return dict(_hierarchies(contexts), matchup_reads=_matchup_reads(contexts))
 
 
 def _detail_identity(row, runtime):
@@ -358,7 +384,7 @@ def attach_mosaic(report, legacy_rows, mosaic_rows, runtime, *, profile=None, co
             matches = key in selected_ids
             game["mosaic"] = dict(matches_filters=matches, evidence=ctx["evidence"],
                                   version_ref=ctx["version_ref"],
-                                  **_hierarchies([ctx] if matches else [], compact=True))
+                                  areas=_game_contributions(ctx) if matches else [])
     else:
         game = report["game"]
         row = accepted.get(game["game_id"])

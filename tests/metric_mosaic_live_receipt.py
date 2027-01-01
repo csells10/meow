@@ -10,7 +10,7 @@ import json
 import os
 import re
 import time
-from collections import Counter
+from collections import Counter, defaultdict
 from unittest.mock import patch
 
 from flask import Flask
@@ -78,6 +78,43 @@ def area_node(areas, name):
     return next(a for a in areas if a["area"] == name)
 
 
+def verify_week_contributions(body):
+    """Reconcile every compact game leaf and cross-category metric map."""
+    grades = ("validated", "not_validated", "neutral_mixed", "unavailable")
+    leaf_counts, map_counts = defaultdict(Counter), defaultdict(Counter)
+    map_games = defaultdict(set)
+    valid = True
+    for game in body["games"]:
+        contributions = game["mosaic"]
+        valid = valid and "metric_map" not in contributions
+        per_game = Counter()
+        for area in contributions["areas"]:
+            for category in area["categories"]:
+                for metric in category["metrics"]:
+                    key = (area["area"], category["category_key"], metric["metric_key"])
+                    counts = metric["counts"]
+                    valid = valid and set(counts).issubset(grades)
+                    leaf_counts[key].update(counts)
+                    map_counts[key[0], key[2]].update(counts)
+                    map_games[key[0], key[2]].add(game["game_id"])
+                    per_game.update(counts)
+        valid = valid and all(per_game[g] == game["claim_counts"][g] for g in grades)
+    expected_leaves, expected_maps = set(), set()
+    for area in body["mosaic"]["areas"]:
+        for category in area["categories"]:
+            for metric in category["metrics"]:
+                key = (area["area"], category["category_key"], metric["metric_key"])
+                expected_leaves.add(key)
+                valid = valid and all(leaf_counts[key][g] == metric["counts"][g] for g in grades)
+    for area in body["mosaic"]["metric_map"]:
+        for metric in area["metrics"]:
+            key = (area["area"], metric["metric_key"])
+            expected_maps.add(key)
+            valid = valid and all(map_counts[key][g] == metric["counts"][g] for g in grades)
+            valid = valid and len(map_games[key]) == metric["distinct_games"]
+    return valid and set(leaf_counts) == expected_leaves and set(map_counts) == expected_maps
+
+
 def analyze(body, scope):
     checks = {}
     if scope == "week":
@@ -96,6 +133,7 @@ def analyze(body, scope):
         checks["week14_third_down_pct"] = (
             metric["counts"]["validated"], metric["counts"]["eligible"], metric["distinct_games"]
         ) == (14, 26, 15)
+        checks["compact_contributors_reconcile"] = verify_week_contributions(body)
         checks["week14_observed_outcomes"] = picks == {
             "games": 15, "correct": 8, "incorrect": 2, "no_pick": 5, "no_decision": 0, "decided": 10,
         }

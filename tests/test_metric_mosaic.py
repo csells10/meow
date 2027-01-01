@@ -1,6 +1,7 @@
 """Local fixture tests; no live BigQuery, Firebase or deployment."""
 import os
 import unittest
+from collections import Counter
 from datetime import date, datetime, timezone
 from unittest.mock import patch
 
@@ -156,6 +157,31 @@ class TestMetricMosaic(unittest.TestCase):
             "include": "mosaic", "mosaic_profile_strength": "__unknown__",
         }).json
         self.assertEqual(sum(g["games"] for g in unknown["mosaic"]["matchup_reads"]), 2)
+
+    def test_compact_contributors_reconstruct_metric_map_without_duplication(self):
+        body = self.client.get(ROUTE, query_string={
+            "phase": "regular", "week": "Week 14", "include": "mosaic",
+        }).json
+        grade_totals, associations, contributing = Counter(), Counter(), set()
+        for game in body["games"]:
+            mosaic = game["mosaic"]
+            self.assertNotIn("metric_map", mosaic)
+            for area in mosaic["areas"]:
+                self.assertNotIn("counts", area)
+                for category in area["categories"]:
+                    for metric in category["metrics"]:
+                        self.assertTrue(set(metric["counts"]).issubset(metric_mosaic.GRADES.values()))
+                        if area["area"] == AREA and metric["metric_key"] == "1st_down_rate":
+                            grade_totals.update(metric["counts"])
+                            associations.update(metric["association_counts"])
+                            contributing.add(game["game_id"])
+        map_node = body["mosaic"]["metric_map"][0]["metrics"][0]
+        self.assertEqual(dict(grade_totals), {
+            "validated": 1, "not_validated": 1, "neutral_mixed": 1,
+        })
+        self.assertEqual(dict(associations), map_node["association_counts"])
+        self.assertEqual(len(contributing), map_node["distinct_games"])
+        self.assertEqual(sum(grade_totals.values()), map_node["counts"]["total"])
 
     def test_season_contains_week_breakdown_no_game_details(self):
         r = self.client.get(ROUTE, query_string={"include": "mosaic"})
