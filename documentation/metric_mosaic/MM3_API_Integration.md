@@ -1,6 +1,6 @@
 # MM-3.4 — Additive Admin Claim Health integration
 
-**Date:** January 1, 2027 ET. **Status:** backend source implemented; 14 owner-run fixtures and compacted live Week 14 dev response passed correctness and payload gates; season/game and performance review pending, not deployed. MM-3.3 verified the approved development research view; no production view. The API uses direct, version-controlled SQL, not the research view. The owner confirmed no additional API routes.
+**Date:** January 1, 2027 ET. **Status:** backend source implemented; 14 owner-run fixtures and compacted live Week 14 and season dev responses passed correctness and payload gates; game and performance review pending, not deployed. MM-3.3 verified the approved development research view; no production view. The API uses direct, version-controlled SQL, not the research view. The owner confirmed no additional API routes.
 
 ## Existing endpoint only
 
@@ -85,3 +85,18 @@ At `180b6f9604796534f648764f7cdd14f2d25cae88`, explicit dotted-module invocation
 | JSON size | 22,549 B | 73,835 B increment (96,384 B total) |
 
 Both queries DONE, cache_hit=false; two bounded dev-only reads. Incremental JSON down from 249,418 to 73,835 B (70.4% smaller), within 131,072 B weekly budget. 57,237 B headroom. Local request 10,050.19 ms, legacy read 5,267.99 ms, baseline assembly 0.78 ms; not deployed latency or a warm p95. Processed increment still exceeds 50,000,000 B provisional target; billed within 60,000,000 B. No SQL change, no production reads, no deployment. Preserve exact raw label and provenance; review measured scan tradeoff with owner after season and single-game receipts. Next owner-run command (same implementation SHA): `python -m tests.metric_mosaic_live_receipt --scope season`. Game follows separately, then protected regressions and MM-3 review. No MM-4 authorization.
+
+### Season-to-date owner receipt — January 1, 2027 ET
+
+Owner ran `python -m tests.metric_mosaic_live_receipt --scope season` at implementation SHA `180b6f9604796534f648764f7cdd14f2d25cae88`. HTTP 200; all seven correctness checks passed, two bounded dev-only reads, same legacy fields. Exact 225 graded reports/games, 6,797 claims, 17 week rows. Observed Matchup Reads: 48 games, 22 correct, 7 incorrect, 18 No Pick, 1 No Decision, 29 decided (75.86% accuracy). Offensive Output claim-validation comparison independently reconciles 304/457 (Weeks 8–11, 66.52%) and 233/475 (Weeks 12–15, 49.05%), a decline of 17.47 percentage points. Winner-prediction accuracy remains separate from claim-validation rates.
+
+| Measurement | Legacy | Mosaic increment |
+| --- | ---: | ---: |
+| BigQuery job (US) | b8de01a6-6ff3-4147-8e46-3bffcc22aaa3 | f103f10e-532d-4355-8a60-06f0f836aceb |
+| Processed bytes | 3,352,288 | 59,365,013 |
+| Billed bytes | 31,457,280 | 59,768,832 |
+| Job duration | 918 ms | 1,233 ms |
+| Slot-ms | 13,213 | 7,665 |
+| JSON size | 76,203 B | 396,096 B increment (472,299 B total) |
+
+Both jobs DONE, cache_hit=false. Seasonal increment within 524,288 B payload budget (128,192 B headroom). Incremental scan and billing are identical to Week 14; processed exceeds 50,000,000 B target, billed within 60,000,000 B target. Local request 12,790.79 ms, legacy read 5,903.88 ms, baseline assembly 12.58 ms; not deployed latency or warm p95. No code changes or production access. Next owner-run test: `python -m tests.metric_mosaic_live_receipt --scope game`; then review protected regression coverage and scan/latency tradeoffs before explicit MM-3 acceptance. No deployment or MM-4.
