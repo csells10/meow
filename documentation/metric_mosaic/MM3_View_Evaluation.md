@@ -1,6 +1,6 @@
 # MM-3.3 — Direct query versus optional logical-view evaluation
 
-**January 1, 2027 ET — season correctness verified; performance and additional scopes pending.** Read-only, US, project nfl-stream-406420, three dev tables only. No database objects created. Candidate `GameLens_dev.v_metric_mosaic_evidence_v1` must not be created without explicit owner approval. No production counterpart. The A–D direct graded evidence projection is the baseline, not the complete pending/unavailable API contract.
+**January 1, 2027 ET — exact season/week/game equivalence verified; direct-query recommendation pending owner review. Partial cost/latency evidence.** Read-only, US, project nfl-stream-406420, three dev tables only. No database objects created. Candidate `GameLens_dev.v_metric_mosaic_evidence_v1` must not be created without explicit owner approval. No production counterpart. The A–D direct graded evidence projection is the baseline, not the complete pending/unavailable API contract.
 
 ## E — First paired comparison (2026 regular-season graded scope)
 
@@ -29,7 +29,7 @@ Owner returned both expected JSON rows from SQL pinned at `c2fb4317cef8e0b374074
 
 The checksum covers canonicalized ordered nested grade groups and per-game summary metadata, source identities and version fields. Summary projection equality is stronger than only matching totals. No actual view created. Processed/billed bytes, duration, cache status and job IDs not provided for either query; **cannot compare cost/latency yet**. The 1,378,295 bytes is internal JSON before summarizing into the API payload, not an API response size; exceeding the provisional API payload budget at this raw projection grain does not establish a failed response budget.
 
-## E3–E6 — Remaining representative scopes (pending)
+## E3–E6 — Remaining representative scopes (correctness passed)
 
 Run each separately with cache disabled if feasible; compare only within each same-scope pair. Return one JSON row plus duration and processed/billed bytes per query, and ideally job ID/cache status.
 
@@ -45,3 +45,32 @@ Provisional judgment: start with the simpler direct-query runtime unless measure
 ### E3–E6 partial owner receipt — January 1, 2027
 
 Owner returned one Week 14 JSON row and one CHI@MIA game JSON row. Query variants not identified; do not infer direct/inline equality or cost/timing. Week 14: 15 report rows and distinct games, 457 total claims, zero evidence/unknown-result errors, eight correct, two incorrect, five No Pick, zero No Decision, 93,649 canonical internal JSON bytes, SHA256 `c4f4d03766bcf040c02e34552d27fd1428f82022ff32b345be172a64f4df6e00`. CHI@MIA: one game/report row, 32 claims/details, zero missing detail lineage/evidence/unknown-result errors, correct outcome, 25,927 canonical internal JSON bytes, SHA256 `b32ad600ceb9a5cef8a8c900c7905167f5e533f04f384212b56ac5c78fbe2096`. Counts are consistent with D's representative scopes. Owner confirmation of which query variants ran, matching counterpart digests and processed/billed bytes/durations requested; pending.
+
+### Sequential rerun and final paired correctness receipts — January 1, 2027
+
+To eliminate ambiguity in the initial partial receipt, Christian reran E1, E2, E3, E4, E5 and E6 **one at a time** with named query links, returned each JSON result individually and supplied E4/E5/E6 job-information screenshots. E6 also included the exact submitted SQL, matching the versioned inline game query. This supersedes the earlier unidentified-variant receipt for correctness.
+
+| Scope | E1/E2, E3/E4, E5/E6 complete output equality | Games | Claims | Detail rows | Canonical internal JSON bytes | Errors |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 2026 regular season | Exact digest match `8bb7fb676ed4244288e2a24b80bb75588eb8839b62f3fe24c475a67a8dc41d24` | 225 | 6,797 | Not selected | 1,378,295 | 0 |
+| Week 14 | Exact digest match `c4f4d03766bcf040c02e34552d27fd1428f82022ff32b345be172a64f4df6e00` | 15 | 457 | Not selected | 93,649 | 0 |
+| CHI@MIA | Exact digest match `b32ad600ceb9a5cef8a8c900c7905167f5e533f04f384212b56ac5c78fbe2096` | 1 | 32 | 32 | 25,927 | 0 |
+
+All counts including picks, No Pick, No Decision, and unknown outcomes equal within each pair; source/version/lineage and exact nested grade groups are included in each checksum. Game pair additionally includes the raw detail lineage and complete sorted claim text, identity and association fields; zero missing detail lineage. These are internal serialized evidence bytes, not externally served payload bytes. Tests cover current graded evidence and the representative scopes, not pending/unavailable, duplicate conflict fixtures or the end-to-end API.
+
+| Test | Job screenshot start ET | Duration | Processed | Billed | Slot-ms | Bytes shuffled |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| E1 direct season | Not supplied | — | — | — | — | — |
+| E2 inline season | Not supplied | — | — | — | — | — |
+| E3 direct Week 14 | Not supplied | — | — | — | — | — |
+| E4 inline Week 14 | 15:08:02 | 1.047 s | 56.61 MB | 57 MB | 8,752 | 12.55 MB |
+| E5 direct CHI@MIA | 15:12:20 | 0.841 s | 52.37 MB | 53 MB | 3,883 | 75.18 KB |
+| E6 inline CHI@MIA | 15:13:54 | 0.931 s | 52.37 MB | 53 MB | 3,923 | Not supplied |
+
+Screenshots show interactive GoogleSQL temporary-result jobs with nonzero bytes billed. Cache-setting flags not explicitly supplied. E5 and E6 game scope have identical processed and billed data volumes; E6 single-run duration is 90 ms longer but there is insufficient repetition to infer a statistically meaningful latency difference. No measured cost savings from the inline simulation at the game scope. E4 alone is not a direct-vs-inline performance comparison. E1–E3 execution metadata remains unavailable in the receipts; therefore **do not assert equal scan costs or runtime at season/week scopes or p50/p95**. No creation of an actual view has been performed.
+
+### Recommendation — defer optional view; direct query for V1 (owner decision pending)
+
+All three paired **correctness** comparisons pass. The named view's potential independent SQL/research reuse is real, but no current distinct consumer or demonstrated performance benefit justifies adding and managing another database object for this small hobby project. Recommend serving the additive API directly from the canonical version-controlled query, retaining the candidate definition and exact equivalence tests in Git for possible future approval. No view creation, permission changes or production equivalent; no need to rerun the same correctness tests simply to pursue a speculative optimization. If the owner needs stronger comparative performance evidence before deciding, retrieve prior E1–E3 job metadata or rerun uncached only with approval. Do not present partial data as a full performance acceptance.
+
+The raw E4 and E5/E6 diagnostic scan sizes exceed the provisional 50 MB processed incremental threshold (billed amounts within 60 MB), **not an incremental runtime measurement**. Prior B grouped diagnostic was 2.83 MB processed / 30 MB billed. Wide payload/lineage projection and checksum/detail selection may inflate scans; test narrower summary projections and actual per-request delta against legacy baseline in MM-3.4 without dropping exact stored metadata or provenance. The actual serving JSON size, warm p95, bounded reads, failure behavior, pending/unavailable and opt-in/no-opt-in/auth regression remain outstanding. No full MM-3 approval or deployment. Next after owner agreement: implement additive runtime binding, aggregation, filters, detail, version identity and fixtures, then measure and stop at MM-3 review before MM-4.
