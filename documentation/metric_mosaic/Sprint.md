@@ -49,7 +49,7 @@ Plan reusable SELECT over canonical evidence, with a logical view only if justif
 - [x] Present three grounded visual directions; preserve existing core comparisons, timeline, navigation and calibration.
 - [x] Draft minimal query-only additive contract, provenance and identity rules, acceptance tests and provisional budgets.
 - [ ] Christian selects/revises visual direction, confirms drilldown/default evidence and approves contract.
-- [ ] Owner-prioritized matchup profile and Matchup Read: verify stored profile type/strength, outcome confidence, exact combined label and historical cohort/lineage coverage; confirm initial-release filter scope before MM-3. See MM-2 profile/read refinement.
+- [ ] Owner-prioritized matchup profile and Matchup Read: verify stored profile type/strength, outcome confidence, exact combined label and historical cohort/lineage coverage; confirm initial-release filter scope before MM-3. Specifically verify Week 15 exact paired Matchup Read outcome counts, historical completeness and current calibration reconciliation; present weekly correct/decided and coverage separately from claim validation. See MM-2 profile/read and weekly outcome refinements.
 - [ ] Explicit owner approval to close MM-2 and authorize MM-3.
 
 **Exit:** Christian approves wireframe, hierarchy, minimum useful drilldown, minimal read-only query/API design and explicit backend boundaries. No research-run schema is required for this scope. Stop here until approved.
