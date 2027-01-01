@@ -71,6 +71,8 @@ Test weighted rollups, category/metric null/unknown, metric map across category 
 
 ## MM-4 — Frontend via Christian (separate approval)
 
+[Prepared next-chat handoff and plain-language performance decision explanation](MM4_Handoff.md). Begin by resolving the MM-3 review checkpoint unless the owner has explicitly closed it in a later receipt.
+
 Prepare bounded Lovable prompt from verified API. Christian submits it, reviews design and controls publication. Change selected-area diagnostic only. Preserve existing date/phase selection, timeline, existing area comparison, navigation and calibration. Provide category/metric selection, signed deltas, loading/empty/error/fallback, provenance, sample sizes and accessible controls. Verify desktop, light/dark, mobile and keyboard, exact labels, unknown rows, selection reset, accurate drilldown, legacy API fallback, and two real cohorts including a multi-category case. Do not route through production writes for historical checks.
 
 **Exit:** owner-approved frontend draft with screenshots, verified payload/counts and regression evidence; no publication yet.

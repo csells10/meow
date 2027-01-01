@@ -152,3 +152,5 @@ Read-only Git comparison of MM-3 starting SHA `d463ddad715b062353795775c1b9c4b76
 - [ ] Explicit Christian approval to close MM-3 under these reviewed conditions. Until then no MM-4, frontend/Lovable contact or deployment, no additional data writes.
 
 No new paid BigQuery checks recommended as a prerequisite for the owner review; follow-up measurement belongs to a separately approved isolated testing step. Recommend closing backend implementation after explicit acceptance of both performance dispositions, not claiming every original target passed.
+
+**Owner handoff follow-up (January 1, 2027):** Christian requested a plain-English explanation of processed-byte versus billing/response-size budgets and the deferred latency check, plus a next-chat prompt. [MM-4 handoff](MM4_Handoff.md) records both explanations, total versus incremental billing, the limited headroom in the proposed scan guardrail, and a safe next-chat starting checkpoint. No new budget, MM-3 closure, MM-4 work or deployment approved in this follow-up.

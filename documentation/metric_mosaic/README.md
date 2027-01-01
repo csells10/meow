@@ -18,6 +18,7 @@ Example user workflow: select Offensive Output where the existing screenshot sho
 
 | Document | Purpose |
 | --- | --- |
+| [MM-4 handoff](MM4_Handoff.md) | Next-chat prompt, performance decision explanation, pending approval boundary |
 | [MM-3 API integration](MM3_API_Integration.md) | Existing endpoint opt-in contract, fixture and actual local dev API receipts, performance budgets |
 | [MM-3 Preflight](MM3_Preflight.md) | Schema/coverage receipts, approved dev-only refresh and remaining schedule review |
 | [MM-3 query reconciliation](MM3_Query_Reconciliation.md) | A–D graded evidence projection, hierarchy, cohorts, detail/provenance and receipts |
