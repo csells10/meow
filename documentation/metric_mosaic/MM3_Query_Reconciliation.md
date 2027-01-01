@@ -19,8 +19,47 @@ Across all six rows: zero unknown result, invalid grade, observed lineage error,
 
 The existing season service reads normalized `gameStatus`, not `gameStatusCode`. Remaining 286 status-code discrepancies do not affect this graded baseline; three dev-only scheduled keys remain preserved and outside the graded report projection. Full pending/schedule scope still needs explicit regression; no further DML.
 
-## B — Hierarchy and Metric Map candidate (pending)
+## B — Hierarchy and Metric Map candidate (passed)
 
 Version-controlled graded evidence CTE: [queries/metric_mosaic_evidence_v1.sql](../../queries/metric_mosaic_evidence_v1.sql). The three identifier placeholders are intended to be bound by the runtime environment only; values remain typed query parameters. This is a draft source fragment, not a deployed view or complete API. It selects one graded report/game with nested grouped claim counts (not one game per claim), stored metadata/lineage, strict capture candidate matching and explicit multiplicity flag. Future consumer must reject identity/lineage/invalid-grade errors before returning accepted totals. No scope widening, pending handling, cohort filters, API or actual runtime wiring yet. Game-only detail conditional on game_id; no raw season text.
 
 [Executable dev receipt](MM3_M32_Hierarchy.sql) renders that same fragment with literal scope values for Studio and aggregates the four grouping levels. All four areas must reproduce MM-1 W8–11 and W12–15; exact Offensive Output category/metric leaf and alternative-map counts, unknown buckets, direct/proxy attribution, and distinct games are visible. Each level's total and grade/attribution sums reconcile to its area. Distinct games deduplicate independently rather than sum siblings. Expected map example: First Down Rate 70/101 then 38/100, from categorized 57/79 + 31/83 respectively and unassigned-category 13/22 + 7/17 respectively. The two period rows must report zero evidence, grade and rollup errors. No claim of warehouse syntax, latency or cost verification until owner-run receipt.
+
+### Owner-run B receipt — January 1, 2027
+
+Christian returned both expected rows plus a BigQuery job-information screenshot. End time **2:39:48 PM EST**, duration **1.784 s**, **2.83 MB processed / 30 MB billed**, 25,310 slot-ms, INTERACTIVE, GoogleSQL. Job ID not provided. Tested SQL committed at `6b2b1d65d7874311fd12ceb3e48e89b77f286410`. This is a two-window grouped diagnostic measurement, not yet the API incremental cost or warm p95.
+
+| Scope | Games / report rows | Claims | Defensive Control | Disruption and Turnovers | Offensive Output | Scoring Efficiency |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| W8–11 | 56 / 56 | 1,719 | 161/251 | 131/342 | 304/457 | 416/669 |
+| W12–15 | 61 / 61 | 1,853 | 151/272 | 176/376 | 233/475 | 368/730 |
+
+All four area counts reproduce MM-1 exactly. Both rows show zero evidence errors, invalid grades and rollup errors, including total, held, missed, mixed, unavailable, direct and proxy counts.
+
+| Offensive Output hierarchy | W8–11 held/eligible (games) | W12–15 held/eligible (games) |
+| --- | ---: | ---: |
+| Offensive Rhythm | 112/151 (56) | 68/154 (61) |
+| ↳ 1st_down_rate | 57/79 (52) | 31/83 (55) |
+| ↳ yards_per_play | 55/72 (50) | 37/71 (49) |
+| Passing Game / yards_per_pass | 70/103 (55) | 57/103 (56) |
+| Rushing Game / yards_per_rush | 58/91 (53) | 45/100 (55) |
+| Unassigned category | 64/112 (56) | 63/118 (59) |
+| ↳ 1st_down_rate | 13/22 (22) | 7/17 (17) |
+| ↳ yards_per_pass | 9/13 (13) | 8/14 (14) |
+| ↳ yards_per_play | 5/8 (8) | 4/7 (7) |
+| ↳ yards_per_rush | 4/13 (13) | 10/21 (21) |
+| ↳ No metric | 33/56 (56) | 34/59 (59) |
+
+| Alternative Metric Map | W8–11 held/eligible (games) | W12–15 held/eligible (games) | W8–11 direct/proxy | W12–15 direct/proxy |
+| --- | ---: | ---: | ---: | ---: |
+| 1st_down_rate | 70/101 (52) | 38/100 (55) | 52/49 | 55/45 |
+| yards_per_pass | 79/116 (55) | 65/117 (56) | 48/68 | 47/70 |
+| yards_per_play | 60/80 (50) | 41/78 (49) | 49/31 | 49/29 |
+| yards_per_rush | 62/104 (53) | 55/121 (55) | 38/66 | 45/76 |
+| No metric | 33/56 (56) | 34/59 (59) | 0/0 | 0/0 |
+
+Four category rows sum to the Offensive Output area, and five map rows independently sum to that same area. The first-down rate cross-category sum reproduces the predicted 70/101 and 38/100; distinct games remain 52 and 55 rather than 74 and 72 (overlapping game membership). Named-metric direct and proxy counts partition those associations in these periods. Unassigned category includes named summary proxies, not necessarily missing metrics. Within category, First Down Rate fell 72.15% to 37.35% (-34.80 pp); across categories it fell 69.31% to 38.00% (-31.31 pp). Neither figure establishes a cause, and the earlier/later observed/reconstructed evidence mix is different. B proves the warehouse projection and grouped graded evidence for these windows, not yet runtime API correctness.
+
+## C — Profile/confidence filters and Matchup Read (pending)
+
+[Executable SELECT](MM3_M32_Cohorts.sql) renders the same B evidence fragment for 2026 regular-season scope, with season-to-date and Week 15 summaries. Owner should return two rows, including exact persisted read labels and outcome counts by evidence kind/profile/confidence, plus five test filter cases (profile only, confidence only, both paired, no decided outcomes, empty pair). Counts are derived once per game; selected claim-validation counts reuse the same filtered game membership. Zero-decision and empty selections must return null accuracy. All read/lineage/grade/result error counters should be zero. Expected complete cohort results match MM-2 Q1/Q4, including observed No Clear Edge / Low of 19 games (18 No Pick, one No Decision) and Week 15 subset of seven games (six No Pick, one No Decision). Observed Clear Lean / Medium is 10/12 season and 1/3 Week 15, not 10/12 or 1/3 claim validation. Strong Profile alone should include all represented confidence buckets, Medium alone all represented strengths; No Clear Edge / High has no matching graded games in verified cohorts. Output includes Offensive Output held/eligible for each exact selection independently of pick accuracy. No writes, view or full API integration.
