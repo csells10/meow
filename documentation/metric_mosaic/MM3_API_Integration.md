@@ -1,6 +1,6 @@
 # MM-3.4 — Additive Admin Claim Health integration
 
-**Date:** January 1, 2027 ET. **Status:** backend source and fixture tests implemented on feature branch, not deployed or yet executed. MM-3.3 verified the approved development research view; no production view. The API uses direct, version-controlled SQL, not the research view. The owner confirmed no additional API routes.
+**Date:** January 1, 2027 ET. **Status:** backend source implemented and owner-run fixture tests passed on feature branch; live dev response receipt prepared, not deployed. MM-3.3 verified the approved development research view; no production view. The API uses direct, version-controlled SQL, not the research view. The owner confirmed no additional API routes.
 
 ## Existing endpoint only
 
@@ -24,6 +24,26 @@ Same Admin authentication, current 2026+ season validation, existing scope and l
 
 `tests/test_metric_mosaic.py` adds existing-route fixtures: no-opt-in signature/shape, auth and invalid filters before reads, exact cohort/empty/unknown filters, claim counts vs decided outcomes, distinct games for overlapping metric buckets, category/metric map attribution, version/source identity and raw vs calibrated confidence, pending/unavailable, game detail and fail closed (missing/duplicate/invalid lineage/grade), both SQL query bindings and typed scope parameters without relying on the view. Existing `tests/test_admin_claim_health_season.py` is retained unchanged. No new app routes or test production calls.
 
-**Execution not verified in this assistant session:** Windows Store Python launcher and both existing repo virtual environment executables could not start their base Python process under current workspace permissions (access unavailable). The fixtures are written, not passed. Run from a checkout of this feature branch within the existing working Python environment, e.g. `python -m unittest discover -s tests -p "test_metric_mosaic.py" -v` and `python -m unittest discover -s tests -p "test_admin_claim_health_season.py" -v`. Then test selected real development API responses without deploying unless explicitly approved; the owner can run one BigQuery validation at a time if needed. No live BigQuery queries or cloud deployment in this implementation step.
+**Execution not verified in this assistant session:** Windows Store Python launcher and both existing repo virtual environment executables could not start their base Python process under current workspace permissions (access unavailable). The fixtures are written, not passed. Run from a checkout of this feature branch using the working Python environment: `python -m unittest -v tests.test_metric_mosaic tests.test_admin_claim_health_season`. Explicit dotted module names avoid the existing tests/queries package shadowing the application queries package during discovery with -s tests. Then test selected real development API responses without deploying unless explicitly approved; the owner can run one BigQuery validation at a time if needed. No live BigQuery queries or cloud deployment in this implementation step.
 
 Still required for MM-3 acceptance: actual fixture execution and review/fixes, representative live response exact counts and versions, no-opt-in/auth/calibration/Last Meeting regressions, query bytes/billing and incremental payload sizes (season 512 KiB/week 128 KiB/game 32 KiB) and warm p95/cold timings. The two-read strategy and summary column pruning must be measured; E4/E5/E6 wide diagnostic scans cannot be treated as incremental API checks, and F cost/time missing. No end-to-end approval, no MM-4, no deployment or production traffic changes. Review budget before adding infrastructure.
+
+## Owner-run offline fixture receipt — January 1, 2027
+
+Owner fast-forwarded local main (already current), fetched metric-mosaic and added isolated detached worktree `../meow-mm34-6224347` at exact implementation SHA `62243476c103478add696f6e353b438c7e4fe61a`. Initial unittest discovery with `-s tests` failed on the existing queries package shadowing by tests/queries; source file physically exists. No application-code change required. Correct invocation:
+
+```bash
+python -m unittest -v tests.test_metric_mosaic tests.test_admin_claim_health_season
+```
+
+**13 tests passed in 0.282 s** (7 Metric Mosaic and 6 existing seasonal Claim Health); terminal returned `OK`. Negative lineage, duplicate/missing coverage and invalid grade fixtures intentionally logged ValueError/HTTP 500, and each passed. Dev table binding, existing auth, no-opt-in behavior, exact scope/filter rules and game details pass fixture assertions. No actual BigQuery query or deployment in this receipt. This supersedes the earlier local-runner blocker, but not live API/performance acceptance.
+
+## Owner-run local dev API receipt (pending)
+
+`tests/metric_mosaic_live_receipt.py` is a manual lightweight receipt script, not a scheduled job or a generated production endpoint. Call explicitly from the feature worktree:
+```bash
+python -m tests.metric_mosaic_live_receipt --scope week
+```
+One representative scope at a time (week first; optional season and game later). Uses a local Flask test client with only Admin verification mocked; real existing endpoint, service builders and actual BigQuery reads with owner's existing application-default credentials. It never starts or deploys a service. An explicit runtime guard permits exactly the three dev table identifiers, US, expected scope parameters, read-only WITH/SELECT and at most two jobs; query cache disabled for this diagnostic, 250 MiB/statement safety cap. No production query, IAM/bucket mutation, additional API, table or view. It compares the opt-in response after stripping documented additive fields to the existing response serialization from the *same* dev legacy rows, so no extra baseline query; captures response byte delta, exact selected counts/lineage and per-job processed/billed bytes/time. Incremental cost is the second query; payload limits and cost flags are shown separately from correctness. The local timing is not a deployed API warm p95 or network result. One receipt does not prove percentile latency. If ADC unavailable, stop rather than fall back to production or change credentials automatically.
+
+Week expected 15 graded games, 457 claims, 8 correct/2 incorrect/5 No Pick, selected Scoring Efficiency / Drive Conversion / Third Down % 14/26 (15 distinct games); existing API fields unchanged, contract version and dev binding, two reads exactly. Current data could change since earlier receipts; reconcile any differences. Report exact JSON receipt, not raw claim text. After this, assess payload/query cost and fix if needed before broader season/game/live regression and MM-3 review. No deployment authorization.
