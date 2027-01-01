@@ -86,3 +86,32 @@ SELECT (SELECT ARRAY_AGG(STRUCT(season,evidence,status,n_rows,games) ORDER BY se
  (SELECT ARRAY_AGG(STRUCT(season,n_rows,games) ORDER BY season) FROM schedules) AS schedules,
  (SELECT AS STRUCT * FROM snapshots) AS snapshots;
 ```
+
+## Follow-up gap analysis — January 1, 2027 ET
+
+Christian agreed to pursue full testing coverage using already persisted evidence, not API reloads, reconstruction or regrading. Read-only gap checks completed; **no refresh executed or authorized yet**.
+
+| Check | Time ET | BigQuery job (exact SQL/receipt) | Processed | Billed | Duration |
+| --- | --- | --- | ---: | ---: | ---: |
+| P3 production/dev keyed full-row comparison | 11:33:20 | [job_1UvwiLCnvJzeCwtRDsP0_LLewY7L](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.job_1UvwiLCnvJzeCwtRDsP0_LLewY7L) | 85.57 MB | 86 MB | 1.299 s |
+| P4 schedule scope-field comparison | 11:34:17 | [job_np_l40acQ-HjaCPdgNjuj9Tk7NJ6](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.job_np_l40acQ-HjaCPdgNjuj9Tk7NJ6) | 178.78 KB | 30 MB | 728 ms |
+
+P3 grouped 2023–26 reports by season/game ID, required snapshots by capture ID referenced from graded observed production reports, and schedule by season/gameID. SHA256 over TO_JSON_STRING of the whole row was compared on overlapping keys. No duplicate or null identity groups in these scoped comparisons. This is representation equality, not independent verification of the truth of the stored evidence; capture audit still required.
+
+| Object/scope | Missing in dev | Dev-only | Identical | Differing |
+| --- | ---: | ---: | ---: | ---: |
+| Reports 2023 | 285 | 0 | 0 | 0 |
+| Reports 2024 | 285 | 0 | 0 | 0 |
+| Reports 2025 | 285 | 0 | 0 | 0 |
+| Reports 2026 | 47 | 0 | 194 | 0 |
+| Required observed captures | 46 | 0 | 2 | 0 |
+| Schedule 2023 | 0 | 0 | 285 | 0 |
+| Schedule 2024 | 0 | 0 | 285 | 0 |
+| Schedule 2025 | 0 | 0 | 331 | 1 |
+| Schedule 2026 | 4 | 3 | 28 | 291 |
+
+**Proposed insert-only refresh:** 902 missing report rows (including unavailable coverage rows; 855 in 2023–25 + 47 in 2026) and 46 missing referenced captures; existing 194 reports, two matching referenced captures, and other dev captures must remain intact. Expected report inventory after copy is 1,096, subject to rerun at execution. No reconstruction or changes to fact/score/box-score APIs, raw tables or production. No copying unrelated snapshots. Validate IDs, explicit column compatibility and strict observed lineage before DML; recheck expected insert counts atomically and verify exact parity afterward.
+
+P4 compared normalized phase/status and stored week/date on shared schedule keys; 2023–25 scope fields match exactly, including the one 2025 full-row difference. For 2026: 0 differences in phase/week/date, **284 status differences**, and **237 production report games affected by missing schedule or mismatched scope fields**, predominantly status. Missing IDs: 20261226_WSH@MIN, 20270102_WSH@JAX, 20270102_KC@LAC, 20261226_CIN@IND. Dev-only IDs: 20261227_WSH@MIN, 20261227_CIN@IND, 20261020_DAL@PHI. These may be stale/test rows; do not delete or overwrite indiscriminately. A report-only refresh is insufficient because the backend relies on final/nonfinal schedule status. Propose a bounded 2026 schedule reconciliation of the four missing keys and 284 differing statuses, preserving unrelated dev fields/rows. Review the three dev-only keys separately (no deletion without explicit approval), verify exact canonical regular/postseason scope and report linkage, and only then resume MM-3. No broad copy or destructive replacement. Exact job SQL and results available in the linked receipts while retained.
+
+**STOP:** Await owner approval of concrete dev-only DML scope or alternative; no table/view creation, source/API assignment, application code, deployment or production change.
