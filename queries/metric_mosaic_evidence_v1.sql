@@ -13,6 +13,8 @@ WITH mosaic_evidence AS (
     r.predicted_team, r.actual_winner, r.final_away_total, r.final_home_total,
     r.profile_type, r.profile_strength, r.outcome_confidence,
     JSON_VALUE(r.payload_json, '$.matchup_lean.matchup_label') AS matchup_label,
+    JSON_VALUE(r.payload_json, '$.matchup_lean.confidence') AS raw_confidence,
+    IF(@game_id IS NOT NULL, r.lineage_json, NULL) AS detail_lineage_json,
     r.grading_version, r.payload_sha256,
     JSON_VALUE(r.lineage_json, '$.capture_id') AS capture_id,
     JSON_VALUE(r.lineage_json, '$.model_version') AS model_version,
@@ -44,6 +46,13 @@ WITH mosaic_evidence AS (
     ARRAY(
       SELECT AS STRUCT claim_key, claim_text, claim_type, core_area,
         category, metric, source_field_path, area_source, source_core_area,
+        claimed_team, claimed_side, actual_team, actual_side, actual_gap_bucket,
+        CASE
+          WHEN NULLIF(TRIM(metric), '') IS NULL THEN 'no_metric'
+          WHEN claim_type IN ('metric_highlight', 'team_comparison_metric') THEN 'direct_metric'
+          WHEN claim_type IN ('category_summary', 'core_area_summary') THEN 'summary_proxy'
+          ELSE 'other_metric_association'
+        END AS association,
         validation_result, actual_gap
       FROM UNNEST(r.claims)
       WHERE @game_id IS NOT NULL

@@ -60,6 +60,30 @@ All four area counts reproduce MM-1 exactly. Both rows show zero evidence errors
 
 Four category rows sum to the Offensive Output area, and five map rows independently sum to that same area. The first-down rate cross-category sum reproduces the predicted 70/101 and 38/100; distinct games remain 52 and 55 rather than 74 and 72 (overlapping game membership). Named-metric direct and proxy counts partition those associations in these periods. Unassigned category includes named summary proxies, not necessarily missing metrics. Within category, First Down Rate fell 72.15% to 37.35% (-34.80 pp); across categories it fell 69.31% to 38.00% (-31.31 pp). Neither figure establishes a cause, and the earlier/later observed/reconstructed evidence mix is different. B proves the warehouse projection and grouped graded evidence for these windows, not yet runtime API correctness.
 
-## C — Profile/confidence filters and Matchup Read (pending)
+## C — Profile/confidence filters and Matchup Read (passed)
 
 [Executable SELECT](MM3_M32_Cohorts.sql) renders the same B evidence fragment for 2026 regular-season scope, with season-to-date and Week 15 summaries. Owner should return two rows, including exact persisted read labels and outcome counts by evidence kind/profile/confidence, plus five test filter cases (profile only, confidence only, both paired, no decided outcomes, empty pair). Counts are derived once per game; selected claim-validation counts reuse the same filtered game membership. Zero-decision and empty selections must return null accuracy. All read/lineage/grade/result error counters should be zero. Expected complete cohort results match MM-2 Q1/Q4, including observed No Clear Edge / Low of 19 games (18 No Pick, one No Decision) and Week 15 subset of seven games (six No Pick, one No Decision). Observed Clear Lean / Medium is 10/12 season and 1/3 Week 15, not 10/12 or 1/3 claim validation. Strong Profile alone should include all represented confidence buckets, Medium alone all represented strengths; No Clear Edge / High has no matching graded games in verified cohorts. Output includes Offensive Output held/eligible for each exact selection independently of pick accuracy. No writes, view or full API integration.
+
+### Owner-run C receipt — January 1, 2027
+
+Christian returned both expected JSON rows from [Test C](MM3_M32_Cohorts.sql), pinned at `a106161358fba3c3583a1025c71444338b01bc0e`. Job ID, processed/billed bytes and execution time not supplied. All 14 season-to-date and six Week 15 read/evidence groups exactly reproduce MM-2 Q4/Q1 respectively, including exact combined labels, games, correct, incorrect, No Pick, No Decision and decided-only accuracy. 225 distinct season games/6,797 claims and 16 distinct Week 15 games/484 claims. Both scopes have zero evidence errors, profile errors, unknown outcomes or invalid grades.
+
+Exact independent/intersection filter results (winner accuracy shown as correct/decided, separate from Offensive Output validated/eligible). Format: games; correct/decided; Offensive Output held/eligible.
+
+| Filter | Season observed | Season reconstructed | Week 15 observed | Week 15 reconstructed |
+| --- | --- | --- | --- | --- |
+| Strong Profile only | 10; 8/10; 49/84 | 35; 28/35; 179/278 | 3; 3/3; 17/26 | 0; 0/0; 0/0 |
+| Medium confidence only | 20; 16/20; 90/162 | 73; 46/73; 356/565 | 5; 3/5; 17/39 | 0; 0/0; 0/0 |
+| Clear Lean + Medium | 12; 10/12; 55/96 | 52; 28/52; 230/398 | 3; 1/3; 7/22 | 0; 0/0; 0/0 |
+| No Clear Edge + Low | 19; 0/0; 71/146 | 52; 0/0; 246/419 | 7; 0/0; 26/57 | 0; 0/0; 0/0 |
+| No Clear Edge + High | 0; 0/0; 0/0 | 0; 0/0; 0/0 | 0; 0/0; 0/0 | 0; 0/0; 0/0 |
+
+Every zero-decided or zero-game selection returned null accuracy. No Clear Edge + Low, season observed: 18 No Pick and one No Decision, not 19 incorrect. The 71/146 validated claims in that cohort remain available even though no winner outcome was decided. No Clear Edge + Low Week 15 observed: six No Pick and one No Decision. All five tested reconstructed Week 15 selections are empty because its one reconstructed report is Mixed Profile / Low; that report remains represented in the unfiltered cohort. The filter tests demonstrate exact selection and aggregation in SQL, not yet request validation or unchanged legacy API behavior.
+
+## D — Individual claims, contributing games and provenance (pending)
+
+[Executable SELECT](MM3_M32_GameTrace.sql) uses three bounded renderings of the same source projection in a single diagnostic query, because the two known claims span different seasons and the week scope is distinct. This is **not** a proposed three-query API request. The versioned projection extends game-only detail with stored claimed/actual team and side, actual gap bucket, explicit association and conditional raw lineage; also retains the raw confidence field separately from the stored calibrated label. Fields verified against `ops/claim_health/report.py` schema; exact live availability pending. B/C grouped logic unchanged, but all details and complete API still need regression.
+
+Expected one result row:
+- `evidence_traces` contains `20261213_CHI@MIA` (observed, original capture ID `capture_ee4063f6f15a142c81f6dbc0`, captured_v1, validated category summary, gap 0.106) and historical control `20230924_IND@BAL` (reconstructed, no original capture/model, historical_v1, neutral/mixed category summary, gap 0.011). Compare exact claim keys, paths, SHA256, original model/ruleset/run, builder hash and capture times to MM-1 Q9. Both are named `third_down_pct` summary proxies despite their claim key metric token being "missing"; use stored fields, not key parsing. Distinct detail keys must equal full detail/grouped counts, no identity fields missing, and selected detail and grouped counts identical. Historical control is warehouse-only, not a change to Admin 2026+ scope.
+- `week14_contributing_games` shows the 2026 regular Week 14 Scoring Efficiency / Drive Conversion / Third Down % game counts, zero evidence errors and zero claim-detail/raw-lineage leaks at week scope. The known observed game should appear with selected-group counts equal to its detail. Other games sorted by missed count then ID. No new data source, mutation, view, or deployment.
