@@ -1,6 +1,6 @@
 # MM-3.4 — Additive Admin Claim Health integration
 
-**Date:** January 1, 2027 ET. **Status:** backend source implemented and owner-run fixture tests passed on feature branch; live dev response receipt prepared, not deployed. MM-3.3 verified the approved development research view; no production view. The API uses direct, version-controlled SQL, not the research view. The owner confirmed no additional API routes.
+**Date:** January 1, 2027 ET. **Status:** backend source implemented; 14 owner-run fixtures and compacted live Week 14 dev response passed correctness and payload gates; season/game and performance review pending, not deployed. MM-3.3 verified the approved development research view; no production view. The API uses direct, version-controlled SQL, not the research view. The owner confirmed no additional API routes.
 
 ## Existing endpoint only
 
@@ -63,10 +63,25 @@ Owner ran `python -m tests.metric_mosaic_live_receipt --scope week` at `a0948d4c
 
 Processed increment exceeds provisional 50,000,000 B; billed increment is within 60,000,000 B. Weekly incremental JSON exceeds 131,072 B target by 118,346 B (~1.90x); performance acceptance pending. End-to-end local uncached request 14,067.44 ms, legacy read wall 9,524.77 ms, local baseline assembly 0.67 ms; backend BigQuery job time far smaller than local request wall (includes ADC/client/network/polling), not a Cloud Run or warm p95 measurement. No production access or deployment.
 
-### Compact contributor representation — performance refinement (pending rerun)
+### Compact contributor representation — performance refinement (verified Week 14)
 
 Weekly response previously repeated parent totals, map totals, labels, rates and distinct-game counts on every game. Keep full week/season hierarchy and Metric Map, evidence/version lineage and exact individual game details unchanged. For week `games[].mosaic`, retain `matches_filters`, `evidence`, `version_ref`, `areas[]` paths with exact category/metric null buckets. Each area has `area` and `categories[]`; each category has `category_key` and `metrics[]`; each metric leaf has exact `metric_key`, sparse `counts` grade integers and sparse `association_counts` integers. Missing grade/association keys mean 0; eligible = validated + not_validated + neutral_mixed, rate derived from counts or null when eligible=0. Area/category count sums and cross-category map contributions derive directly from per-game leaves; distinct games count game IDs once. No redundant per-game metric_map, parent counts, repeated labels/ratios or identity; display labels live at week hierarchy and evidence/version at enclosing game. No N+1, no new route, no loss of grade or association facts, same requested game list. Root hierarchy/Metric Map retains full node counts. This refines the approved compact per-game contributor contract before frontend use; nothing deployed.
 
-Added a fourteenth offline fixture checking that compact contributor leaves reconstruct the metric map exactly across category boundaries, including distinct games and association counts. Live receipt now also reconciles every compact game grade total, aggregate category/metric leaf and alternative metric-map count/unique game membership. Need rerun 14 fixture tests and local Week 14 receipt to measure reduction.
+Added a fourteenth offline fixture checking that compact contributor leaves reconstruct the metric map exactly across category boundaries, including distinct games and association counts. Live receipt now also reconciles every compact game grade total, aggregate category/metric leaf and alternative metric-map count/unique game membership. Owner reran both at exact commit 180b6f9604796534f648764f7cdd14f2d25cae88; see receipt below.
 
 No SQL or query target change in this optimization. The projection reads the exact original combined Matchup Read label from stored payload_json; removing those source fields or substituting inferred labels solely to shave scan bytes would compromise the approved lineage contract. If the processed threshold still misses, measure column scan attribution with a bounded dry-run if useful and bring the tradeoff to the owner; do not create new physical objects or change source schema. Billed increment currently meets its provisional limit, but no full scope performance gate passed yet.
+
+### Compacted Week 14 owner receipt — January 1, 2027, ~5:00 PM ET
+
+At `180b6f9604796534f648764f7cdd14f2d25cae88`, explicit dotted-module invocation returned **14 tests OK in 0.129 s**. Expected fail-closed errors were logged by the negative tests. Local dev API returned HTTP 200 and all eight correctness checks passed, including compact per-game leaf/map reconciliation, same exact 15 games/457 claims, 8 correct/2 incorrect/5 No Pick/0 No Decision and Third Down % 14/26 across 15 games. All legacy fields unchanged.
+
+| Measurement | Legacy | Mosaic increment |
+| --- | ---: | ---: |
+| BigQuery job (US) | 0b3041ec-3146-407f-9f0e-53e9d45c72d5 | f3f79bc1-1ba0-45dc-a6d5-1699a2e718aa |
+| Processed bytes | 3,352,288 | 59,365,013 |
+| Billed bytes | 31,457,280 | 59,768,832 |
+| Job duration | 959 ms | 1,086 ms |
+| Slot-ms | 12,064 | 6,260 |
+| JSON size | 22,549 B | 73,835 B increment (96,384 B total) |
+
+Both queries DONE, cache_hit=false; two bounded dev-only reads. Incremental JSON down from 249,418 to 73,835 B (70.4% smaller), within 131,072 B weekly budget. 57,237 B headroom. Local request 10,050.19 ms, legacy read 5,267.99 ms, baseline assembly 0.78 ms; not deployed latency or a warm p95. Processed increment still exceeds 50,000,000 B provisional target; billed within 60,000,000 B. No SQL change, no production reads, no deployment. Preserve exact raw label and provenance; review measured scan tradeoff with owner after season and single-game receipts. Next owner-run command (same implementation SHA): `python -m tests.metric_mosaic_live_receipt --scope season`. Game follows separately, then protected regressions and MM-3 review. No MM-4 authorization.
