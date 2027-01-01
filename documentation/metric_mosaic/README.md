@@ -18,6 +18,7 @@ Example user workflow: select Offensive Output where the existing screenshot sho
 
 | Document | Purpose |
 | --- | --- |
+| [MM-2 Matchup Read verification](MM2_Matchup_Read_Verification.md) | Owner-run focused SELECTs; 1,032 complete graded rows, exact label reconciliation and weekly/season outcomes |
 | [MM-2 product & contract review](MM2_Product_Design.md) | Three grounded design concepts, recommended grouped table, opt-in read-only contract, approval questions |
 | [MM-1 discovery results](MM1_Discovery.md) | Live evidence, reconciliation, lineage, roadmap recommendation and open questions |
 | [MM-1 query receipts](MM1_Query_Receipts.md) | Nine SELECT jobs, timings, bytes and reproducible SQL |
