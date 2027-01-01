@@ -1,6 +1,6 @@
 # MM-3 — Read-only preflight (January 1, 2027 ET)
 
-**Status: BLOCKED at development coverage gate; MM-3 open, no backend implementation begun.** Starting branch `metric-mosaic`, verified head `d463ddad715b062353795775c1b9c4b762ef936e`. MM-0/1/2 remain closed. Project `nfl-stream-406420`, US. The local CLI could not open the existing credentials DB (Windows access denied); authenticated BigQuery Studio was available. Both successful jobs were SELECT-only with temporary result destinations; no persistent warehouse writes or new objects.
+**Status: graded evidence coverage aligned and verified after owner-approved dev refresh; MM-3 open, no backend implementation begun; residual schedule differences documented below.** Starting branch `metric-mosaic`, verified head `d463ddad715b062353795775c1b9c4b762ef936e`. MM-0/1/2 remain closed. Project `nfl-stream-406420`, US. The local CLI could not open the existing credentials DB (Windows access denied); authenticated BigQuery Studio was available. Both successful jobs were SELECT-only with temporary result destinations; no persistent warehouse writes or new objects.
 
 ## Receipts
 
@@ -115,3 +115,30 @@ P3 grouped 2023–26 reports by season/game ID, required snapshots by capture ID
 P4 compared normalized phase/status and stored week/date on shared schedule keys; 2023–25 scope fields match exactly, including the one 2025 full-row difference. For 2026: 0 differences in phase/week/date, **284 status differences**, and **237 production report games affected by missing schedule or mismatched scope fields**, predominantly status. Missing IDs: 20261226_WSH@MIN, 20270102_WSH@JAX, 20270102_KC@LAC, 20261226_CIN@IND. Dev-only IDs: 20261227_WSH@MIN, 20261227_CIN@IND, 20261020_DAL@PHI. These may be stale/test rows; do not delete or overwrite indiscriminately. A report-only refresh is insufficient because the backend relies on final/nonfinal schedule status. Propose a bounded 2026 schedule reconciliation of the four missing keys and 284 differing statuses, preserving unrelated dev fields/rows. Review the three dev-only keys separately (no deletion without explicit approval), verify exact canonical regular/postseason scope and report linkage, and only then resume MM-3. No broad copy or destructive replacement. Exact job SQL and results available in the linked receipts while retained.
 
 **STOP:** Await owner approval of concrete dev-only DML scope or alternative; no table/view creation, source/API assignment, application code, deployment or production change.
+
+
+## Owner-approved targeted development refresh — January 1, 2027 ET
+
+Christian approved alignment of the three existing dev tables; no replacement, deletion, schema change, new object, regrading, external API call, production write or deployment. Studio executed one guarded multi-statement transaction at 2:26–2:27 PM ET.
+
+| Receipt | Job link | Processed / billed | Duration |
+| --- | --- | ---: | ---: |
+| P5 top-level column parity | [job_lJPS81zrOD_ieuagmnRltv2z8xi8](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.job_lJPS81zrOD_ieuagmnRltv2z8xi8) | 40 MB / 40 MB | 412 ms |
+| D1 guarded dev-only transaction | [job_Bkw8KmrYtTwcljBgNOu4l3v-Wjef](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.job_Bkw8KmrYtTwcljBgNOu4l3v-Wjef) | Parent script aggregate not captured; individual child statements available in receipt | 25 s (25 statements, SUCCESS) |
+| P6 independent post-commit verification | [job_JcYxk0D4Zya1_2GK0G4jIxcUTnPJ](https://console.cloud.google.com/bigquery/admin/jobs-explorer/details;sourceJobId=nfl-stream-406420:US.job_JcYxk0D4Zya1_2GK0G4jIxcUTnPJ) | 126.78 MB / 127 MB | 1.957 s |
+
+P5 verified top-level column count, order, data type and nullability (28/28 report, 22/22 snapshot, 19/19 schedule), with explicit column lists. D1 asserted the source/dev report counts and unique keys, all 194 overlapping rows identical, required 48 observed captures with exact game ID/capture ID/payload hash/status/pre-kickoff/model/ruleset/learning-run lineage, matching two existing required captures, unique dev captures, 2026 unique schedule keys, exactly four approved missing schedule IDs and 284 status differences. All assertions passed; INSERT-only for missing reports/captures/schedule and UPDATE only gameStatus for overlapping 2026 games with normalized status discrepancies. Asserted affected counts: 902 report inserts, 46 capture inserts, 4 schedule inserts, 284 status updates. Before COMMIT, verified 1,096 exact full-row report matches, 48 exact dev observed lineages and no missing/mismatched gameStatus on canonical 2026 schedule. COMMIT and final status SELECT both succeeded. Original capture environment marker, versions, timestamps, hashes, grade and all nested claim values retained; no relabeling.
+
+P6 verified independently after commit:
+
+| Season | Observed graded | Reconstructed graded | Unavailable | Claim count |
+| --- | ---: | ---: | ---: | ---: |
+| 2023 | 0 | 269 | 16 | 8,078 |
+| 2024 | 0 | 269 | 16 | 8,129 |
+| 2025 | 0 | 269 | 16 | 8,067 |
+| 2026 | 48 | 177 | 16 | 6,797 |
+| Total | 48 | 984 | 64 | 31,071 |
+
+1,096 matched report rows with zero full-row differences; 1,032 graded, zero missing profile/read components and zero label mismatches. 69 dev captures total, 69 unique, 48 required; all 48 observed reports match exactly with full lineage as above. No missing schedule for a report; no graded report has a nonfinal schedule. 2023–26 production schedule keys all present and zero normalized gameStatus mismatches.
+
+**Residual scope / limitations:** P6 also found 286 shared-key gameStatusCode discrepancies across 2023–26. Only gameStatus was authorized/changed on overlapping schedule rows, not status-code or unrelated fields. The three approved-preserved dev-only schedule rows (20261020_DAL@PHI, 20261227_CIN@IND, 20261227_WSH@MIN) are Regular Season / Scheduled, not canonical production IDs; these can affect pending/full schedule totals, not the matched graded report counts. Do not claim complete schedule row parity. Investigate separately and seek explicit approval for any further DML or removal; do not delete automatically. MM-3 dataset coverage blocker resolved for graded evidence; exact full schedule reconciliation, API contract and view evaluation remain outstanding. No backend source changes or view creation. Transaction SQL and child job receipts linked above.
