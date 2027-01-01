@@ -1,6 +1,6 @@
 # Metric Mosaic — Sprint
 
-**Date:** January 1, 2027 ET. **Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET; revised scope Group → Identify → Investigate. MM-2 refined design and query-only architecture approved/closed January 1, 2027 ET after documentation completion. MM-3 next; not begun.
+**Date:** January 1, 2027 ET. **Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET; revised scope Group → Identify → Investigate. MM-2 refined design and query-only architecture approved/closed January 1, 2027 ET after documentation completion. MM-3 preflight started January 1, 2027 ET; blocked on dev coverage.
 
 ## MM-0 — Scope and roadmap (closed)
 
@@ -56,6 +56,8 @@ Plan reusable SELECT over canonical evidence, with a logical view only if justif
 **Exit achieved:** owner-approved direction, query-only architecture and explicit table/key/lineage boundaries; later limited logical-view evaluation refinement documented (MM-2 remains closed). No research-run schema required. Stop before MM-3 execution until next checkpoint; no deployment authorization.
 
 ## MM-3 — Backend/data implementation and isolated dev verification (separate approval)
+
+**January 1, 2027 ET preflight:** [receipts and blocker](MM3_Preflight.md). All three dev tables accessible and field-path/type parity passed, but only 178 graded dev reports vs 1,032 in MM-2 (including 2 vs 48 observed). Stop for owner decision on tightly scoped parity remediation or approved alternate offline validation. No backend code, view, deployment or production change.
 
 Add only the approved read-only serving/query layer, additive Admin contract and tests: category hierarchy, metric map, profile strength / outcome confidence cohort filters and Matchup Read weekly/season outcomes. **No new physical data objects approved.** Owner approved evaluating one optional logical view; test inline direct-query equivalence first, then seek narrow approval for dev view creation/testing only if justified (see Architecture). Bind existing GameLens_dev claim_health_games/pregame_snapshots and League_dev.schedule explicitly, verify parity, identity and read isolation before tests. Keep existing season/week/game fields, existing auth, legacy pilot and current production route unchanged outside approved additive scope. No change to capture, grading, predictions, confidence, schedules, tables holding canonical evidence, or normal workflows. Derive existing totals and breakdowns consistently from same rows. No bulk season text or per-game N+1 requests.
 

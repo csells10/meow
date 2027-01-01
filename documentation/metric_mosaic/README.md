@@ -2,7 +2,7 @@
 
 **Started:** December 31, 2026 ET  
 **Working title:** Metric Mosaic (formerly Metric Matrix; Claim Compass was another suggested name).  
-**Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET. Revised scope: Group → Identify → Investigate. MM-2 approved/closed January 1, 2027 ET after documentation completion; refined responsive hybrid, category/metric map, profile/confidence and Matchup Read performance. MM-3 backend checkpoint next; no implementation has begun.  
+**Status:** MM-0 and MM-1 approved/closed December 31, 2026 ET. Revised scope: Group → Identify → Investigate. MM-2 approved/closed January 1, 2027 ET after documentation completion; refined responsive hybrid, category/metric map, profile/confidence and Matchup Read performance. MM-3 preflight started January 1, 2027 ET; blocked on development evidence coverage, no backend implementation begun.  
 **Branch:** `metric-mosaic` from `main@5f02b1fec64dbf9d189e04d9a68a7b6cca715408`.  
 **Owner:** Christian / GameLens.
 
@@ -18,6 +18,7 @@ Example user workflow: select Offensive Output where the existing screenshot sho
 
 | Document | Purpose |
 | --- | --- |
+| [MM-3 Preflight](MM3_Preflight.md) | Read-only schema/coverage receipts; owner decision required before backend implementation |
 | [Future Uses & Research Wishlist](Future_Uses.md) | Potential diagnostic research, automation, model/calibration studies and optional future persistence; not V1 gates |
 | [MM-2 Matchup Read verification](MM2_Matchup_Read_Verification.md) | Owner-run focused SELECTs; 1,032 complete graded rows, exact label reconciliation and weekly/season outcomes |
 | [MM-2 product & contract review](MM2_Product_Design.md) | Three grounded design concepts, recommended grouped table, opt-in read-only contract, approval questions |
